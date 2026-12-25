@@ -1,0 +1,43 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches/build_file_checksums.ser
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+
+
+# Android build files
+**/build/
+.cxx/
+.externalNativeBuild/
+
+# Private signing files
+/keystore/
+*.jks
+*.keystore
+
+# Local configuration and secrets
+local.properties
+secrets.properties
+*.log
+
+# Generated files
+*.apk
+*.aab
+build-log.txt
+/rustup-init
+
+# Additional credentials and signing material
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+.env
+.env.*
+!.env.example

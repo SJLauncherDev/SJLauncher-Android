@@ -1,0 +1,34 @@
+// SJ compatibility shim for the pinned MojoLauncher/glfw submodule.
+//
+// The pinned upstream Android bindings module currently requests AGP 8.11.1,
+// compileSdk 36, and a :mojoexec:jni_bindings project that is not present in
+// this SJ repository. SJ builds the compatible MojoExec native target from
+// app/src/main/jni/sjexec via CMake; the GLFW Java bindings do not reference
+// Java classes from that missing project.
+//
+// Apply this narrow, idempotent patch during settings evaluation, before
+// Gradle resolves the included subproject's plugins and dependencies.
+def glfwBindingsBuildFile = new File(settingsDir, "glfw/jni_bindings/build.gradle")
+if (!glfwBindingsBuildFile.isFile()) {
+    throw new GradleException(
+            "GLFW submodule is missing. Run: git submodule update --init --recursive")
+}
+
+String original = glfwBindingsBuildFile.getText("UTF-8")
+String patched = original
+        .replace("id 'com.android.library' version '8.11.1'",
+                 "id 'com.android.library' version '8.12.0'")
+        .replace("    compileSdk 36", "    compileSdk 35")
+        .replace('    api project(":mojoexec:jni_bindings")',
+                 "    // SJExec is built by the app CMake project; no separate Java module is required.")
+
+if (patched.contains("version '8.11.1'")
+        || patched.contains("compileSdk 36")
+        || patched.contains('project(":mojoexec:jni_bindings")')) {
+    throw new GradleException(
+            "Pinned GLFW Gradle configuration changed unexpectedly; review the SJ compatibility shim.")
+}
+
+if (patched != original) {
+    glfwBindingsBuildFile.setText(patched, "UTF-8")
+}

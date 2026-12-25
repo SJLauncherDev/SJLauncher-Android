@@ -1,0 +1,35 @@
+plugins {
+    id 'java-library'
+}
+
+group = 'com.eka.sjlauncher'
+version = '1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.register('forgeAgentJar', Jar) {
+    archiveBaseName = 'sj-forge-installer-agent'
+    from sourceSets.main.output
+    manifest {
+        attributes 'Premain-Class': 'com.eka.sjlauncher.installer.ForgeInstallerAgent',
+                   'Can-Redefine-Classes': 'false',
+                   'Can-Retransform-Classes': 'false'
+    }
+}
+
+tasks.register('neoForgeAgentJar', Jar) {
+    archiveBaseName = 'sj-neoforge-installer-agent'
+    from sourceSets.main.output
+    manifest {
+        attributes 'Premain-Class': 'com.eka.sjlauncher.installer.NeoForgeInstallerAgent',
+                   'Can-Redefine-Classes': 'false',
+                   'Can-Retransform-Classes': 'false'
+    }
+}

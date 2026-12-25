@@ -1,0 +1,470 @@
+apply plugin: 'com.android.application'
+
+// Optional persistent signing key supplied by GitHub Actions.
+def ciSigningKeystorePath = System.getenv("SJ_SIGNING_KEYSTORE")
+def ciSigningStorePassword = System.getenv("SIGNING_STORE_PASSWORD")
+def ciSigningKeyAlias = System.getenv("SIGNING_KEY_ALIAS")
+def ciSigningKeyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+def ciVersionCode = (project.findProperty("sj.versionCode") ?: "1").toString().toInteger()
+def sjTargetAbi = project.findProperty("sj.targetAbi")?.toString()
+
+android {
+    namespace "com.eka.sjlauncher"
+    compileSdkVersion 35
+    ndkVersion "29.0.14206865"
+
+    defaultConfig {
+        applicationId "com.eka.sjlauncher"
+        minSdkVersion 26
+        targetSdkVersion 35
+
+        if (sjTargetAbi) {
+            ndk {
+                abiFilters sjTargetAbi
+            }
+        }
+
+        versionCode ciVersionCode
+        versionName "1.0.${ciVersionCode}"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        externalNativeBuild {
+            cmake {
+                cppFlags "-std=c++17"
+            }
+        }
+    }
+
+    signingConfigs {
+        ci {
+            if (ciSigningKeystorePath) {
+                storeFile file(ciSigningKeystorePath)
+                storeType "jks"
+                storePassword ciSigningStorePassword
+                keyAlias ciSigningKeyAlias
+                keyPassword ciSigningKeyPassword
+            }
+        }
+    }
+
+    signingConfigs.debug.enableV1Signing = true
+    signingConfigs.debug.enableV2Signing = true
+    signingConfigs.ci.enableV1Signing = true
+    signingConfigs.ci.enableV2Signing = true
+
+    buildTypes {
+        debug {
+            if (ciSigningKeystorePath) {
+                signingConfig signingConfigs.ci
+            }
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (ciSigningKeystorePath) {
+                signingConfig signingConfigs.ci
+            }
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            if (sjTargetAbi == "arm64-v8a") {
+                excludes += [
+                        "**/armeabi-v7a/**",
+                        "**/x86/**",
+                        "**/x86_64/**"
+                ]
+            }
+        }
+    }
+
+    buildFeatures {
+        prefab true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    externalNativeBuild {
+        cmake {
+            path file("src/main/jni/CMakeLists.txt")
+            version "3.22.1"
+        }
+    }
+}
+
+repositories {
+    google()
+    mavenCentral()
+    maven {
+        url = uri("https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1")
+    }
+}
+
+configurations.configureEach {
+    exclude group: "androidx.annotation", module: "annotation"
+}
+
+dependencies {
+    implementation "androidx.annotation:annotation-jvm:1.10.0"
+    implementation project(':glfw:jni_bindings')
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation 'androidx.appcompat:appcompat:1.2.0'
+    implementation 'com.google.android.material:material:1.2.1'
+    implementation 'androidx.constraintlayout:constraintlayout:2.0.4'
+    implementation 'androidx.preference:preference:1.2.1'
+    implementation 'com.google.code.gson:gson:2.11.0'
+    implementation 'net.objecthunter:exp4j:0.4.8'
+    implementation 'com.microsoft.identity.client:msal:5.10.2'
+    implementation 'com.bytedance:bytehook:1.0.10'
+    implementation 'org.apache.commons:commons-compress:1.27.1'
+    implementation 'org.tukaani:xz:1.10'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:core:1.6.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+}
+
+
+// Renderer binaries are extracted from a checksum-pinned official Zalith APK.
+// This is existing integration; it remains a build-time download until assets
+// are vendored in the repository and their provenance/licences are verified.
+def zalithRendererVersion = "2.9.3"
+def zalithRendererApkUrl = "https://github.com/ZalithLauncher/ZalithLauncher2/releases/download/${zalithRendererVersion}/ZalithLauncher-${zalithRendererVersion}.apk"
+def zalithRendererApkSha256 = "f11724c0d23c81c24c358e8802d178e321b8ee961335058583134296dc01268b"
+def zalithRendererApkCacheDir = new File(gradle.gradleUserHomeDir, "caches/sj-zalith-official-apk")
+def zalithRendererApk = new File(zalithRendererApkCacheDir, "ZalithLauncher-${zalithRendererVersion}.apk")
+def zalithRendererAbis = ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]
+// Explicit renderer payload allowlist confirmed against ZalithLauncher2 2.9.3 source tree.
+def zalithRendererLibraryAllowlist = [
+        "libEGL_angle.so", "libGLESv2_angle.so",
+        "libOSMesa_2121.so", "libOSMesa_2300d.so", "libOSMesa_8.so",
+        "libVkLayer_khronos_timeline_semaphore.so",
+        "libgl4es_114.so", "libepoxy_0.so",
+        "libvirgl_test_server.so", "libvirglrenderer_1.so",
+        "libvulkan_freedreno.so"
+] as Set
+def zalithRendererNativeDir = layout.buildDirectory.dir("generated/zalithRendererJniLibs").get().asFile
+def sjSourceNativeDir = file("src/main/jniLibs")
+def zalithRendererManifest = file("src/main/assets/RendererLicenses/ZALITH-RENDERER-SOURCE-MANIFEST.md")
+android.sourceSets.main.jniLibs.srcDir(zalithRendererNativeDir)
+
+tasks.register("syncZalithRendererLibraries") {
+    outputs.dir(zalithRendererNativeDir)
+    outputs.file(zalithRendererManifest)
+    outputs.upToDateWhen { false }
+    doLast {
+        zalithRendererApkCacheDir.mkdirs()
+        if (zalithRendererApk.isFile()) {
+            java.security.MessageDigest cachedDigest = java.security.MessageDigest.getInstance("SHA-256")
+            zalithRendererApk.withInputStream { input ->
+                byte[] buffer = new byte[256 * 1024]
+                int count
+                while ((count = input.read(buffer)) != -1) cachedDigest.update(buffer, 0, count)
+            }
+            String cachedSha256 = cachedDigest.digest().collect { String.format("%02x", it & 0xff) }.join()
+            if (cachedSha256 != zalithRendererApkSha256) {
+                logger.warn("Cached Zalith APK checksum did not match; downloading the pinned official release again.")
+                zalithRendererApk.delete()
+            }
+        }
+
+        if (!zalithRendererApk.isFile()) {
+            File temporaryApk = File.createTempFile("zalith-official-", ".apk.part", zalithRendererApkCacheDir)
+            try {
+                URLConnection connection = new URL(zalithRendererApkUrl).openConnection()
+                connection.connectTimeout = 30000
+                connection.readTimeout = 900000
+                java.security.MessageDigest downloadDigest = java.security.MessageDigest.getInstance("SHA-256")
+                connection.getInputStream().withCloseable { input ->
+                    temporaryApk.withOutputStream { output ->
+                        byte[] buffer = new byte[256 * 1024]
+                        int count
+                        while ((count = input.read(buffer)) != -1) {
+                            downloadDigest.update(buffer, 0, count)
+                            output.write(buffer, 0, count)
+                        }
+                    }
+                }
+                String downloadedSha256 = downloadDigest.digest().collect { String.format("%02x", it & 0xff) }.join()
+                if (downloadedSha256 != zalithRendererApkSha256) {
+                    throw new GradleException("Official Zalith APK SHA-256 mismatch: expected ${zalithRendererApkSha256}, got ${downloadedSha256}")
+                }
+                java.nio.file.Files.move(temporaryApk.toPath(), zalithRendererApk.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            } finally {
+                if (temporaryApk.exists()) temporaryApk.delete()
+            }
+        }
+
+        def sjOwnedNativeLibraries = [
+                "libc++_shared.so", "libbytehook.so", "libglfw.so",
+                "libsjlaunch.so", "libsjruntime.so", "libsjexec.so",
+                "libsjlinkerhook.so", "libsjfopenhook.so", "libsjawt.so",
+                "libsj_rust_engine.so",
+                "libstarling_java.so", "libstarling_javac.so",
+                "libhorizon_android.so", "libawt_headless.so", "libawt_xawt.so"
+        ] as Set
+
+        // This directory is exclusively owned by this task. Recreate it on every run
+        // so repeated builds cannot fail on stale extracted files.
+        if (zalithRendererNativeDir.exists() && !project.delete(zalithRendererNativeDir)) {
+            throw new GradleException("Cannot clean generated Zalith renderer JNI directory: ${zalithRendererNativeDir}")
+        }
+        if (!zalithRendererNativeDir.mkdirs() && !zalithRendererNativeDir.isDirectory()) {
+            throw new GradleException("Cannot create generated Zalith renderer JNI directory: ${zalithRendererNativeDir}")
+        }
+
+        def extracted = []
+        java.util.zip.ZipFile officialApk = new java.util.zip.ZipFile(zalithRendererApk)
+        try {
+            zalithRendererAbis.each { abi ->
+                String prefix = "lib/${abi}/"
+                def entries = officialApk.entries().toList().findAll {
+                    if (it.isDirectory() || !it.name.startsWith(prefix) || !it.name.endsWith(".so")) return false
+                    String candidate = it.name.substring(prefix.length())
+                    if (candidate.contains("/") || candidate.contains("\\")) {
+                        throw new GradleException("Unexpected nested native APK entry: ${it.name}")
+                    }
+                    zalithRendererLibraryAllowlist.contains(candidate)
+                }.sort { a, b -> a.name <=> b.name }
+
+                if (entries.isEmpty()) {
+                    logger.lifecycle("No allowlisted renderer libraries found for ABI ${abi}; no files will be fabricated.")
+                    return
+                }
+
+                File abiDirectory = new File(zalithRendererNativeDir, abi)
+                if (!abiDirectory.exists() && !abiDirectory.mkdirs()) {
+                    throw new GradleException("Cannot create JNI directory for renderer ABI ${abi}")
+                }
+
+                entries.each { apkEntry ->
+                    String name = apkEntry.name.substring(prefix.length())
+                    if (sjOwnedNativeLibraries.contains(name)) {
+                        throw new GradleException("Renderer allowlist collides with SJ-owned library: ${abi}/${name}")
+                    }
+                    File sourceCollision = new File(sjSourceNativeDir, "${abi}/${name}")
+                    if (sourceCollision.exists()) {
+                        throw new GradleException("Zalith renderer library conflicts with source JNI library: ${sourceCollision}")
+                    }
+                    File destination = new File(abiDirectory, name)
+                    File temporary = File.createTempFile("zalith-native-", ".part", abiDirectory)
+                    java.util.zip.CRC32 libraryCrc = new java.util.zip.CRC32()
+                    String librarySha256
+                    try {
+                        java.security.MessageDigest libraryDigest = java.security.MessageDigest.getInstance("SHA-256")
+                        officialApk.getInputStream(apkEntry).withCloseable { input ->
+                            temporary.withOutputStream { output ->
+                                byte[] buffer = new byte[128 * 1024]
+                                int count
+                                while ((count = input.read(buffer)) != -1) {
+                                    libraryDigest.update(buffer, 0, count)
+                                    libraryCrc.update(buffer, 0, count)
+                                    output.write(buffer, 0, count)
+                                }
+                            }
+                        }
+                        if (temporary.length() <= 0L || (apkEntry.size >= 0L && temporary.length() != apkEntry.size)) {
+                            throw new GradleException("Extracted renderer library size mismatch: ${apkEntry.name}")
+                        }
+                        if (apkEntry.crc >= 0L && libraryCrc.value != apkEntry.crc) {
+                            throw new GradleException("Extracted renderer library CRC-32 mismatch: ${apkEntry.name}")
+                        }
+                        librarySha256 = libraryDigest.digest().collect { String.format("%02x", it & 0xff) }.join()
+                        if (destination.exists()) {
+                            throw new GradleException("Refusing to overwrite existing JNI library: ${destination}")
+                        }
+                        java.nio.file.Files.move(temporary.toPath(), destination.toPath())
+                    } finally {
+                        if (temporary.exists()) temporary.delete()
+                    }
+                    extracted << "- ${abi}/${name} | ${destination.length()} bytes | CRC-32: ${String.format('%08x', libraryCrc.value)} | SHA-256: ${librarySha256}"
+                }
+            }
+        } finally {
+            officialApk.close()
+        }
+
+        zalithRendererManifest.parentFile.mkdirs()
+        zalithRendererManifest.setText(
+                "# Native renderer libraries extracted from the official ZalithLauncher2 APK\n\n"
+                + "Official repository: https://github.com/ZalithLauncher/ZalithLauncher2\n"
+                + "Official release: ${zalithRendererVersion}\n"
+                + "APK: ${zalithRendererApkUrl}\n"
+                + "APK SHA-256: ${zalithRendererApkSha256}\n"
+                + "Extraction: explicit renderer allowlist only; runtime/JNA/tooling libraries excluded.\n"
+                + "Allowlist: ${zalithRendererLibraryAllowlist.toList().sort().join(', ')}\n"
+                + "ABIs: ${zalithRendererAbis.join(', ')}\n"
+                + "SJ-owned libraries are built/provided separately and are not overwritten.\n\n"
+                + extracted.join("\n") + "\n", "UTF-8")
+        logger.lifecycle("Extracted ${extracted.size()} official Zalith native libraries across all four Android ABIs.")
+    }
+}
+
+def installerAgentAssetsDir = layout.buildDirectory.dir("generated/installerAgentAssets")
+android.sourceSets.main.assets.srcDir(installerAgentAssetsDir)
+
+tasks.register("copyInstallerAgentAssets", Copy) {
+    dependsOn(":forge_installer:forgeAgentJar", ":forge_installer:neoForgeAgentJar")
+    from(project(":forge_installer").tasks.named("forgeAgentJar").flatMap { it.archiveFile }) {
+        rename { "forge-installer-agent.jar" }
+    }
+    from(project(":forge_installer").tasks.named("neoForgeAgentJar").flatMap { it.archiveFile }) {
+        rename { "neoforge-installer-agent.jar" }
+    }
+    into(installerAgentAssetsDir)
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("copyInstallerAgentAssets", "syncZalithRendererLibraries")
+}
+
+// Reject Git LFS pointer text and other non-ELF files before AGP packages JNI libraries.
+tasks.register("verifySourceJniElfPayloads") {
+    inputs.dir(sjSourceNativeDir)
+    doLast {
+        def invalid = []
+        if (sjSourceNativeDir.isDirectory()) {
+            fileTree(sjSourceNativeDir).matching { include "**/*.so" }.files.each { nativeFile ->
+                byte[] header = new byte[4]
+                int count = 0
+                nativeFile.withInputStream { input -> count = input.read(header) }
+                boolean elf = count == 4 && (header[0] & 0xff) == 0x7f
+                        && header[1] == (byte) 0x45 && header[2] == (byte) 0x4c
+                        && header[3] == (byte) 0x46
+                if (!elf) invalid << nativeFile
+            }
+        }
+        if (!invalid.isEmpty()) {
+            throw new GradleException(
+                    "Invalid JNI .so payload(s): expected real ELF binaries, but found non-ELF/LFS pointer files: "
+                    + invalid.collect { it.relativeTo(projectDir).path }.join(", ")
+                    + ". Restore the actual licensed native artifacts before building; do not package LFS pointer text.")
+        }
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("verifySourceJniElfPayloads")
+}
+
+def sjRustTargetsByAbi = [
+        "arm64-v8a": "aarch64-linux-android",
+        "armeabi-v7a": "armv7-linux-androideabi",
+        "x86": "i686-linux-android",
+        "x86_64": "x86_64-linux-android"
+]
+
+tasks.register("packageRustShadowLibrary") {
+    sjRustTargetsByAbi.each { abi, target ->
+        inputs.file(rootProject.file(
+                "sj-rust-engine/target/${target}/release/libsj_rust_engine.so")).optional()
+        outputs.file(file("src/main/jniLibs/${abi}/libsj_rust_engine.so"))
+    }
+    doLast {
+        int packaged = 0
+        sjRustTargetsByAbi.each { abi, target ->
+            File source = rootProject.file(
+                    "sj-rust-engine/target/${target}/release/libsj_rust_engine.so")
+            if (source.isFile()) {
+                File abiDirectory = file("src/main/jniLibs/${abi}")
+                if (!abiDirectory.exists() && !abiDirectory.mkdirs()) {
+                    throw new GradleException("Cannot create JNI directory for ${abi}")
+                }
+                File destination = new File(abiDirectory, "libsj_rust_engine.so")
+                java.nio.file.Files.copy(source.toPath(), destination.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                packaged++
+                logger.lifecycle("Packaged Rust shadow validator for ${abi}.")
+            } else {
+                logger.lifecycle("Optional Rust shadow validator absent for ${abi}.")
+            }
+        }
+        logger.lifecycle("Packaged ${packaged} optional Rust ABI shadow libraries.")
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("packageRustShadowLibrary")
+}
+
+// Audit ELF machine/class and ABI-local DT_NEEDED closure for source and
+// checksum-pinned Zalith renderer JNI libraries. CI currently runs on Linux.
+tasks.register("auditDebugRendererElf", Exec) {
+    dependsOn("assembleDebug")
+    dependsOn("syncZalithRendererLibraries")
+    def nativeRoot = file("src/main/jniLibs")
+    def generatedNativeRoot = zalithRendererNativeDir
+    def reportFile = layout.buildDirectory.file("reports/renderer-elf/debug.md")
+    def readelf = new File(android.ndkDirectory,
+            "toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf")
+    doFirst {
+        if (!readelf.isFile()) {
+            throw new GradleException("NDK llvm-readelf was not found: ${readelf}")
+        }
+        File report = reportFile.get().asFile
+        report.parentFile.mkdirs()
+        commandLine "python3", rootProject.file("tools/audit_renderer_elf.py").absolutePath,
+                "--native-root", nativeRoot.absolutePath,
+                "--native-root", generatedNativeRoot.absolutePath,
+                "--readelf", readelf.absolutePath,
+                "--report", report.absolutePath
+    }
+}
+
+
+ // Validate the exact OSMesa ABI contract called through dlsym by GLFW, and
+ // inspect the pinned Zalith payload plus generated JNI extraction. The generic
+ // ELF audit above covers the other dlopen backends and their dependency closure.
+tasks.register("auditDebugRendererRuntimeCompatibility", Exec) {
+    dependsOn("assembleDebug")
+    dependsOn("syncZalithRendererLibraries")
+    dependsOn("auditDebugRendererElf")
+    def reportFile = layout.buildDirectory.file("reports/renderer-runtime-compatibility/debug.md")
+    def readelf = new File(android.ndkDirectory,
+            "toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf")
+    doFirst {
+        if (!readelf.isFile()) {
+            throw new GradleException("NDK llvm-readelf was not found: ${readelf}")
+        }
+        File report = reportFile.get().asFile
+        report.parentFile.mkdirs()
+        commandLine "python3", rootProject.file("tools/audit_osmesa_payload.py").absolutePath,
+                "--native-root", zalithRendererNativeDir.absolutePath,
+                "--apk", zalithRendererApk.absolutePath,
+                "--readelf", readelf.absolutePath,
+                "--report", report.absolutePath
+    }
+}
+
+// Run after assembleDebug to compare every generated JNI .so against the
+// exact APK entry. This is an explicit verification task, not part of normal
+// builds, and supports universal or a single-ABI CI build.
+tasks.register("auditDebugJniPackaging", Exec) {
+    dependsOn("assembleDebug")
+    def apkFile = layout.buildDirectory.file("outputs/apk/debug/app-debug.apk")
+    def nativeRoot = file("src/main/jniLibs")
+    def generatedNativeRoot = zalithRendererNativeDir
+    def reportFile = layout.buildDirectory.file("reports/jni-packaging/debug.md")
+    doFirst {
+        File apk = apkFile.get().asFile
+        if (!apk.isFile()) {
+            throw new GradleException("Expected debug APK was not produced: ${apk}")
+        }
+        File report = reportFile.get().asFile
+        report.parentFile.mkdirs()
+        String target = sjTargetAbi ?: "universal"
+        commandLine "python3", rootProject.file("tools/audit_jni_packaging.py").absolutePath,
+                "--native-root", nativeRoot.absolutePath,
+                "--native-root", generatedNativeRoot.absolutePath,
+                "--apk", apk.absolutePath,
+                "--target-abi", target,
+                "--report", report.absolutePath
+    }
+}

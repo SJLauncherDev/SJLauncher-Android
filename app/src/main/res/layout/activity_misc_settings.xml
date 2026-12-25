@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#071A2B"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="24dp">
+
+        <!-- TOP BAR -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="76dp"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="18dp">
+
+            <TextView
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="+"
+                android:textColor="#00D6A5"
+                android:textSize="48sp" />
+
+            <Button
+                android:id="@+id/btnAccountTop"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical|start"
+                android:paddingStart="12dp"
+                android:text="Add account"
+                android:textAllCaps="false"
+                android:textColor="#D9F4FF"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/btnSettingsTop"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="⌂"
+                android:textColor="#38C9FF"
+                android:textSize="27sp" />
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:background="#00D6A5" />
+
+        <!-- TITLE -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="24dp"
+            android:gravity="center"
+            android:text="Miscellaneous Settings"
+            android:textColor="#D9F4FF"
+            android:textSize="25sp"
+            android:textStyle="bold" />
+
+        <!-- VERIFY GAME FILES -->
+        <Switch
+            android:id="@+id/switchVerifyGameFiles"
+            style="@style/VideoOptionSwitch"
+            android:layout_marginTop="28dp"
+            android:text="Verify Game Files"
+            android:checked="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Checks whether the selected game directory is accessible and contains common Minecraft folders."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- GAME DIRECTORY SCANNER -->
+        <Button
+            android:id="@+id/btnGameDirectoryScanner"
+            style="@style/VideoOptionButton"
+            android:layout_marginTop="18dp"
+            android:text="Game Directory Scanner"
+            android:textAllCaps="false" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp"
+            android:text="View folders and files inside the selected Game Directory."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- FAST STARTUP -->
+        <Switch
+            android:id="@+id/switchFastStartup"
+            style="@style/VideoOptionSwitch"
+            android:layout_marginTop="18dp"
+            android:text="Fast Game Startup"
+            android:checked="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Uses optimized startup options to reduce launch time."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- DOWNLOAD SOURCE -->
+        <Button
+            android:id="@+id/btnDownloadSource"
+            style="@style/VideoOptionButton"
+            android:layout_marginTop="18dp"
+            android:text="Game Download Source (Default)"
+            android:textAllCaps="false" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp"
+            android:text="Choose the source used to download game files."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- IMPORT / EXPORT -->
+        <Button
+            android:id="@+id/btnImportData"
+            style="@style/VideoOptionButton"
+            android:layout_marginTop="18dp"
+            android:text="Import Data"
+            android:textAllCaps="false" />
+
+        <Button
+            android:id="@+id/btnExportData"
+            style="@style/VideoOptionButton"
+            android:layout_marginTop="12dp"
+            android:text="Export Data"
+            android:textAllCaps="false" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp"
+            android:text="Import or export launcher settings and supported game data."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- METADATA CACHE -->
+        <Button
+            android:id="@+id/btnClearMetadata"
+            style="@style/VideoOptionButton"
+            android:layout_marginTop="18dp"
+            android:text="Clear Metadata Cache"
+            android:textAllCaps="false" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp"
+            android:text="Removes cached game and version information. Cache clearing is not implemented yet."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- MEMORY WARNING -->
+        <Switch
+            android:id="@+id/switchMemoryWarning"
+            style="@style/VideoOptionSwitch"
+            android:layout_marginTop="18dp"
+            android:text="Show Memory Warning"
+            android:checked="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Shows a warning when available memory is low."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+		
+		    <!-- SAVE SETTINGS -->
+    <Button
+        android:id="@+id/btnSaveSettings"
+        style="@style/VideoOptionButton"
+        android:layout_marginTop="20dp"
+        android:text="Save Settings"
+        android:textAllCaps="false" />
+
+    <!-- RESET SETTINGS -->
+    <Button
+        android:id="@+id/btnResetSettings"
+        style="@style/VideoOptionButton"
+        android:layout_marginTop="12dp"
+        android:text="Reset Settings"
+        android:textAllCaps="false" />
+
+        <!-- BACK -->
+        <Button
+            android:id="@+id/btnBack"
+            style="@style/VideoOptionButton"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="20dp"
+            android:text="BACK"
+            android:textAllCaps="false" />
+
+    </LinearLayout>
+
+</ScrollView>

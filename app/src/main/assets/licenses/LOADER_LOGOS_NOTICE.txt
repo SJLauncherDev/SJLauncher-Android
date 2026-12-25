@@ -1,0 +1,18 @@
+Mod loader logo assets
+
+The Fabric, Forge, NeoForge and Quilt logo images in this directory are copied from
+starling-client/starling, launcher/assets/logos/ (starling branch).
+
+Each logo is the mark of its respective project and is used only to identify the
+loader selected for a Minecraft instance. Displaying a logo does not imply
+endorsement by the loader project.
+
+Upstream attribution and license notes:
+- Fabric: https://fabricmc.net/
+- Minecraft Forge: https://minecraftforge.net/
+- NeoForge: artwork by Ridanisaurus, CC BY 4.0:
+  https://creativecommons.org/licenses/by/4.0/
+- Quilt: CC0 1.0:
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+Upstream source: https://github.com/starling-client/starling

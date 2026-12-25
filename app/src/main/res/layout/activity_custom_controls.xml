@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/controlEditorRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#071A2B"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- Mojo-inspired editor canvas. Controls remain independently movable. -->
+    <FrameLayout
+        android:id="@+id/controlEditor"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#071A2B"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <TextView
+            android:id="@+id/controlDebug"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="72dp"
+            android:text="F3" />
+
+        <TextView
+            android:id="@+id/controlChat"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="126dp"
+            android:text="CHAT" />
+
+        <TextView
+            android:id="@+id/controlKeyboard"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="180dp"
+            android:text="⌨" />
+
+        <TextView
+            android:id="@+id/controlTab"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="234dp"
+            android:text="TAB" />
+
+        <TextView
+            android:id="@+id/controlThird"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="18dp"
+            android:text="M3" />
+
+        <TextView
+            android:id="@+id/controlPri"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="112dp"
+            android:layout_marginBottom="18dp"
+            android:text="LMB" />
+
+        <TextView
+            android:id="@+id/controlUp"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="64dp"
+            android:layout_marginBottom="126dp"
+            android:text="▲" />
+
+        <TextView
+            android:id="@+id/controlSec"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="18dp"
+            android:text="RMB" />
+
+        <TextView
+            android:id="@+id/controlLeft"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="112dp"
+            android:layout_marginBottom="78dp"
+            android:text="◀" />
+
+        <TextView
+            android:id="@+id/controlCenter"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="64dp"
+            android:layout_marginBottom="78dp"
+            android:text="●" />
+
+        <TextView
+            android:id="@+id/controlRight"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="78dp"
+            android:text="▶" />
+
+        <TextView
+            android:id="@+id/controlGui"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="64dp"
+            android:layout_marginBottom="18dp"
+            android:text="GUI" />
+
+        <TextView
+            android:id="@+id/controlDown"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="64dp"
+            android:layout_marginBottom="30dp"
+            android:text="▼" />
+
+        <TextView
+            android:id="@+id/controlInv"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="top|end"
+            android:layout_marginEnd="16dp"
+            android:layout_marginTop="72dp"
+            android:text="INV" />
+
+        <TextView
+            android:id="@+id/controlMouse"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="top|end"
+            android:layout_marginEnd="16dp"
+            android:layout_marginTop="126dp"
+            android:text="MOUSE" />
+
+        <TextView
+            android:id="@+id/controlSmall"
+            style="@style/SJMojoControlButton"
+            android:layout_gravity="top|end"
+            android:layout_marginEnd="16dp"
+            android:layout_marginTop="180dp"
+            android:text="SHIFT" />
+
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_gravity="top"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="12dp"
+        android:background="#0B2134"
+        android:elevation="8dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:text="MOJO CONTROL EDITOR"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.06" />
+
+        <TextView
+            android:id="@+id/btnControlSettings"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Control editor menu"
+            android:gravity="center"
+            android:text="⋮"
+            android:textColor="#00B7FF"
+            android:textSize="28sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="62dp"
+        android:background="#990B2134"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp"
+        android:text="Drag controls to move • Tap to edit"
+        android:textColor="#B8D2E5"
+        android:textSize="11sp" />
+
+</FrameLayout>

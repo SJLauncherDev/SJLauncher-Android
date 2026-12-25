@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">SJ Launcher</string>
+    <string name="curseforge_api_key">YOUR_CURSEFORGE_API_KEY</string>
+
+    <!-- Main Screen -->
+    <string name="add_account">Add account</string>
+    <string name="add_account_caps">ADD ACCOUNT</string>
+    <string name="launcher_title">SJ Launcher</string>
+    <string name="custom_controls">CUSTOM CONTROLS</string>
+    <string name="execute_jar">EXECUTE A .JAR</string>
+    <string name="share_log_file">SHARE LOG FILE</string>
+    <string name="open_game_directory">OPEN GAME DIRECTORY</string>
+    <string name="latest_release">Latest release</string>
+    <string name="play">PLAY</string>
+
+    <!-- Instance Selector -->
+    <string name="select_instance">Select Instance</string>
+    <string name="no_instances">No instances yet. Create one below.</string>
+    <string name="create_new_instance">+   Create new instance</string>
+    <string name="unnamed_instance">Unnamed Instance</string>
+    <string name="not_selected">Not Selected</string>
+
+    <!-- Main Screen Messages -->
+    <string name="storage_creation_failed">Failed to create SJ Launcher storage</string>
+    <string name="select_instance_first">Please select an instance first</string>
+    <string name="select_or_create_instance">Please select or create an instance first</string>
+    <string name="add_supported_account">Please add and select a supported account first</string>
+    <string name="instance_config_missing">Instance configuration not found. Edit and save the instance first.</string>
+    <string name="minecraft_version_missing">Minecraft version is missing. Edit the instance and select a version.</string>
+    <string name="share_log_title">Share SJ Launcher Log</string>
+    <string name="log_export_failed">Log export failed</string>
+    <string name="game_directory_title">SJ Launcher Game Directory</string>
+    <string name="game_directory_open_failed">Unable to open Game Directory</string>
+
+    <string name="share_log_dialog_title">Share log</string>
+    <string name="share_log_mclogs_option">Share to mclo.gs</string>
+    <string name="share_log_file_option">Share log file</string>
+    <string name="share_log_public_warning_title">Upload public log?</string>
+    <string name="share_log_public_warning">This uploads your diagnostic log to a third-party website where it may be publicly accessible. Review the log first and continue only if you are comfortable sharing its contents.</string>
+    <string name="share_log_upload_continue">Upload and share</string>
+    <string name="share_log_mclogs_uploading">Uploading log…</string>
+    <string name="share_log_mclogs_copied">Log link copied to clipboard</string>
+    <string name="collecting_log">Collecting log…</string>
+
+</resources>

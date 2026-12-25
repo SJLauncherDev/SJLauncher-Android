@@ -1,0 +1,7 @@
+{
+    global:
+        sjexec_*;
+        Java_*;
+    local:
+        *;
+};

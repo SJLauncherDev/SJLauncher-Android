@@ -1,0 +1,17 @@
+MojoLauncher AWT bridge port
+
+Upstream project: https://github.com/MojoLauncher/MojoLauncher
+Reference branch: v3_openjdk
+Upstream license: GNU Lesser General Public License v3.0 (LGPL-3.0)
+
+The SJ Launcher AWT native bridge is adapted from MojoLauncher sources:
+awt.c, awt.h, awt_clipboard.c, awt_input.c, awt_keycodes.h,
+awt_mapper.c, awt_util.c, awt_window.c, anw.h and awt_xawt sources.
+
+The native sources were adapted to use the SJ Launcher Java bridge package
+com.eka.sjlauncher.awt.AwtBridge. The Android activity, surface view and
+controls are SJ Launcher integration code.
+
+The LGPL-3.0 and GPL-3.0 license texts are included alongside this notice.
+Source code for the modified AWT bridge is available in the SJLauncherDev/SJLauncher
+repository under app/src/main/jni/awt and app/src/main/java/com/eka/sjlauncher/awt.

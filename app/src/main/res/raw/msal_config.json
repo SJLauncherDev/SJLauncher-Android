@@ -1,0 +1,13 @@
+{
+  "client_id": "ba5dd672-17d9-4e41-992f-d0a6c8d9d869",
+  "authorization_user_agent": "DEFAULT",
+  "redirect_uri": "msalba5dd672-17d9-4e41-992f-d0a6c8d9d869://auth",
+  "account_mode": "MULTIPLE",
+  "broker_redirect_uri_registered": false,
+  "authorities": [
+    {
+      "type": "AAD",
+      "authority_url": "https://login.microsoftonline.com/consumers"
+    }
+  ]
+}

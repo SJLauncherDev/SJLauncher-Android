@@ -1,0 +1,22 @@
+[package]
+name = "sj-horizon-libraries"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+rust-version = "1.85"
+
+[lib]
+path = "src/lib.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/sj-horizon-core",
+    "crates/sj-horizon-graphics",
+    "crates/sj-horizon-bridge",
+    "crates/sj-horizon-input",
+    "crates/sj-horizon-runtime",
+]

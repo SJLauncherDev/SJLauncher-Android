@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#071A2B"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="24dp">
+
+        <!-- TOP BAR -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="76dp"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="18dp">
+
+            <TextView
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="+"
+                android:textColor="#00E6A0"
+                android:textSize="48sp" />
+
+            <Button
+                android:id="@+id/btnAccountTop"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical|start"
+                android:paddingStart="12dp"
+                android:text="Add account"
+                android:textAllCaps="false"
+                android:textColor="#D9F4FF"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/btnSettingsTop"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="⌂"
+                android:textColor="#38C9FF"
+                android:textSize="27sp" />
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:background="#00D99A" />
+
+        <!-- TITLE -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="24dp"
+            android:gravity="center"
+            android:text="Video and Renderer"
+            android:textColor="#D9F4FF"
+            android:textSize="25sp"
+            android:textStyle="bold" />
+
+        <!-- GRAPHICS RENDERER -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginBottom="8dp"
+            android:text="Graphics Renderer"
+            android:textColor="#00D99A"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/rendererSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:background="@drawable/bg_video_option"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginTop="8dp"
+            android:text="Choose the graphics renderer used by Minecraft."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- VIDEO OPTIONS -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="10dp"
+            android:text="Video Options"
+            android:textColor="#00D99A"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <!-- IGNORE NOTCH -->
+        <Switch
+            android:id="@+id/switchIgnoreNotch"
+            style="@style/VideoOptionSwitch"
+            android:text="Ignore display notch" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Adjusts the game display area to avoid the device camera notch."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- SUSTAINED PERFORMANCE -->
+        <Switch
+            android:id="@+id/switchSustainedPerformance"
+            style="@style/VideoOptionSwitch"
+            android:text="Sustained performance mode" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Requests more consistent device performance during long gaming sessions."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- ALTERNATE SURFACE -->
+        <Switch
+            android:id="@+id/switchAlternateSurface"
+            style="@style/VideoOptionSwitch"
+            android:text="Alternate surface" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Uses an alternative rendering surface. Compatibility may vary by device."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- ZINK VSYNC -->
+        <Switch
+            android:id="@+id/switchZinkVsync"
+            style="@style/VideoOptionSwitch"
+            android:text="Zink VSync" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Synchronizes Zink frame output with the display refresh cycle."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- SYSTEM VULKAN -->
+        <Switch
+            android:id="@+id/switchSystemVulkan"
+            style="@style/VideoOptionSwitch"
+            android:text="System Vulkan" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Uses the device system Vulkan implementation when supported."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- SURFACE VIEW -->
+        <Switch
+            android:id="@+id/switchSurfaceView"
+            style="@style/VideoOptionSwitch"
+            android:text="Use SurfaceView" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Uses Android SurfaceView for displaying the game output."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- SHADER LOGGING -->
+        <Switch
+            android:id="@+id/switchShaderLogging"
+            style="@style/VideoOptionSwitch"
+            android:text="Shader logging" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Enables shader diagnostic logs for troubleshooting graphics issues."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- RESOLUTION SCALE -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="24dp"
+            android:text="Resolution Scale"
+            android:textColor="#00D99A"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtResolutionScale"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="8dp"
+            android:text="100%"
+            android:textColor="#D9F4FF"
+            android:textSize="14sp" />
+
+        <SeekBar
+            android:id="@+id/resolutionScale"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginTop="8dp"
+            android:max="175"
+            android:progress="75"
+            android:progressTint="#00D99A"
+            android:progressBackgroundTint="#183B46"
+            android:thumbTint="#00D99A" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginTop="6dp"
+            android:text="Controls the game rendering resolution. Lower values may improve performance."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- FPS LIMIT -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp"
+            android:text="FPS Limit"
+            android:textColor="#00D99A"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/fpsSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:background="@drawable/bg_video_option"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginTop="8dp"
+            android:text="Sets the maximum frame rate for the game."
+            android:textColor="#9AB7C9"
+            android:textSize="13sp" />
+
+        <!-- GPU INFORMATION -->
+        <TextView
+            android:id="@+id/txtGpu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginTop="24dp"
+            android:padding="16dp"
+            android:background="@drawable/bg_video_option"
+            android:text="GPU Information"
+            android:textColor="#D9F4FF"
+            android:textSize="14sp" />
+
+        <!-- SAVE SETTINGS -->
+        <Button
+            android:id="@+id/btnSaveRenderer"
+            style="@style/VideoOptionButton"
+            android:layout_marginTop="28dp"
+            android:text="SAVE SETTINGS" />
+
+        <!-- RESET SETTINGS -->
+        <Button
+            android:id="@+id/btnResetRenderer"
+            style="@style/VideoOptionButton"
+            android:layout_marginTop="16dp"
+            android:text="RESET SETTINGS" />
+
+        <!-- BACK -->
+        <Button
+            android:id="@+id/btnBackRenderer"
+            style="@style/VideoOptionButton"
+            android:layout_marginTop="16dp"
+            android:text="BACK" />
+
+    </LinearLayout>
+
+</ScrollView>

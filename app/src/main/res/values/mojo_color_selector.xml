@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mojo editor dimensions normalized to dp for SJ Launcher (no SDP dependency). -->
+    <dimen name="_280sdp">280dp</dimen>
+    <dimen name="_150sdp">150dp</dimen>
+    <dimen name="_134sdp">134dp</dimen>
+    <dimen name="_94sdp">94dp</dimen>
+    <dimen name="_48sdp">48dp</dimen>
+    <dimen name="_30sdp">30dp</dimen>
+    <dimen name="padding_moderate">12dp</dimen>
+    <dimen name="padding_heavy">16dp</dimen>
+    <string name="color_default_hex">#FFFF0000</string>
+    <!-- Dimensions required by the Mojo control-button editor. -->
+    <dimen name="_2sdp">2dp</dimen>
+    <dimen name="_36sdp">36dp</dimen>
+    <dimen name="_35sdp">35dp</dimen>
+    <dimen name="_5sdp">5dp</dimen>
+
+    <!-- Control editor labels. -->
+    <string name="global_name">Name</string>
+    <string name="customctrl_size">Size</string>
+    <string name="customctrl_mapping">Mapping</string>
+    <string name="customctrl_orientation">Orientation</string>
+    <string name="customctrl_toggle">Toggle</string>
+    <string name="customctrl_passthru">Pass through</string>
+    <string name="customctrl_swipeable">Swipeable</string>
+    <string name="customctrl_forward_lock">Forward lock</string>
+    <string name="customctrl_absolute_tracking">Absolute tracking</string>
+    <string name="customctrl_background_bitmap">Background image</string>
+    <string name="customctrl_background_color">Background color</string>
+    <string name="customctrl_background_color_warning">Changing the background color may reduce button visibility.</string>
+    <string name="customctrl_stroke_width">Border width</string>
+    <string name="customctrl_stroke_color">Border color</string>
+    <string name="customctrl_corner_radius">Corner radius</string>
+    <string name="customctrl_button_opacity">Button opacity</string>
+    <string name="customctrl_visibility_title">Visibility</string>
+    <string name="customctrl_visibility_ingame">In game</string>
+    <string name="customctrl_visibility_in_menus">In menus</string>
+    <!-- Controller remapper layout dimensions (dp-normalized). -->
+    <dimen name="padding_small">4dp</dimen>
+    <dimen name="padding_medium">8dp</dimen>
+    <dimen name="padding_large">12dp</dimen>
+    <!-- Controller remapper labels. -->
+    <string name="controller_remapper_exit_part1">Press</string>
+    <string name="controller_button_select">Select</string>
+    <string name="controller_remapper_exit_part2">to exit controller mapping</string>
+    <string name="controller_remapper_operating_mode">Operating mode</string>
+    <string name="controller_remapper_expand_entry">Expand mapping</string>
+</resources>

@@ -1,0 +1,86 @@
+MIT License
+
+Copyright (c) 2026 zalith-voxy contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+================================================================================
+SCOPE
+================================================================================
+
+The MIT licence above covers the original work in this repository:
+
+  README.md, docs/, scripts/
+  voxy-android-compat/            (source)
+  turnip-plugin/, kopper-zink26-plugin/, rocksdb-native-plugin/,
+  zink-env-plugin/                (Gradle projects and manifests)
+  patches/mesa-26.1.6-gralloc-force-linear.diff
+  patches/mesa-fork-25.0-my-patches.diff
+  patches/hardware_stub.c
+
+Two things in this repository are NOT under the MIT licence:
+
+  patches/zalith-launcher-glprobe.diff
+      A modification of Zalith Launcher 2, which is GPL-3.0-or-later. As a
+      derivative of that work this patch is likewise GPL-3.0-or-later, and
+      anything built from it must be distributed under those terms.
+
+  docs/images/
+      Screenshots of Minecraft, which is not covered by this licence and
+      remains subject to Mojang's terms. They are included as evidence of
+      behaviour, not as redistributable assets.
+
+
+================================================================================
+THIRD-PARTY COMPONENTS PACKAGED BY THIS PROJECT
+================================================================================
+
+The plugin APKs built from this repository package binaries from other
+projects, under their own licences. Full notices travel inside each APK as
+assets/THIRD-PARTY-NOTICES.txt, and are also in licenses/ here.
+
+  Mesa (Turnip, Zink, EGL)              MIT
+      turnip-plugin, kopper-zink26-plugin
+      https://gitlab.freedesktop.org/mesa/mesa
+
+  RocksDB, via io.maryk.rocksdb:rocksdb-android    Apache-2.0
+      rocksdb-native-plugin
+      https://github.com/marykdb/rocksdb-android
+      MODIFIED: RUNPATH set to $ORIGIN with patchelf. Nothing else changed.
+
+
+================================================================================
+NOT REDISTRIBUTED
+================================================================================
+
+  Voxy                    All-Rights-Reserved
+      No copy of Voxy, patched or otherwise, is included in this repository or
+      in any release built from it. voxy-android-compat contains no Voxy code:
+      it is a Mixin mod that modifies Voxy at runtime on the user's own
+      machine, and needs a user-supplied copy of Voxy to compile against.
+      Obtain Voxy from its author.
+
+  Zalith Launcher 2       GPL-3.0-or-later
+      Not redistributed. The plugin APKs here are separate packages discovered
+      through the launcher's plugin meta-data; they do not link against
+      launcher code.
+
+  Shaderpacks, Sodium, Iris, Lithium, Fabric API
+      Not redistributed. Install them yourself from their own sources.

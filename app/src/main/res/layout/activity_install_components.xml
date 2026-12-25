@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/installRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#071A2B"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp">
+
+    <!-- Scrollable Content -->
+    <ScrollView
+        android:id="@+id/installScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:overScrollMode="ifContentScrolls">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingTop="28dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="SJ Launcher"
+                android:textColor="#EAF4FF"
+                android:textSize="32sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:paddingBottom="58dp"/>
+
+            <TextView
+                android:id="@+id/headingText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Install launcher components"
+                android:textColor="#EAF4FF"
+                android:textSize="23sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:paddingBottom="28dp"/>
+
+            <TextView
+                android:id="@+id/descriptionText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="SJ Launcher needs to install Java runtimes, LWJGL libraries, launcher patches, and other support components before Minecraft can run. This process does not install Minecraft, game files, accounts, worlds, mods, resource packs, or shader packs."
+                android:textColor="#D5E4F2"
+                android:textSize="16sp"
+                android:gravity="center"
+                android:lineSpacingExtra="5dp"
+                android:paddingBottom="34dp"/>
+
+            <TextView
+                android:id="@+id/storageText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Recommended free space: at least 1 GB&#10;Available device storage: Checking..."
+                android:textColor="#D5E4F2"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:lineSpacingExtra="4dp"
+                android:paddingBottom="40dp"/>
+
+            <TextView
+                android:id="@+id/progressText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="0 / 10 launcher components installed."
+                android:textColor="#D5E4F2"
+                android:textSize="14sp"
+                android:gravity="center"
+                android:paddingBottom="12dp"/>
+
+            <ProgressBar
+                android:id="@+id/progressBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="7dp"
+                android:max="10"
+                android:progress="0"
+                android:progressTint="#00B7FF"
+                android:progressBackgroundTint="#19364C"
+                android:visibility="gone"/>
+
+            <TextView
+                android:id="@+id/statusText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Preparing installation..."
+                android:textColor="#D5E4F2"
+                android:textSize="16sp"
+                android:gravity="center"
+                android:paddingTop="12dp"
+                android:visibility="gone"/>
+
+            <TextView
+                android:id="@+id/readyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ready to install:"
+                android:textColor="#D5E4F2"
+                android:textSize="14sp"
+                android:lineSpacingExtra="5dp"
+                android:gravity="start"
+                android:paddingTop="12dp"
+                android:paddingBottom="20dp"
+                android:visibility="visible"/>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <!-- Fixed Bottom Button -->
+    <Button
+        android:id="@+id/installButton"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="16dp"
+        android:text="INSTALL COMPONENTS"
+        android:textColor="#071A2B"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:backgroundTint="#00B7FF"
+        android:stateListAnimator="@null"/>
+
+</LinearLayout>

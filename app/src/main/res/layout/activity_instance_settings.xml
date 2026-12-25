@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#171717"
+    android:fitsSystemWindows="true"
+    android:paddingBottom="8dp">
+
+    <!-- TOP ACCOUNT BAR - KEEP DESIGN UNCHANGED -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="18dp">
+
+        <TextView
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="+"
+            android:textColor="#00E6A0"
+            android:textSize="48sp" />
+
+        <Button
+            android:id="@+id/btnAddAccount"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical|start"
+            android:paddingStart="12dp"
+            android:text="Add account"
+            android:textAllCaps="false"
+            android:textColor="#D9F4FF"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/btnHome"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="⌂"
+            android:textColor="#38C9FF"
+            android:textSize="36sp" />
+
+    </LinearLayout>
+
+    <!-- TOP DIVIDER -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:background="#00D878" />
+
+    <!-- SJ HEADER -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="58dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="SJ"
+            android:textColor="#38C9FF"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtInstanceType"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+    <!-- SCROLL VIEW -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="520dp"
+        android:fillViewport="false"
+        android:clipToPadding="false"
+        android:scrollbars="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="12dp">
+
+            <!-- NAME -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="22dp"
+                android:text="Name"
+                android:textColor="#BDBDBD"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/editInstanceName"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_edit_instance_field"
+                android:gravity="center_vertical"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:singleLine="true"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#888888"
+                android:textSize="18sp" />
+
+            <!-- VERSION -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:text="Version"
+                    android:textColor="#BDBDBD"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnSelectVersion"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginTop="2dp"
+                    android:background="@drawable/bg_edit_instance_field"
+                    android:gravity="center_vertical|start"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:text="Select Version"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp" />
+
+            </LinearLayout>
+
+            <!-- BROWSE MODPACK -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:text="Browse Modpack"
+                    android:textColor="#BDBDBD"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnControlLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginTop="2dp"
+                    android:background="@drawable/bg_edit_instance_field"
+                    android:gravity="center_vertical|start"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:text="Browse Modpack"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp" />
+
+            </LinearLayout>
+
+            <!-- SHARED DATA -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:text="Shared data"
+                    android:textColor="#BDBDBD"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnSharedData"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginTop="2dp"
+                    android:background="@drawable/bg_edit_instance_field"
+                    android:gravity="center_vertical|start"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:text="Default"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp" />
+
+            </LinearLayout>
+
+            <!-- JVM ARGUMENTS -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:text="JVM arguments"
+                    android:textColor="#BDBDBD"
+                    android:textSize="14sp" />
+
+                <EditText
+                    android:id="@+id/editJvmArguments"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:background="@drawable/bg_edit_instance_field"
+                    android:gravity="center_vertical"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:hint="Use global default"
+                    android:singleLine="true"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#888888"
+                    android:textSize="18sp" />
+
+            </LinearLayout>
+
+            <!-- JAVA RUNTIME -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:text="Java Runtime"
+                    android:textColor="#BDBDBD"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnJavaRuntime"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginTop="2dp"
+                    android:background="@drawable/bg_edit_instance_field"
+                    android:gravity="center_vertical|start"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:text="Default"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp" />
+
+            </LinearLayout>
+
+            <!-- RENDERER -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:text="Renderer"
+                    android:textColor="#BDBDBD"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnRenderer"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginTop="2dp"
+                    android:background="@drawable/bg_edit_instance_field"
+                    android:gravity="center_vertical|start"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:text="Auto"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- SAVE / DELETE -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:layout_marginTop="5dp"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp">
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_instance_action_button"
+            android:backgroundTint="@null"
+            android:text="SAVE"
+            android:textAllCaps="true"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnDelete"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/bg_instance_action_button"
+            android:backgroundTint="@null"
+            android:text="DELETE"
+            android:textAllCaps="true"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+</LinearLayout>

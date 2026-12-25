@@ -1,0 +1,166 @@
+name: SJ Horizon Libraries CI
+
+on:
+  push:
+    branches: [backup]
+    paths:
+      - "sj-horizon-engine/**"
+      - "third_party/starling"
+      - ".gitmodules"
+      - ".github/workflows/sj-horizon-libraries.yml"
+  pull_request:
+    branches: [backup]
+    paths:
+      - "sj-horizon-engine/**"
+      - "third_party/starling"
+      - ".gitmodules"
+      - ".github/workflows/sj-horizon-libraries.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sj-horizon-libraries-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  horizon-contracts:
+    name: Check and test Horizon library contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout backup source and pinned Starling submodule
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+
+      - name: Verify pinned Starling Android source and notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="ff303502a4f7982551a0e0d3622d9268efe9e829"
+          actual="$(git -C third_party/starling rev-parse HEAD)"
+          test "$actual" = "$expected"
+          test -f third_party/starling/crates/horizon-android/Cargo.toml
+          test -f third_party/starling/crates/horizon-client/src/android_lib.rs
+          test -f third_party/starling/LICENSE
+          test -f third_party/starling/THIRD_PARTY_NOTICES.md
+          echo "Verified Starling source: $actual"
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable action snapshot
+        with:
+          toolchain: 1.100.1
+
+      - name: Cache Horizon dependencies and compiled artifacts
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sj-horizon-engine/target
+          key: sj-horizon-${{ runner.os }}-1.100.1-${{ hashFiles('sj-horizon-engine/Cargo.toml', 'sj-horizon-engine/src/**/*.rs', 'sj-horizon-engine/crates/**/*.toml', 'sj-horizon-engine/crates/**/*.rs') }}
+          restore-keys: |
+            sj-horizon-${{ runner.os }}-1.100.1-
+
+      - name: Check Horizon library
+        run: cargo check --manifest-path sj-horizon-engine/Cargo.toml --workspace --all-targets
+
+      - name: Run Horizon module contract tests
+        run: cargo test --manifest-path sj-horizon-engine/Cargo.toml --workspace --all-targets
+
+  starling-android-native:
+    name: Build Starling Android native library (${{ matrix.abi }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a, x86, x86_64]
+    steps:
+      - name: Checkout pinned Starling source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+
+      - name: Verify exact Starling source and license notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="ff303502a4f7982551a0e0d3622d9268efe9e829"
+          actual="$(git -C third_party/starling rev-parse HEAD)"
+          test "$actual" = "$expected"
+          test -f third_party/starling/LICENSE
+          test -f third_party/starling/THIRD_PARTY_NOTICES.md
+          test -f third_party/starling/crates/horizon-android/Cargo.toml
+
+      - name: Install Android SDK and pinned NDK
+        uses: android-actions/setup-android@v3
+      - name: Install Starling Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable action snapshot
+        with:
+          toolchain: 1.100.1
+          components: rust-src
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Install pinned Android NDK and cargo-ndk
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "platforms;android-36" "ndk;28.2.13676358"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          cargo install cargo-ndk --locked
+
+      - name: Build upstream Android cdylib for selected ABI
+        env:
+          STARLING_ABI: ${{ matrix.abi }}
+          RUSTC_BOOTSTRAP: "1"
+          CARGO_INCREMENTAL: "0"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import importlib.util
+          import os
+          from pathlib import Path
+
+          source = Path("third_party/starling/packaging/android/build_apk.py").resolve()
+          spec = importlib.util.spec_from_file_location("starling_android_build", source)
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+
+          abi = os.environ["STARLING_ABI"]
+          ndk = Path(os.environ["ANDROID_NDK_HOME"])
+          sdk = Path(os.environ["ANDROID_HOME"])
+          module.build_library("release", ndk, sdk, abi=abi)
+
+          triple = module.TARGETS[abi][0]
+          library = source.parents[2] / "target" / triple / "release" / "libhorizon_android.so"
+          if not library.is_file() or library.stat().st_size == 0:
+              raise SystemExit(f"Missing native output for {abi}: {library}")
+
+          output = Path("build/horizon-native") / abi
+          output.mkdir(parents=True, exist_ok=True)
+          destination = output / "libhorizon_android.so"
+          destination.write_bytes(library.read_bytes())
+          print(f"Built {abi}: {destination} ({destination.stat().st_size} bytes)")
+          PY
+
+      - name: Verify native ELF and required host symbols
+        shell: bash
+        run: |
+          set -euo pipefail
+          abi="${{ matrix.abi }}"
+          library="build/horizon-native/$abi/libhorizon_android.so"
+          llvm="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          "$llvm/llvm-readelf" -h -d "$library" | tee "build/horizon-native/$abi/elf-report.txt"
+          "$llvm/llvm-nm" -D --defined-only "$library" > "build/horizon-native/$abi/exports.txt"
+          grep -F "starling_on_create" "build/horizon-native/$abi/exports.txt"
+          grep -F "Java_io_github_juanluci_starling_StarlingActivity_onStorage" "build/horizon-native/$abi/exports.txt"
+
+      - name: Upload verified native library (not an APK)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sj-horizon-starling-native-${{ matrix.abi }}
+          path: build/horizon-native/${{ matrix.abi }}/
+          if-no-files-found: error
+          retention-days: 14

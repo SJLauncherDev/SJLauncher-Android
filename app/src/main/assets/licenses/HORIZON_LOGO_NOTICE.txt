@@ -1,0 +1,13 @@
+Horizon Android logo asset
+
+Source: mybezo/horizon-android
+Path: packaging/android/res/drawable-nodpi/launcher_icon.png
+Branch: android
+License: MIT
+Copyright (c) 2026 Ludovic Marie and the Horizon contributors.
+
+This logo is used to identify the Horizon Android instance in SJ Launcher.
+Horizon is an independent, unofficial Minecraft project and is not affiliated
+with or endorsed by Mojang or Microsoft.
+
+Source repository: https://github.com/mybezo/horizon-android

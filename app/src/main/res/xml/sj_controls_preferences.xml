@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="Touch and gestures">
+        <SwitchPreferenceCompat
+            android:key="disableGestures"
+            android:defaultValue="false"
+            android:title="Disable touch gestures"
+            android:summary="Disable gesture-based touch actions." />
+        <SwitchPreferenceCompat
+            android:key="disableDoubleTap"
+            android:defaultValue="false"
+            android:title="Disable double tap"
+            android:summary="Disable double-tap hand swapping." />
+        <SeekBarPreference
+            android:key="timeLongPressTrigger"
+            android:title="Long-press delay"
+            android:summary="Adjust the long-press activation delay."
+            android:min="100"
+            android:max="1000"
+            app:seekBarIncrement="50"
+            app:showSeekBarValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="On-screen buttons">
+        <SeekBarPreference
+            android:key="buttonscale"
+            android:title="Button size"
+            android:summary="Adjust the size of on-screen controls."
+            android:min="50"
+            android:max="200"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true" />
+        <SeekBarPreference
+            android:key="buttonTransparency"
+            android:title="Button transparency"
+            android:summary="Adjust on-screen button opacity."
+            android:min="0"
+            android:max="100"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true" />
+        <SwitchPreferenceCompat
+            android:key="buttonAllCaps"
+            android:defaultValue="true"
+            android:title="Uppercase button labels"
+            android:summary="Display control labels in uppercase." />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="Virtual mouse">
+        <SeekBarPreference
+            android:key="mousescale"
+            android:title="Mouse pointer size"
+            android:summary="Adjust the virtual mouse pointer size."
+            android:min="50"
+            android:max="200"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true" />
+        <SeekBarPreference
+            android:key="mousespeed"
+            android:title="Mouse speed"
+            android:summary="Adjust virtual mouse movement speed."
+            android:min="1"
+            android:max="100"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true" />
+        <SwitchPreferenceCompat
+            android:key="mouse_start"
+            android:title="Enable virtual mouse at launch"
+            android:summary="Start the virtual mouse when gameplay begins." />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="Motion controls">
+        <SwitchPreferenceCompat
+            android:key="enableGyro"
+            android:title="Enable gyroscope"
+            android:summary="Use device motion for camera input." />
+        <SeekBarPreference
+            android:key="gyroSensitivity"
+            android:title="Gyroscope sensitivity"
+            android:min="1"
+            android:max="100"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true" />
+        <SeekBarPreference
+            android:key="gyroSampleRate"
+            android:title="Gyroscope sample rate"
+            android:min="10"
+            android:max="240"
+            app:seekBarIncrement="10"
+            app:showSeekBarValue="true" />
+        <SwitchPreferenceCompat
+            android:key="gyroSmoothing"
+            android:defaultValue="true"
+            android:title="Gyroscope smoothing" />
+        <SwitchPreferenceCompat
+            android:key="gyroInvertX"
+            android:title="Invert gyroscope X axis" />
+        <SwitchPreferenceCompat
+            android:key="gyroInvertY"
+            android:title="Invert gyroscope Y axis" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="Gamepad">
+        <Preference
+            android:key="controller_remap"
+            android:title="Controller mapping"
+            android:summary="Configure gamepad button mappings." />
+        <Preference
+            android:key="controller_reset"
+            android:title="Reset controller mapping"
+            android:summary="Restore default gamepad mappings." />
+        <SeekBarPreference
+            android:key="gamepad_deadzone_scale"
+            android:title="Gamepad deadzone"
+            android:summary="Adjust the analog stick deadzone."
+            android:min="0"
+            android:max="50"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="Keyboard">
+        <SwitchPreferenceCompat
+            android:key="keyboardAutoPanning"
+            android:title="Automatic keyboard panning"
+            android:summary="Keep the game view positioned when the keyboard opens." />
+    </PreferenceCategory>
+
+</androidx.preference.PreferenceScreen>

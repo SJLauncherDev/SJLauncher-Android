@@ -1,0 +1,13 @@
+[package]
+name = "sj-horizon-input"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+rust-version = "1.85"
+
+[dependencies]
+sj-horizon-core = { path = "../sj-horizon-core" }
+sj-horizon-bridge = { path = "../sj-horizon-bridge" }
+
+[lints.rust]
+unsafe_code = "forbid"

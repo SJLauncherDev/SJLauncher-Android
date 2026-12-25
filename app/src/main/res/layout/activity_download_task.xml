@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#071A2B"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="SJ Launcher"
+        android:textColor="#00B7FF"
+        android:textSize="27sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtTaskTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="36dp"
+        android:text="Preparing download..."
+        android:textColor="#FFFFFF"
+        android:textSize="21sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtTaskStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="Connecting..."
+        android:textColor="#B8D5E8"
+        android:textSize="14sp" />
+
+    <ProgressBar
+        android:id="@+id/progressTask"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="8dp"
+        android:layout_marginTop="24dp"
+        android:max="100"
+        android:progress="0"
+        android:progressTint="#00B7FF"
+        android:progressBackgroundTint="#244257" />
+
+    <TextView
+        android:id="@+id/txtTaskPercent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="0%"
+        android:textColor="#FFFFFF"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtTaskSize"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="0 MB / Unknown"
+        android:textColor="#B8D5E8"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/txtTaskSpeed"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Speed: calculating..."
+        android:textColor="#78D2FF"
+        android:textSize="13sp" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <Button
+        android:id="@+id/btnTaskCancel"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="CANCEL"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#244257" />
+
+    <Button
+        android:id="@+id/btnTaskRetry"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="12dp"
+        android:text="RETRY"
+        android:visibility="gone"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#087EAB" />
+
+</LinearLayout>

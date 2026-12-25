@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/launchRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#071A2B">
+
+    <ScrollView
+        android:id="@+id/launchScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="190dp"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="SJ Launcher"
+                android:textColor="#00B7FF"
+                android:textSize="27sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:padding="12dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Launch Minecraft"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:gravity="center"
+                android:paddingBottom="18dp"/>
+
+            <TextView
+                android:id="@+id/txtLaunchInstance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Instance: Default"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:padding="12dp"/>
+
+            <TextView
+                android:id="@+id/txtLaunchVersion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Minecraft Version: Not selected"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:padding="12dp"/>
+
+            <TextView
+                android:id="@+id/txtJavaRuntime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Java Runtime: Auto"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:padding="12dp"/>
+
+            <Button
+                android:id="@+id/btnLaunch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="LAUNCH"
+                android:layout_marginTop="16dp"/>
+
+            <Button
+                android:id="@+id/btnBack"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="BACK"
+                android:layout_marginTop="10dp"/>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Download Tasks panel -->
+    <LinearLayout
+        android:id="@+id/layoutDownloadTasks"
+        android:layout_width="match_parent"
+        android:layout_height="180dp"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:padding="14dp"
+        android:background="#0B2134"
+        android:elevation="8dp">
+
+        <TextView
+            android:id="@+id/txtDownloadTasksTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Download Tasks"
+            android:textColor="#00B7FF"
+            android:textSize="17sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:id="@+id/txtDownloadTaskStage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Waiting to launch..."
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:layout_marginTop="8dp"/>
+
+        <ProgressBar
+            android:id="@+id/progressDownloadTask"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="8dp"
+            android:layout_marginTop="10dp"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="#00B7FF"/>
+
+        <TextView
+            android:id="@+id/txtDownloadTaskDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tasks: 0"
+            android:textColor="#B9D7EA"
+            android:textSize="12sp"
+            android:layout_marginTop="8dp"/>
+
+    </LinearLayout>
+
+</FrameLayout>

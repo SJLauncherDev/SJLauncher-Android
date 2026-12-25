@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#071A2B"
+    android:paddingBottom="16dp">
+
+    <!-- Top Bar -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="18dp">
+
+        <TextView
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="+"
+            android:textColor="#00E6A0"
+            android:textSize="48sp" />
+
+        <Button
+            android:id="@+id/btnAddAccount"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical|start"
+            android:paddingStart="12dp"
+            android:text="Add account"
+            android:textAllCaps="false"
+            android:textColor="#D9F4FF"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/btnHome"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="⌂"
+            android:textColor="#38C9FF"
+            android:textSize="27sp" />
+
+    </LinearLayout>
+
+    <!-- Top Divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:background="#00D99A" />
+
+    <!-- Scroll Content -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:scrollbars="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Screen Title -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="18dp"
+                android:gravity="center"
+                android:text="Create Instance"
+                android:textColor="#D9F4FF"
+                android:textSize="25sp"
+                android:textStyle="bold" />
+
+            <!-- Vanilla-like Versions -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginBottom="8dp"
+                android:text="Vanilla-like versions"
+                android:textColor="#38C9FF"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <!-- Vanilla -->
+            <Button
+                android:id="@+id/btnVanilla"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_instance_button"
+                android:backgroundTint="@null"
+                android:text="CREATE VANILLA INSTANCE"
+                android:textColor="#D8F3FF"
+                android:textSize="15sp" />
+
+            <!-- OptiFine -->
+            <Button
+                android:id="@+id/btnOptiFine"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_instance_button"
+                android:backgroundTint="@null"
+                android:text="INSTALL OPTIFINE"
+                android:textColor="#D8F3FF"
+                android:textSize="15sp" />
+
+            <!-- Modded Versions -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="8dp"
+                android:text="Modded versions"
+                android:textColor="#38C9FF"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <!-- Fabric -->
+            <Button
+                android:id="@+id/btnFabric"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_instance_button"
+                android:backgroundTint="@null"
+                android:text="CREATE FABRIC INSTANCE"
+                android:textColor="#D8F3FF"
+                android:textSize="15sp" />
+
+            <!-- Quilt -->
+            <Button
+                android:id="@+id/btnQuilt"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_instance_button"
+                android:backgroundTint="@null"
+                android:text="CREATE QUILT INSTANCE"
+                android:textColor="#D8F3FF"
+                android:textSize="15sp" />
+
+            <!-- Legacy Fabric -->
+            <Button
+                android:id="@+id/btnLegacyFabric"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_instance_button"
+                android:backgroundTint="@null"
+                android:text="CREATE LEGACY FABRIC INSTANCE"
+                android:textColor="#D8F3FF"
+                android:textSize="15sp" />
+
+            <!-- Forge -->
+            <Button
+                android:id="@+id/btnForge"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_instance_button"
+                android:backgroundTint="@null"
+                android:text="CREATE FORGE INSTANCE"
+                android:textColor="#D8F3FF"
+                android:textSize="15sp" />
+
+            <!-- NeoForge -->
+            <Button
+                android:id="@+id/btnNeoForge"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_instance_button"
+                android:backgroundTint="@null"
+                android:text="CREATE NEOFORGE INSTANCE"
+                android:textColor="#D8F3FF"
+                android:textSize="15sp" />
+
+            <!-- Horizon and Rust Craft -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="8dp"
+                android:text="Horizon and Rust Craft"
+                android:textColor="#38C9FF"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <!-- Create Rust Instance -->
+            <Button
+                android:id="@+id/btnRustInstance"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_instance_button"
+                android:backgroundTint="@null"
+                android:text="CREATE RUST INSTANCE"
+                android:textColor="#D8F3FF"
+                android:textSize="15sp" />
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

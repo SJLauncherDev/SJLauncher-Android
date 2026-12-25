@@ -1,0 +1,462 @@
+name: SJ Launcher Universal and ARM64 APK
+
+on:
+  push:
+    branches: [backup]
+    paths:
+      - "sj-rust-engine/**"
+      - "app/src/main/jni/**"
+      - "app/src/main/jniLibs/**"
+      - "app/src/main/AndroidManifest.xml"
+      - "app/src/main/res/**"
+      - ".gitattributes"
+      - "app/build.gradle"
+      - "app/src/main/java/**"
+      - "app/src/main/assets/**"
+      - "tools/**"
+      - "app/src/androidTest/**"
+      - "app/src/test/**"
+      - "settings.gradle"
+      - "gradle/**"
+      - ".github/workflows/rust-android-ffi.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/**"
+      - "sj-rust-engine/**"
+      - "app/src/main/jni/**"
+      - "app/src/main/jniLibs/**"
+      - "app/src/main/AndroidManifest.xml"
+      - ".gitattributes"
+      - "app/src/main/res/**"
+      - "app/src/main/java/**"
+      - "app/src/androidTest/**"
+      - "app/src/test/**"
+      - "app/build.gradle"
+      - "settings.gradle"
+      - "gradle/**"
+      - ".github/workflows/rust-android-ffi.yml"
+  workflow_dispatch:
+    inputs:
+      publish_prerelease:
+        description: Publish APKs as a GitHub pre-release after a successful build
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sj-launcher-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-apks:
+    permissions:
+      contents: read
+    name: Build and verify Universal + ARM64 APKs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout backup source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+          lfs: true
+
+      - name: Install stable Rust and all Android targets
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable action snapshot
+        with:
+          toolchain: 1.100.1
+          targets: aarch64-linux-android, armv7-linux-androideabi, i686-linux-android, x86_64-linux-android
+
+      - name: Cache Rust dependencies and compiled target artifacts
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sj-rust-engine/target
+          key: sj-rust-${{ runner.os }}-1.100.1-${{ hashFiles('sj-rust-engine/Cargo.lock', 'sj-rust-engine/Cargo.toml', 'sj-rust-engine/src/**/*.rs') }}
+          restore-keys: |
+            sj-rust-${{ runner.os }}-1.100.1-
+
+      - name: Install pinned Android NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/.android"
+          touch "$HOME/.android/repositories.cfg"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" "ndk;29.0.14206865" "platforms;android-35" "build-tools;35.0.0" "cmake;3.22.1"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache pinned official ZalithLauncher2 universal APK
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.gradle/caches/sj-zalith-official-apk
+          key: zalith-official-apk-2.9.3-f11724c0d23c81c24c358e8802d178e321b8ee961335058583134296dc01268b
+
+      - name: Extract renderer binaries from official Zalith APK for all four ABIs
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:syncZalithRendererLibraries --no-daemon --stacktrace
+
+      - name: Generate third-party binary and license-candidate inventory
+        run: |
+          bash tools/audit-third-party-assets.sh "$RUNNER_TEMP/third-party-asset-inventory.tsv"
+          test -s "$RUNNER_TEMP/third-party-asset-inventory.tsv"
+
+      - name: Test OSMesa ELF export parser
+        run: python3 -m unittest tools/test_audit_osmesa_payload.py
+
+      - name: Build and run SJExec ELF SONAME native C tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+            -I app/src/main/jni/sjexec \
+            -I app/src/main/jni/sjexec/driver_helper \
+            app/src/main/jni/sjexec/driver_helper/elf_soname_patch.c \
+            tools/native_tests/test_elf_soname_patch.c \
+            -o "$RUNNER_TEMP/test_elf_soname_patch"
+          ASAN_OPTIONS=detect_leaks=0 "$RUNNER_TEMP/test_elf_soname_patch"
+
+      - name: Build and run SJExec EGL provider native C tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cc -std=c11 -Wall -Wextra -Werror -pthread \
+            -I app/src/main/jni/sjexec \
+            app/src/main/jni/sjexec/egl_provider_cache.c \
+            tools/native_tests/test_egl_provider_cache.c \
+            -o "$RUNNER_TEMP/test_egl_provider_cache"
+          "$RUNNER_TEMP/test_egl_provider_cache"
+
+      - name: Audit OSMesa payload and required exports across four ABIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          READELF="$ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          python3 tools/audit_osmesa_payload.py \
+            --native-root app/build/generated/zalithRendererJniLibs \
+            --apk "$HOME/.gradle/caches/sj-zalith-official-apk/ZalithLauncher-2.9.3.apk" \
+            --readelf "$READELF" \
+            --report "$RUNNER_TEMP/osmesa-payload-audit.txt"
+
+      - name: Verify imported renderer ELF architectures
+        shell: bash
+        run: |
+          set -euo pipefail
+          READELF="$ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          for entry in "arm64-v8a:AArch64:ELF64" "armeabi-v7a:ARM:ELF32" "x86:Intel 80386:ELF32" "x86_64:Advanced Micro Devices X86-64:ELF64"; do
+            IFS=: read -r abi machine elfclass <<< "$entry"
+            dir="app/build/generated/zalithRendererJniLibs/$abi"
+            test -d "$dir"
+            count=0
+            while IFS= read -r -d '' library; do
+              header="$("$READELF" -h "$library")"
+              grep -Eq "Class:[[:space:]]+$elfclass" <<< "$header"
+              grep -Eq "Machine:[[:space:]]+$machine" <<< "$header"
+              count=$((count + 1))
+            done < <(find "$dir" -maxdepth 1 -type f -name '*.so' -print0)
+            test "$count" -gt 0
+            echo "$abi: verified $count imported JNI libraries"
+          done
+
+      - name: Configure Android NDK linkers for all four Rust targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOOLCHAIN="$ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          test -x "$TOOLCHAIN/aarch64-linux-android26-clang"
+          test -x "$TOOLCHAIN/armv7a-linux-androideabi26-clang"
+          test -x "$TOOLCHAIN/i686-linux-android26-clang"
+          test -x "$TOOLCHAIN/x86_64-linux-android26-clang"
+          {
+            echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$TOOLCHAIN/aarch64-linux-android26-clang"
+            echo "CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER=$TOOLCHAIN/armv7a-linux-androideabi26-clang"
+            echo "CARGO_TARGET_I686_LINUX_ANDROID_LINKER=$TOOLCHAIN/i686-linux-android26-clang"
+            echo "CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER=$TOOLCHAIN/x86_64-linux-android26-clang"
+          } >> "$GITHUB_ENV"
+
+      - name: Guard incomplete OSMesa context bridge
+        run: python3 tools/audit_osmesa_context_bridge_guard.py
+
+      - name: Run Rust host tests
+        run: cargo test --manifest-path sj-rust-engine/Cargo.toml --all-targets
+
+      - name: Build Rust native library for all four ABIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS=: read -r abi target machine; do
+            cargo build --manifest-path sj-rust-engine/Cargo.toml --release --target "$target"
+            source="sj-rust-engine/target/$target/release/libsj_rust_engine.so"
+            destination="app/src/main/jniLibs/$abi/libsj_rust_engine.so"
+            test -s "$source"
+            mkdir -p "app/src/main/jniLibs/$abi"
+            cp "$source" "$destination"
+            "$ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h "$destination" | tee "$RUNNER_TEMP/rust-$abi-elf.txt"
+            grep -Fq "$machine" "$RUNNER_TEMP/rust-$abi-elf.txt"
+            echo "$abi: Rust native library built and verified."
+          done <<'ABI_MATRIX'
+          arm64-v8a:aarch64-linux-android:AArch64
+          armeabi-v7a:armv7-linux-androideabi:ARM
+          x86:i686-linux-android:Intel 80386
+          x86_64:x86_64-linux-android:Advanced Micro Devices X86-64
+          ABI_MATRIX
+
+      - name: Build Universal APK for all four ABIs
+        run: |
+          set -euo pipefail
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest \
+            -Psj.versionCode=${GITHUB_RUN_NUMBER} --no-daemon --stacktrace
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          if [[ ! -s "$APK" ]]; then
+            APK="$(find app/build -type f -name 'app-debug.apk' -path '*/apk/debug/*' -print -quit)"
+          fi
+          test -n "$APK" && test -s "$APK"
+          cp "$APK" "$RUNNER_TEMP/SJLauncher-Universal-staging.apk"
+
+      - name: Audit recursive dependency closure from final Universal APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/universal-native"
+          mkdir -p "$ROOT"
+          unzip -q "$RUNNER_TEMP/SJLauncher-Universal-staging.apk" 'lib/*' -d "$ROOT"
+          python3 tools/audit_native_dependency_closure.py \
+            --ndk "$ANDROID_HOME/ndk/29.0.14206865" \
+            --staged "$ROOT/lib" \
+            --api 26 \
+            --report "$RUNNER_TEMP/native-dependency-abi-report-universal.txt"
+
+      - name: Verify debug-signed Universal APK staging file
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/SJLauncher-Universal-staging.apk" SJLauncher-Universal.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose SJLauncher-Universal.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 SJLauncher-Universal.apk
+
+      - name: Verify Universal APK ABI payload and package metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="SJLauncher-Universal.apk"
+          CONTENTS="$RUNNER_TEMP/universal-contents.txt"
+          unzip -Z1 "$APK" | tee "$CONTENTS"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -n 1
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            for library in libsjlaunch.so libsjruntime.so libsjexec.so libglfw.so libsj_rust_engine.so; do
+              grep -Fxq "lib/$abi/$library" "$CONTENTS" || {
+                echo "Universal APK missing required $abi library: $library" >&2
+                exit 1
+              }
+            done
+            while IFS= read -r -d '' library; do
+              name="$(basename "$library")"
+              grep -Fxq "lib/$abi/$name" "$CONTENTS" || {
+                echo "Universal APK missing imported JNI library $abi/$name" >&2
+                exit 1
+              }
+            done < <(find "app/src/main/jniLibs/$abi" -maxdepth 1 -type f -name '*.so' -print0)
+            renderer_count=0
+            while IFS= read -r -d '' library; do
+              name="$(basename "$library")"
+              grep -Fxq "lib/$abi/$name" "$CONTENTS" || {
+                echo "Universal APK missing generated renderer library $abi/$name" >&2
+                exit 1
+              }
+              renderer_count=$((renderer_count + 1))
+            done < <(find "app/build/generated/zalithRendererJniLibs/$abi" -maxdepth 1 -type f -name '*.so' -print0)
+            test "$renderer_count" -gt 0 || {
+              echo "No generated renderer libraries found for ABI $abi" >&2
+              exit 1
+            }
+            echo "$abi: core, imported JNI and $renderer_count generated renderer libraries are packaged."
+          done
+
+      - name: Build ARM64-only APK
+        run: |
+          set -euo pipefail
+          ./gradlew :app:assembleDebug \
+            -Psj.versionCode=${GITHUB_RUN_NUMBER} \
+            -Psj.targetAbi=arm64-v8a \
+            -Pandroid.injected.build.abi=arm64-v8a \
+            --no-daemon --stacktrace
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          if [[ ! -s "$APK" ]]; then
+            APK="$(find app/build -type f -name 'app-debug.apk' -path '*/apk/debug/*' -print -quit)"
+          fi
+          test -n "$APK" && test -s "$APK"
+          cp "$APK" "$RUNNER_TEMP/SJLauncher-ARM64-staging.apk"
+
+      - name: Audit recursive dependency closure from final ARM64 APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/arm64-native"
+          mkdir -p "$ROOT"
+          unzip -q "$RUNNER_TEMP/SJLauncher-ARM64-staging.apk" 'lib/*' -d "$ROOT"
+          python3 tools/audit_native_dependency_closure.py \
+            --ndk "$ANDROID_HOME/ndk/29.0.14206865" \
+            --staged "$ROOT/lib" \
+            --api 26 \
+            --abis arm64-v8a \
+            --report "$RUNNER_TEMP/native-dependency-abi-report-arm64.txt"
+
+      - name: Verify debug-signed ARM64 APK staging file
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/SJLauncher-ARM64-staging.apk" SJLauncher-ARM64.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose SJLauncher-ARM64.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 SJLauncher-ARM64.apk
+
+      - name: Verify ARM64 APK contains only ARM64 native payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="SJLauncher-ARM64.apk"
+          CONTENTS="$RUNNER_TEMP/arm64-contents.txt"
+          unzip -Z1 "$APK" | tee "$CONTENTS"
+          for library in libsjlaunch.so libsjruntime.so libsjexec.so libglfw.so libsj_rust_engine.so; do
+            grep -Fxq "lib/arm64-v8a/$library" "$CONTENTS" || {
+              echo "ARM64 APK missing required launcher library: $library" >&2
+              exit 1
+            }
+          done
+          for abi in armeabi-v7a x86 x86_64; do
+            if grep -Eq "^lib/$abi/.*\.so$" "$CONTENTS"; then
+              echo "ARM64 APK unexpectedly contains native libraries for $abi" >&2
+              exit 1
+            fi
+          done
+          while IFS= read -r -d '' library; do
+            name="$(basename "$library")"
+            grep -Fxq "lib/arm64-v8a/$name" "$CONTENTS" || {
+              echo "ARM64 APK missing imported JNI library: $name" >&2
+              exit 1
+            }
+          done < <(find app/src/main/jniLibs/arm64-v8a -maxdepth 1 -type f -name '*.so' -print0)
+          renderer_count=0
+          while IFS= read -r -d '' library; do
+            name="$(basename "$library")"
+            grep -Fxq "lib/arm64-v8a/$name" "$CONTENTS" || {
+              echo "ARM64 APK missing generated renderer library: $name" >&2
+              exit 1
+            }
+            renderer_count=$((renderer_count + 1))
+          done < <(find app/build/generated/zalithRendererJniLibs/arm64-v8a -maxdepth 1 -type f -name '*.so' -print0)
+          test "$renderer_count" -gt 0 || {
+            echo "No generated ARM64 renderer libraries found." >&2
+            exit 1
+          }
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -n 1
+          echo "ARM64 APK contains $renderer_count renderer libraries and the complete ARM64 native payload only."
+
+      - name: Upload verified APKs for the isolated release job
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: SJLauncher-APKs
+          path: |
+            SJLauncher-Universal.apk
+            SJLauncher-ARM64.apk
+            ${{ runner.temp }}/native-dependency-abi-report-universal.txt
+            ${{ runner.temp }}/native-dependency-abi-report-arm64.txt
+            ${{ runner.temp }}/osmesa-payload-audit.txt
+            ${{ runner.temp }}/third-party-asset-inventory.tsv
+          if-no-files-found: error
+          retention-days: 3
+
+  publish-prerelease:
+    if: github.ref == 'refs/heads/backup' && github.event_name == 'workflow_dispatch' && inputs.publish_prerelease == true
+    needs: android-apks
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified APKs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: SJLauncher-APKs
+          path: release-apks
+
+      - name: Set up JDK 17 for APK signing
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+
+      - name: Install pinned APK build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +o pipefail
+          yes | sdkmanager --licenses >/dev/null
+          set -o pipefail
+          sdkmanager "build-tools;35.0.0"
+
+      - name: Sign and verify release APKs
+        env:
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SIGNING_KEY_BASE64:-}" || { echo "Missing SIGNING_KEY_BASE64." >&2; exit 1; }
+          test -n "${SIGNING_STORE_PASSWORD:-}" || { echo "Missing SIGNING_STORE_PASSWORD." >&2; exit 1; }
+          test -n "${SIGNING_KEY_ALIAS:-}" || { echo "Missing SIGNING_KEY_ALIAS." >&2; exit 1; }
+          test -n "${SIGNING_KEY_PASSWORD:-}" || { echo "Missing SIGNING_KEY_PASSWORD." >&2; exit 1; }
+          umask 077
+          printf '%s' "$SIGNING_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/sjlauncher-release.jks"
+          test -s "$RUNNER_TEMP/sjlauncher-release.jks"
+          for variant in Universal ARM64; do
+            input="release-apks/SJLauncher-$variant.apk"
+            output="release-apks/SJLauncher-$variant-release.apk"
+            test -s "$input"
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+              --ks "$RUNNER_TEMP/sjlauncher-release.jks" \
+              --ks-key-alias "$SIGNING_KEY_ALIAS" \
+              --ks-pass "env:SIGNING_STORE_PASSWORD" \
+              --key-pass "env:SIGNING_KEY_PASSWORD" \
+              --v1-signing-enabled true --v2-signing-enabled true \
+              --out "$output" "$input"
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$output"
+            "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$output"
+          done
+          rm -f "$RUNNER_TEMP/sjlauncher-release.jks"
+
+      - name: Publish both APKs as a GitHub pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s release-apks/SJLauncher-Universal-release.apk
+          test -s release-apks/SJLauncher-ARM64-release.apk
+          TAG="sjlauncher-apks-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" \
+            release-apks/SJLauncher-Universal-release.apk release-apks/SJLauncher-ARM64-release.apk \
+            --title "SJ Launcher Universal + ARM64 Build ${GITHUB_RUN_NUMBER}" \
+            --notes "Universal (arm64-v8a, armeabi-v7a, x86, x86_64) and ARM64-only APKs built from backup. Commit: ${GITHUB_SHA}" \
+            --prerelease

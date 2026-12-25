@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<layer-list
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- DARK NAVY BASE -->
+    <item>
+        <shape>
+            <gradient
+                android:type="linear"
+                android:angle="135"
+                android:startColor="#020817"
+                android:centerColor="#061A38"
+                android:endColor="#010612" />
+        </shape>
+    </item>
+
+    <!-- LARGE BLUE DIAGONAL -->
+    <item
+        android:left="-260dp"
+        android:top="-420dp"
+        android:right="260dp"
+        android:bottom="700dp">
+
+        <rotate
+            android:fromDegrees="45"
+            android:pivotX="50%"
+            android:pivotY="50%">
+
+            <shape>
+                <gradient
+                    android:type="linear"
+                    android:angle="0"
+                    android:startColor="#001B55"
+                    android:centerColor="#006BFF"
+                    android:endColor="#001332" />
+            </shape>
+
+        </rotate>
+
+    </item>
+
+    <!-- BRIGHT CYAN STRIPE -->
+    <item
+        android:left="-170dp"
+        android:top="-650dp"
+        android:right="40dp"
+        android:bottom="600dp">
+
+        <rotate
+            android:fromDegrees="45"
+            android:pivotX="50%"
+            android:pivotY="50%">
+
+            <shape>
+                <gradient
+                    android:type="linear"
+                    android:angle="0"
+                    android:startColor="#001B55"
+                    android:centerColor="#00A8FF"
+                    android:endColor="#001B55" />
+            </shape>
+
+        </rotate>
+
+    </item>
+
+    <!-- GREEN DIAGONAL -->
+    <item
+        android:left="260dp"
+        android:top="-150dp"
+        android:right="760dp"
+        android:bottom="900dp">
+
+        <rotate
+            android:fromDegrees="45"
+            android:pivotX="50%"
+            android:pivotY="50%">
+
+            <shape>
+                <gradient
+                    android:type="linear"
+                    android:angle="0"
+                    android:startColor="#002000"
+                    android:centerColor="#00A820"
+                    android:endColor="#003800" />
+            </shape>
+
+        </rotate>
+
+    </item>
+
+    <!-- DARK DIAGONAL SEPARATOR -->
+    <item
+        android:left="300dp"
+        android:top="250dp"
+        android:right="900dp"
+        android:bottom="1200dp">
+
+        <rotate
+            android:fromDegrees="45"
+            android:pivotX="50%"
+            android:pivotY="50%">
+
+            <shape>
+                <solid android:color="#010916" />
+            </shape>
+
+        </rotate>
+
+    </item>
+
+    <!-- BLUE LOWER DIAGONAL -->
+    <item
+        android:left="-350dp"
+        android:top="850dp"
+        android:right="300dp"
+        android:bottom="1500dp">
+
+        <rotate
+            android:fromDegrees="45"
+            android:pivotX="50%"
+            android:pivotY="50%">
+
+            <shape>
+                <gradient
+                    android:type="linear"
+                    android:angle="0"
+                    android:startColor="#001536"
+                    android:centerColor="#006EFF"
+                    android:endColor="#001536" />
+            </shape>
+
+        </rotate>
+
+    </item>
+
+    <!-- GREEN LOWER ACCENT -->
+    <item
+        android:left="300dp"
+        android:top="1000dp"
+        android:right="850dp"
+        android:bottom="1700dp">
+
+        <rotate
+            android:fromDegrees="45"
+            android:pivotX="50%"
+            android:pivotY="50%">
+
+            <shape>
+                <gradient
+                    android:type="linear"
+                    android:angle="0"
+                    android:startColor="#001500"
+                    android:centerColor="#00A820"
+                    android:endColor="#001500" />
+            </shape>
+
+        </rotate>
+
+    </item>
+
+</layer-list>

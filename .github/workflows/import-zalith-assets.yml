@@ -1,0 +1,107 @@
+name: Import Zalith Components and Runtime
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: import-zalith-assets-backup
+  cancel-in-progress: false
+
+jobs:
+  import-assets:
+    # Never allow a manually dispatched run from another ref to write assets.
+    if: github.ref == 'refs/heads/backup'
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout SJ Launcher backup
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: backup
+          fetch-depth: 1
+
+      - name: Fetch latest ZalithLauncher2 source assets
+        run: |
+          set -euo pipefail
+          git lfs install --local --force
+          git clone --filter=blob:none https://github.com/SJLauncherDev/ZalithLauncher2.git /tmp/ZalithLauncher2
+          git -C /tmp/ZalithLauncher2 fetch --depth 1 origin 8b4ce4466a736f1afb8d5d3b0d28434a0df23f1f
+          git -C /tmp/ZalithLauncher2 checkout --detach 8b4ce4466a736f1afb8d5d3b0d28434a0df23f1f
+          git -C /tmp/ZalithLauncher2 lfs install --local --force
+          git -C /tmp/ZalithLauncher2 lfs fetch origin 8b4ce4466a736f1afb8d5d3b0d28434a0df23f1f
+          git -C /tmp/ZalithLauncher2 lfs checkout
+          SRC=/tmp/ZalithLauncher2/ZalithLauncher/src/main/assets
+          test -d "$SRC/components"
+          test -d "$SRC/runtimes"
+          mkdir -p app/src/main/assets/Components app/src/main/assets/Runtime
+          cp -a "$SRC/components/." app/src/main/assets/Components/
+          mkdir -p app/src/main/assets/Components/lwjgl3
+          cp -a "$SRC/app_runtime/lwjgl/." app/src/main/assets/Components/lwjgl3/
+          cp -a "$SRC/runtimes/." app/src/main/assets/Runtime/
+          # GitHub's raw endpoint serves the actual binary payload even when
+          # the shallow source clone contains an LFS pointer.
+          for source_file in "$SRC"/runtimes/jna/*/natives/*/libjnidispatch.so; do
+            [ -f "$source_file" ] || continue
+            relative="${source_file#"$SRC/runtimes/"}"
+            destination="app/src/main/assets/Runtime/$relative"
+            mkdir -p "$(dirname "$destination")"
+            curl --fail --location --retry 3 \
+              "https://raw.githubusercontent.com/SJLauncherDev/ZalithLauncher2/8b4ce4466a736f1afb8d5d3b0d28434a0df23f1f/ZalithLauncher/src/main/assets/runtimes/$relative" \
+              --output "$destination"
+            [ "$(wc -c < "$destination")" -gt 1024 ]
+            [ "$(od -An -tx1 -N4 "$destination" | tr -d ' \n')" = "7f454c46" ]
+          done
+          cp /tmp/ZalithLauncher2/LICENSE app/src/main/assets/Components/UPSTREAM-LICENSE-GPL-3.0.txt
+          for runtime_dir in app/src/main/assets/Runtime/jre-*; do
+            [ -d "$runtime_dir" ] || continue
+            (cd "$runtime_dir" && find . -maxdepth 1 -type f -name '*.tar.xz' -print0 | sort -z | xargs -0 sha256sum) > "$runtime_dir/SHA256SUMS"
+          done
+          if [ -f /tmp/ZalithLauncher2/README_EN_US.md ]; then
+            cp /tmp/ZalithLauncher2/README_EN_US.md app/src/main/assets/Components/UPSTREAM-README_EN_US.md
+          fi
+          SOURCE_COMMIT=8b4ce4466a736f1afb8d5d3b0d28434a0df23f1f
+          IMPORTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          {
+            echo "# Components Asset Manifest"
+            echo
+            echo "Source repository: https://github.com/SJLauncherDev/ZalithLauncher2"
+            echo "Source commit: ${SOURCE_COMMIT}"
+            echo "Imported at (UTC): ${IMPORTED_AT}"
+            echo "Digest scope: local imported file SHA-256; not an independently published upstream checksum."
+            echo
+            find app/src/main/assets/Components -type f ! -name COMPONENTS-MANIFEST.md -print0 | sort -z | xargs -0 -r sha256sum
+          } > app/src/main/assets/Components/COMPONENTS-MANIFEST.md
+          {
+            echo "Source repository: https://github.com/SJLauncherDev/ZalithLauncher2"
+            echo "Source commit: ${SOURCE_COMMIT}"
+            echo "Imported at (UTC): ${IMPORTED_AT}"
+            echo "Digest scope: local imported file SHA-256; not an independently published upstream checksum."
+          } > app/src/main/assets/Components/SOURCE-INFO.txt
+          {
+            echo "# Runtime Asset Manifest"
+            echo
+            echo "Source repository: https://github.com/SJLauncherDev/ZalithLauncher2"
+            echo "Source commit: ${SOURCE_COMMIT}"
+            echo "Imported at (UTC): ${IMPORTED_AT}"
+            echo "Digest scope: local imported file SHA-256; not an independently published upstream checksum."
+            echo
+            find app/src/main/assets/Runtime -type f ! -name RUNTIME-MANIFEST.md -print0 | sort -z | xargs -0 -r sha256sum
+          } > app/src/main/assets/Runtime/RUNTIME-MANIFEST.md
+
+      - name: Commit actual binary assets to backup
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/Components app/src/main/assets/Runtime
+          if git diff --cached --quiet; then
+            echo "Assets already match the latest source."
+            exit 0
+          fi
+          git commit -m "Bundle latest Zalith Components and Runtime assets"
+          git pull --rebase origin backup
+          git push origin HEAD:backup

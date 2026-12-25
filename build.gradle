@@ -1,0 +1,19 @@
+plugins {
+    id 'com.android.application' version '8.12.0' apply false
+    // Predeclare the Android library plugin so the GLFW subproject resolves
+    // the same AGP version instead of requesting a second, unknown classpath copy.
+    id 'com.android.library' version '8.12.0' apply false
+}
+
+// Persist resolved versions for every project configuration. Lock files are
+// generated with: ./gradlew --write-locks :app:dependencies
+// Review and commit the generated gradle.lockfile files on backup.
+allprojects {
+    dependencyLocking {
+        lockAllConfigurations()
+    }
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
+}

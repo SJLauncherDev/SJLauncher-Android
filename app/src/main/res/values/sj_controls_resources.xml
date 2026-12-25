@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sj_controls_background">#071A2B</color>
+    <color name="sj_controls_button">#0B2134</color>
+    <color name="sj_controls_button_pressed">#0B3A5B</color>
+    <color name="sj_controls_icon">#D9F4FF</color>
+    <dimen name="sj_controls_padding_small">4dp</dimen>
+</resources>

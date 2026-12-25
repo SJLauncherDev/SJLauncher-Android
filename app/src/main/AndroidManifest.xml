@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:label="@string/app_name"
+        android:icon="@drawable/sj_logo"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        >
+
+        <!-- Account Activities -->
+        <activity
+            android:name=".OfflineAccountActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AddAccountActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".MicrosoftLoginActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ElyByLoginActivity"
+            android:exported="false" />
+
+        <!-- Microsoft MSAL Browser Callback -->
+        <activity
+            android:name="com.microsoft.identity.client.BrowserTabActivity"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:scheme="msalba5dd672-17d9-4e41-992f-d0a6c8d9d869"
+                    android:host="auth" />
+            </intent-filter>
+        </activity>
+
+        <!-- Settings and Controls -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".VideoRendererActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ControlCustomizationActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".GamepadMapperActivity"
+            android:screenOrientation="unspecified"
+            android:exported="false" />
+
+        <activity
+            android:name=".ButtonLayoutActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ControlLayoutActivity"
+            android:screenOrientation="landscape"
+            android:exported="false" />
+
+        <activity
+            android:name=".JavaTweaksActivity"
+            android:exported="false" />
+<!-- Browse Content -->
+        <activity
+            android:name=".BrowseContentActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ContentProjectDetailsActivity"
+            android:exported="false" />
+
+        <!-- Components -->
+        <activity
+            android:name=".InstallComponentsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".MiscSettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".RustSettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ExportDataActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ImportDataActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".CustomControlsActivity"
+            android:exported="false" />
+
+        <!-- Game Utilities -->
+        <activity
+            android:name=".ExecuteJarActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ShareLogActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".GameDirectoryActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".GameDirectoryScannerActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".DownloadTaskActivity"
+            android:exported="false" />
+
+        <!-- Translucent Minecraft Launch Activity -->
+        <activity
+            android:name=".LaunchActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".InstanceSelectorActivity"
+            android:exported="false" />
+
+        <!-- Mojo-compatible AWT installer UI shares the isolated installer process. -->
+        <activity
+            android:name=".InstallerAwtActivity"
+            android:exported="false"
+            android:process=":forgeinstaller"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/AppTheme" />
+
+        <!-- Isolated Forge/NeoForge installer process: System.exit is contained here. -->
+        <service
+            android:name=".InstallerService"
+            android:exported="false"
+            android:process=":forgeinstaller"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Mod Loaders -->
+        <activity
+            android:name=".OptiFineInstallActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ForgeInstallActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".NeoForgeInstallActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".FabricInstallActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".LegacyFabricInstallActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".QuiltInstallActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".RustInstanceActivity"
+            android:exported="false" />
+
+        <!-- Instances -->
+        <activity
+            android:name=".CreateInstanceActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".InstanceContentActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".VersionSelectActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".InstanceActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".InstanceSettingsActivity"
+            android:exported="false" />
+
+        <!-- Legacy Horizon Native Activity -->
+        <activity
+            android:name="dev.horizon.android.HorizonActivity"
+            android:exported="false"
+            android:launchMode="standard"
+            android:screenOrientation="sensorLandscape"
+            android:resizeableActivity="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|density|screenSize|smallestScreenSize|layoutDirection|colorMode">
+
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="horizon_android" />
+
+            <meta-data
+                android:name="android.app.func_name"
+                android:value="starling_on_create" />
+        </activity>
+
+        <!-- SJ Horizon / Starling Game Activity -->
+        <activity
+            android:name=".HorizonGameActivity"
+            android:exported="false"
+            android:launchMode="standard"
+            android:screenOrientation="sensorLandscape"
+            android:resizeableActivity="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|density|screenSize|smallestScreenSize|layoutDirection|colorMode">
+
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="horizon_android" />
+
+            <meta-data
+                android:name="android.app.func_name"
+                android:value="starling_on_create" />
+        </activity>
+
+        <!-- Starling Diagnostics -->
+        <activity
+            android:name="io.github.juanluci.starling.DiagnosticsActivity"
+            android:exported="false"
+            android:process=":diagnostics"
+            android:theme="@style/Starling.Game"
+            android:hardwareAccelerated="false" />
+
+        <!-- Starling Work Service -->
+        <service
+            android:name="io.github.juanluci.starling.WorkService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Starling Update Provider -->
+        <provider
+            android:name="io.github.juanluci.starling.UpdateProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- SJ Launcher Documents Provider -->
+        <provider
+            android:name=".SJFolderProvider"
+            android:authorities="${applicationId}.documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
+        <!-- SJ Launcher Log FileProvider -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/sj_file_paths" />
+        </provider>
+
+        <!-- Main Launcher Activity -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
+
+</manifest>

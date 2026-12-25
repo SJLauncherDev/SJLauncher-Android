@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#06152E"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="INSTANCES"
+            android:textColor="#00F5D4"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginBottom="24dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:background="#0B2447">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Instance Name"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/edtInstanceName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Default Instance"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#7890A8"
+                android:singleLine="true"
+                android:layout_marginTop="6dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Minecraft Version"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:layout_marginTop="20dp" />
+
+            <Spinner
+                android:id="@+id/spinnerVersion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" />
+
+            <TextView
+                android:id="@+id/txtLoader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Loader: Fabric"
+                android:textColor="#00F5D4"
+                android:textSize="15sp"
+                android:layout_marginTop="20dp" />
+
+            <Button
+                android:id="@+id/btnSaveInstance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="SAVE INSTANCE"
+                android:textStyle="bold"
+                android:layout_marginTop="24dp" />
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnBack"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="BACK"
+            android:layout_marginTop="20dp" />
+
+    </LinearLayout>
+
+</ScrollView>
