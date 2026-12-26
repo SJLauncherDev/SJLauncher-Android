@@ -4,8 +4,8 @@ Source repository: https://github.com/SJLauncherDev/ZalithLauncher2
 Source commit: 8b4ce4466a736f1afb8d5d3b0d28434a0df23f1f
 Imported at (UTC): 2026-12-22T11:34:27Z
 Digest scope: existing local imported file SHA-256 values; not independently published upstream checksums.
+Manifest scope: runtime payloads, version metadata and per-JRE checksum files; README documentation is excluded from the payload digest list.
 
-200b981e93968954c36560703118b131ce50169ac25012aa42074787763ace9c  app/src/main/assets/Runtime/README.md
 95fd6129757ceae73472b014c0c7e23a27a193adc4c355693706998aa4757be8  app/src/main/assets/Runtime/jna/5.13.0/natives/arm64-v8a/libjnidispatch.so
 e262e528436960b51259a62d2a44deb914d00804b25a0a295c089b739ffe8445  app/src/main/assets/Runtime/jna/5.13.0/natives/armeabi-v7a/libjnidispatch.so
 1ff39ffce0dfc1ccc2f10a08777ece9096ae73276853a46ef307d48a78173de5  app/src/main/assets/Runtime/jna/5.13.0/natives/x86/libjnidispatch.so
