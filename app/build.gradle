@@ -311,6 +311,9 @@ tasks.register("syncZalithRendererLibraries") {
                 + "Extraction: explicit renderer allowlist only; runtime/JNA/tooling libraries excluded.\n"
                 + "Allowlist: ${zalithRendererLibraryAllowlist.toList().sort().join(', ')}\n"
                 + "ABIs: ${zalithRendererAbis.join(', ')}\n"
+                + "Per-library license/provenance register: app/src/main/assets/RendererLicenses/RENDERER-LIBRARY-LICENSE-MAP.md\n"
+                + "Per-file extracted SHA-256 values below identify the payloads from this pinned APK only; they do not establish upstream source revision or license.\n"
+                + "Redistribution status: NOT CLEARED until each library has an exact source, license, and notice mapping.\n"
                 + "SJ-owned libraries are built/provided separately and are not overwritten.\n\n"
                 + extracted.join("\n") + "\n", "UTF-8")
         logger.lifecycle("Extracted ${extracted.size()} official Zalith native libraries across all four Android ABIs.")
