@@ -127,6 +127,8 @@ These records establish source-tree/dependency evidence only. They do not prove 
 
 ## MobileGlues vendored header notices (source snapshot)
 
+The same source snapshot includes `MobileGlues-cpp/include/SPIRV/CMakeLists.txt`, which carries a separate Khronos Group BSD-3-Clause notice (Copyright 2020). Its exact notice is preserved at `licenses/KHRONOS-SPIRV-BSD-3-CLAUSE.txt`. The reviewed top-level MobileGlues CMake adds `3rdparty/glslang` and `3rdparty/SPIRV-Cross`; it does not add this local `include/SPIRV` CMake directory, so this record preserves the vendored source-tree notice without claiming this local CMake file is used to build the APK.
+
 The source snapshot also contains `MobileGlues-cpp/include/SPIRV/CInterface/spirv_c_interface.cpp`, whose file header carries a separate BSD-2-Clause notice for Viktor Latypov (2019). The exact notice is preserved at `licenses/SPIRV-C-INTERFACE-BSD-2-CLAUSE.txt`. This local source file is not listed in the reviewed Android shared-library target's CMake source list, so the notice is recorded for source-tree distribution; it is not evidence that this code is linked into the packaged renderer binary.
 
 The reviewed MobileGlues commit `e341beb88fea57e9e4153d36efa0ba1333f77dc0` contains additional vendored headers requiring their own notices. `MobileGlues-cpp/include/khash.h` carries Attractive Chaos's 2008/2009/2011 MIT notice; it is retained at `licenses/KHASH-MIT-LICENSE.txt`. The current `includes.h` comments that khash was one of several older map implementations and aliases `ska::flat_hash_map`; no current khash use or compilation was established, so this is a notice for the vendored header, not a claim that khash is linked into the library.
