@@ -72,13 +72,17 @@ Custom controls are being integrated with the SJ input path. The project goal is
 
 ## Build
 
-The project uses Gradle and the Android Gradle Plugin. The repository's GitHub Actions workflows are the intended CI build path.
+The active development branch is `main`.
 
-1. Clone the repository.
-2. Check out the active development branch, `backup`.
-3. Use the Gradle and Android SDK versions configured by the project.
-4. Run the relevant workflow in `.github/workflows/` or the configured Gradle task.
-5. Inspect the resulting APK before installing or publishing it.
+Clone the current repository:
+
+```bash
+git clone https://github.com/SJLauncherDev/SJLauncher-Android.git
+cd SJLauncher-Android
+git switch main
+```
+
+The project uses Gradle and the Android Gradle Plugin. GitHub Actions workflows under `.github/workflows/` are the intended CI build path. Use the Gradle and Android SDK versions configured by the project, and inspect the resulting APK before installing or publishing it.
 
 Before calling a build verified, check at least:
 
@@ -95,7 +99,7 @@ Exact workflow names and output asset names are defined by the current workflow 
 
 Release builds, when published, will be available from:
 
-**[SJ Launcher GitHub Releases](https://github.com/SJLauncherDev/SJLauncher/releases)**
+**[SJ Launcher Android Releases](https://github.com/SJLauncherDev/SJLauncher-Android/releases)**
 
 Development builds may be unstable. Back up game data before testing. Do not assume a development APK can safely update or replace another installation.
 
@@ -130,7 +134,9 @@ Third-party libraries, runtimes, assets, renderer binaries and imported project 
 - Clearly identify modified or unofficial components where required.
 - Do not imply that upstream projects endorse SJ Launcher.
 
-The third-party component inventory is maintained in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Any component with an unverified or missing license must be reviewed before redistribution.
+The third-party component inventory is maintained in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Renderer and JRE license maps are maintained under `app/src/main/assets/`. **Some tracked binary payloads still have unresolved source/license provenance and are not cleared for redistribution.** Making this repository public would also expose those tracked files; do not change visibility until the unresolved items are either verified and documented or the affected payloads are removed from public distribution.
+
+Zalith Launcher 2 is an upstream source of imported material. Its GPL-3.0 license and additional terms must be reviewed for the exact imported code and any modified distribution. Preserve upstream copyright notices and clearly distinguish SJ Launcher from the upstream project. See the upstream [Zalith Launcher 2 license and notices](https://github.com/ZalithLauncher/ZalithLauncher2).
 
 ## Security and bug reports
 
@@ -153,9 +159,3 @@ Bug reports, testing feedback and code contributions are welcome. Please read [R
 ## Disclaimer
 
 SJ Launcher is an independent, unofficial project. It is not an official Minecraft, Mojang or Microsoft product and is not endorsed by them. Minecraft and related names are trademarks of their respective owners. Third-party project names, assets and logos belong to their respective owners.
-
----
-
-**Repository:** [SJLauncherDev/SJLauncher](https://github.com/SJLauncherDev/SJLauncher)
-# SJLauncher-Android
-SJ Launcher - PC Minecraft java edition on your mobile devices
