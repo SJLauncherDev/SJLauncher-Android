@@ -123,3 +123,12 @@ The same MobileGlues tree pins xxHash at submodule commit `c2866db364b6ea3a11933
 The MobileGlues tree pins `include/ska` to `MobileGL-Dev/flat_hash_map` commit `21c1cec95abee1beef827e4a7c95f692875d9594`; `FSR1.cpp` includes `<ska/flat_hash_map.hpp>`. The pinned repository's Boost Software License 1.0 text is bundled at `licenses/FLAT-HASH-MAP-BOOST-1.0-LICENSE.txt`.
 
 These records establish source-tree/dependency evidence only. They do not prove the Zalith APK's `libmobileglues.so` was built from this MobileGlues revision. Keep the licenses and copyright notices with the distribution, and retain the separate MobileGlues LGPL-2.1-only obligations. Binary redistribution remains unverified pending ELF/source/build matching and a complete compiled-object/dependency audit.
+
+
+## MobileGlues vendored header notices (source snapshot)
+
+The reviewed MobileGlues commit `e341beb88fea57e9e4153d36efa0ba1333f77dc0` contains additional vendored headers requiring their own notices. `MobileGlues-cpp/include/khash.h` carries Attractive Chaos's 2008/2009/2011 MIT notice; it is retained at `licenses/KHASH-MIT-LICENSE.txt`. The current `includes.h` comments that khash was one of several older map implementations and aliases `ska::flat_hash_map`; no current khash use or compilation was established, so this is a notice for the vendored header, not a claim that khash is linked into the library.
+
+The vendored Vulkan headers (`include/vulkan/vulkan_core.h`, `vulkan.h`, `vk_platform.h`) identify Khronos Group copyright and `SPDX-License-Identifier: Apache-2.0 OR MIT`; both license texts are referenced by `licenses/JNA-APACHE-2.0.txt` and `licenses/KHRONOS-HEADERS-MIT-LICENSE.txt`. The generated OpenGL Registry headers `gl/glcorearb.h` and `gl/glext.h` carry Khronos Group 2013-2020 `SPDX-License-Identifier: MIT`; the Khronos MIT text is bundled at `licenses/KHRONOS-HEADERS-MIT-LICENSE.txt`. The vendored `gl/gl.h` is a Mesa header carrying Brian Paul (1999-2006) and VMware (2009) copyright and an MIT notice; preserve that file-level notice as well as the existing Mesa third-party notice. `khrplatform.h` has a distinct Khronos permissive notice (2008-2018), preserved at `licenses/KHRONOS-KHRPLATFORM-LICENSE.txt`.
+
+These headers are present in the reviewed source tree. The audit did not establish that every listed header is compiled into the Android shared target, nor that the Zalith APK `libmobileglues.so` corresponds to this source commit. This does not change the binary redistribution-unverified status.
