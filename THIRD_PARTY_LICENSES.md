@@ -1,3 +1,6 @@
+> [!CAUTION]
+> **Repository-publication gate: NOT CLEARED.** This repository contains tracked third-party JAR, native-library and runtime archive payloads in addition to source code. Switching repository visibility to Public would expose those files immediately. A candidate upstream license or a pinned source APK/commit is not proof of redistribution permission. Renderer and JRE payloads remain blocked as documented in their file-by-file maps; keep the repository private until each payload is cleared or removed from public distribution and the remaining third-party inventory is resolved.
+
 # Third-Party Licenses and Notices
 
 SJ Launcher includes, integrates with, or may package components developed
