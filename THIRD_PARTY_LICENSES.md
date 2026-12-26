@@ -112,6 +112,7 @@ texts:
 - `app/src/main/assets/licenses/RANGLE-LICENSE.txt`
 - `app/src/main/assets/licenses/LICENSE-mojoawt-GPL-3.0.txt`
 - `app/src/main/assets/licenses/LICENSE-mojoawt-LGPL-3.0.txt`
+- `app/src/main/assets/licenses/AUTHLIB-INJECTOR-AGPL-3.0-WITH-EXCEPTION.txt`
 - `app/src/main/assets/licenses/JNA-LICENSE.txt`
 - `app/src/main/assets/licenses/JNA-APACHE-2.0.txt`
 - `app/src/main/assets/licenses/OPENJDK-GPL-2.0-ONLY.txt`
@@ -122,9 +123,12 @@ texts:
 The license-text list now includes the standard GPL-2.0-only text used by
 Caciocavallo, the expected OpenJDK GPL-2.0-only + Classpath Exception texts,
 and the JNA dual-license statement with SJ's selected Apache-2.0 text.
-The AGPLv3-with-AUTHLIB-INJECTOR-exception text for the bundled authlib-injector
-JAR is still a release blocker. The nide8auth license is still unknown, and the
-ResConfHack source/license mapping remains incomplete.
+The full upstream AGPLv3 text with the AUTHLIB-INJECTOR exception is now
+bundled at `app/src/main/assets/licenses/AUTHLIB-INJECTOR-AGPL-3.0-WITH-EXCEPTION.txt`.
+This adds the required license text but does **not** clear the JAR for redistribution:
+verify the exact JAR version/provenance and confirm the launcher loads it only in a
+manner covered by the exception (including the Java Agent condition). The nide8auth
+license is still unknown, and the ResConfHack source/license mapping remains incomplete.
 - `forge_installer/UPSTREAM_NOTICE.md`
 - `app/src/main/assets/Components/UPSTREAM-LICENSE-GPL-3.0.txt`
 
