@@ -178,6 +178,94 @@ tasks.register("verifyRendererLibraryLicenseMap") {
         }
     }
 }
+
+def runtimeAssetsDir = file("src/main/assets/Runtime")
+def runtimeLicenseMap = file("src/main/assets/licenses/RUNTIME-LICENSE-MAP.md")
+
+// Verify every tracked JNA native library and JRE archive has a file-level
+// entry and the required upstream license texts are present in APK assets.
+tasks.register("verifyRuntimeLicenseMap") {
+    inputs.dir(runtimeAssetsDir)
+    inputs.file(runtimeLicenseMap)
+    doLast {
+        if (!runtimeLicenseMap.isFile()) {
+            throw new GradleException("Runtime license map is missing: ${runtimeLicenseMap}")
+        }
+        String runtimeMapText = runtimeLicenseMap.getText("UTF-8")
+        def payloads = fileTree(runtimeAssetsDir).matching {
+            include "**/*.so"
+            include "jre-*/*.tar.xz"
+        }.files
+        def unmapped = payloads.findAll { payload ->
+            String assetPath = payload.relativeTo(file("src/main/assets")).path.replace(File.separator, "/")
+            !runtimeMapText.contains("`" + assetPath + "`")
+        }.collect { it.name }.sort()
+        if (payloads.size() != 47 || !unmapped.isEmpty()) {
+            throw new GradleException("Runtime license map coverage failed: expected 47 payloads, found ${payloads.size()}; unmapped: ${unmapped.join(', ')}")
+        }
+        def requiredNotices = [
+            "src/main/assets/licenses/JNA-LICENSE.txt",
+            "src/main/assets/licenses/JNA-APACHE-2.0.txt",
+            "src/main/assets/licenses/OPENJDK-GPL-2.0-ONLY.txt",
+            "src/main/assets/licenses/CLASSPATH-EXCEPTION-2.0.txt"
+        ].collect { file(it) }.findAll { !it.isFile() }
+        if (!requiredNotices.isEmpty()) {
+            throw new GradleException("Missing runtime/JNA license texts: " + requiredNotices.collect { it.path }.join(", "))
+        }
+    }
+}
+
+// Android is an OAuth public client. Reject credentials in its packaged MSAL
+// JSON and ensure its redirect URI and no-backup policy remain consistent.
+def msalPublicClientConfig = file("src/main/res/raw/msal_config.json")
+def androidAppManifest = file("src/main/AndroidManifest.xml")
+tasks.register("verifyMicrosoftPublicClientConfiguration") {
+    inputs.files(msalPublicClientConfig, androidAppManifest)
+    doLast {
+        if (!msalPublicClientConfig.isFile() || !androidAppManifest.isFile()) {
+            throw new GradleException("MSAL config or Android manifest is missing.")
+        }
+        def config = new groovy.json.JsonSlurper().parse(msalPublicClientConfig)
+        def forbiddenCredentialKeys = [
+            "client_secret", "clientsecret", "password", "access_token",
+            "refresh_token", "client_assertion", "client_assertion_type"
+        ] as Set
+        def forbiddenFound = []
+        def inspectConfig
+        inspectConfig = { value ->
+            if (value instanceof Map) {
+                value.each { key, nested ->
+                    if (forbiddenCredentialKeys.contains(key.toString().toLowerCase())) {
+                        forbiddenFound << key.toString()
+                    }
+                    inspectConfig(nested)
+                }
+            } else if (value instanceof Collection) {
+                value.each { nested -> inspectConfig(nested) }
+            }
+        }
+        inspectConfig(config)
+        if (!forbiddenFound.isEmpty()) {
+            throw new GradleException("MSAL public-client config must not contain confidential credentials: ${forbiddenFound.unique().join(', ')}")
+        }
+        if (!config.client_id || !config.redirect_uri || !(config.authorities instanceof Collection) || config.authorities.isEmpty()) {
+            throw new GradleException("MSAL public-client config is missing client_id, redirect_uri, or authorities.")
+        }
+        try {
+            java.util.UUID.fromString(config.client_id.toString())
+        } catch (Exception ignored) {
+            throw new GradleException("MSAL client_id must be a valid public application UUID.")
+        }
+        String redirectScheme = java.net.URI.create(config.redirect_uri.toString()).scheme
+        String manifestText = androidAppManifest.getText("UTF-8")
+        if (!redirectScheme || !manifestText.contains('android:scheme="' + redirectScheme + '"')) {
+            throw new GradleException("MSAL redirect URI scheme does not match BrowserTabActivity in AndroidManifest.xml.")
+        }
+        if (!manifestText.contains('android:allowBackup="false"')) {
+            throw new GradleException("Account and token data must remain excluded from Android backup.")
+        }
+    }
+}
 def zalithRendererNativeDir = layout.buildDirectory.dir("generated/zalithRendererJniLibs").get().asFile
 def sjSourceNativeDir = file("src/main/jniLibs")
 def zalithRendererManifest = file("src/main/assets/RendererLicenses/ZALITH-RENDERER-SOURCE-MANIFEST.md")
@@ -357,7 +445,12 @@ tasks.register("copyInstallerAgentAssets", Copy) {
 }
 
 tasks.named("preBuild").configure {
-    dependsOn("copyInstallerAgentAssets", "syncZalithRendererLibraries")
+    dependsOn(
+            "copyInstallerAgentAssets",
+            "syncZalithRendererLibraries",
+            "verifyRuntimeLicenseMap",
+            "verifyMicrosoftPublicClientConfiguration"
+    )
 }
 
 // Reject Git LFS pointer text and other non-ELF files before AGP packages JNI libraries.
