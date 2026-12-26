@@ -1,11 +1,6 @@
 name: SJ Rust Contract Tests
 
 on:
-  push:
-    branches: [backup]
-    paths:
-      - "sj-rust-engine/**"
-      - ".github/workflows/rust-contract.yml"
   pull_request:
     branches: [backup]
     paths:
