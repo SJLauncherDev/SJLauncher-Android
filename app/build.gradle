@@ -176,6 +176,18 @@ tasks.register("verifyRendererLibraryLicenseMap") {
         if (!unmappedLibraries.isEmpty()) {
             throw new GradleException("Renderer libraries missing from RENDERER-LIBRARY-LICENSE-MAP.md: ${unmappedLibraries.join(', ')}")
         }
+        def requiredRendererNotices = [
+            "src/main/assets/licenses/GL4ES-LICENSE.txt",
+            "src/main/assets/licenses/KRYPTON-WRAPPER-LICENSE.txt",
+            "src/main/assets/licenses/MOBILEGLUES-LICENSE.txt",
+            "src/main/assets/licenses/MESA-LICENSE.txt",
+            "src/main/assets/licenses/KOPPER-ZINK-LICENSE.txt",
+            "src/main/assets/licenses/KOPPER-ZINK-THIRD-PARTY-NOTICES.txt",
+            "src/main/assets/licenses/ANGLE-LICENSE.txt"
+        ].collect { file(it) }.findAll { !it.isFile() }
+        if (!requiredRendererNotices.isEmpty()) {
+            throw new GradleException("Missing renderer license/NOTICE files: " + requiredRendererNotices.collect { it.path }.join(", "))
+        }
     }
 }
 
