@@ -327,3 +327,10 @@ visibility, project licensing, or any third-party code.
 | Asset | Upstream source | License evidence | Status |
 |---|---|---|---|
 | `app/src/main/assets/Controls/DroidBridge_controls.json` | `DNAMobileApplications/DroidBridgeLauncherOfficialGplay`, `app/src/main/assets/touch_controls/droidbridge_default.json`, blob `0861019844b56a952534c4e6d5026b1d38f175cc`; `DroidBridgeTouchControls` v7 | No applicable repository license or asset-specific permission verified in the inspected source tree. See `app/src/main/assets/Controls/DroidBridge_controls.LICENSE-STATUS.md`. | **PENDING — NOT LICENSE VERIFIED; redistribution clearance not established.** |
+
+
+### Battly Mobile Modern Controls
+
+| Asset | Upstream source | License evidence | Status |
+|---|---|---|---|
+| `app/src/main/assets/Controls/Battly_modern_controls.json` | `BattlyLauncher/BattlyMobile2`, `app_pojavlauncher/src/main/assets/default_new.json`, branch `v3_openjdk`, revision `4061eb664fa9d96974711596a0adad5272bbc000`, blob `bcc0d5fa308ce9edec8b43d511ba434b5d774ada` | Battly repository LICENSE and GitHub metadata identify LGPL-3.0. Exact LGPL-3.0 text already exists at `app/src/main/assets/licenses/LICENSE-mojoawt-LGPL-3.0.txt`. | **Source and license identified; copied JSON integrity verified. Parser/adapter integration and runtime selection remain pending.** |
