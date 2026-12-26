@@ -2,7 +2,7 @@ name: SJ Launcher Universal and ARM64 APK
 
 on:
   push:
-    branches: [backup]
+    branches: [main, backup]
     paths:
       - "sj-rust-engine/**"
       - "app/src/main/jni/**"
@@ -58,7 +58,7 @@ jobs:
     name: Build and verify Universal + ARM64 APKs
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout backup source
+      - name: Checkout selected branch source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: recursive
