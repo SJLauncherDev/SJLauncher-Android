@@ -41,3 +41,12 @@ build-log.txt
 .env
 .env.*
 !.env.example
+
+# Additional credential material
+.secrets/
+secrets/
+*.secret
+*.credentials
+*.token
+service-account*.json
+firebase-adminsdk*.json
