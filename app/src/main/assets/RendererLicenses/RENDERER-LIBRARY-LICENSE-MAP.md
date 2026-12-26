@@ -1,3 +1,6 @@
+> [!CAUTION]
+> **Public-distribution status: NOT CLEARED.** This register identifies candidate projects and available license texts; it does not establish that every extracted native library is covered by those licenses. The build currently obtains the payloads from the pinned Zalith Launcher 2.9.3 APK. The APK checksum proves only which APK was used, not the source revision or redistribution rights for each contained library. Do not publish or redistribute the extracted renderer binaries until every ABI/file is matched to its exact source, commit, applicable license and complete notices, and any corresponding-source/relinking obligations are met. Because these payloads are generated into the APK and may be present in tracked/generated repository data, public visibility must be reviewed separately from source-code licensing.
+
 # Renderer native-library source and license map
 
 This file is the conservative, file-by-file redistribution register for the
