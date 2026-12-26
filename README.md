@@ -157,3 +157,5 @@ SJ Launcher is an independent, unofficial project. It is not an official Minecra
 ---
 
 **Repository:** [SJLauncherDev/SJLauncher](https://github.com/SJLauncherDev/SJLauncher)
+# SJLauncher-Android
+SJ Launcher - PC Minecraft java edition on your mobile devices
