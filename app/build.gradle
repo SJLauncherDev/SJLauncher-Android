@@ -227,6 +227,41 @@ tasks.register("verifyRuntimeLicenseMap") {
     }
 }
 
+// A release APK must not be produced while any bundled third-party runtime
+// or renderer binary still has unresolved source/license/redistribution status.
+// Debug builds remain available for development and validation.
+tasks.register("verifyThirdPartyRedistributionClearance") {
+    dependsOn("verifyRendererLibraryLicenseMap", "verifyRuntimeLicenseMap")
+    doLast {
+        String rendererText = rendererLibraryLicenseMap.getText("UTF-8")
+        String runtimeText = runtimeLicenseMap.getText("UTF-8")
+        def blockedRows = []
+        rendererText.eachLine { line ->
+            if (line.startsWith("| `lib")
+                    && (line.toLowerCase().contains("unverified")
+                    || line.toLowerCase().contains("not fully verified")
+                    || line.toLowerCase().contains("not cleared"))) {
+                blockedRows << "renderer: " + line.split("\\|")[1].trim()
+            }
+        }
+        runtimeText.eachLine { line ->
+            if (line.startsWith("| `Runtime/")
+                    && (line.toLowerCase().contains("not cleared")
+                    || line.toLowerCase().contains("unverified"))) {
+                blockedRows << "runtime: " + line.split("\\|")[1].trim()
+            }
+        }
+        if (!blockedRows.isEmpty()) {
+            throw new GradleException(
+                    "Release blocked: third-party binary redistribution is not cleared for "
+                    + blockedRows.size() + " runtime/renderer payload entries. Resolve the file-level license map before making a release APK.")
+        }
+    }
+}
+tasks.matching { it.name == "assembleRelease" || it.name == "bundleRelease" }.configureEach {
+    dependsOn("verifyThirdPartyRedistributionClearance")
+}
+
 // Android is an OAuth public client. Reject credentials in its packaged MSAL
 // JSON and ensure its redirect URI and no-backup policy remain consistent.
 def msalPublicClientConfig = file("src/main/res/raw/msal_config.json")
