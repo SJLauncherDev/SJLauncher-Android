@@ -1,0 +1,40 @@
+MobileGlues source snapshot: MobileGL-Dev/MobileGlues
+Reviewed source commit: e341beb88fea57e9e4153d36efa0ba1333f77dc0
+
+This notice records third-party source/header material found in that source snapshot. It does not establish that a separately supplied Zalith APK native binary was built from this exact source commit.
+
+1. MobileGlues project
+   Copyright (c) 2025-2026 MobileGL-Dev
+   License: GNU LGPL-2.1-only
+   License text: app/src/main/assets/licenses/MOBILEGLUES-LGPL-2.1.txt (if present in the distribution) / upstream LICENSE.
+
+2. khash.h
+   Copyright (c) 2008, 2009, 2011 by Attractive Chaos <attractor@live.co.uk>
+   License: MIT
+   License text: app/src/main/assets/licenses/KHASH-MIT-LICENSE.txt
+   Audit note: this header is present in the source tree. The reviewed includes.h says khash was one of several older map implementations, but current code aliases ska::flat_hash_map; no current khash use or compilation was established. Keep the notice for the vendored header; do not claim it is linked into the library.
+
+3. Khronos Vulkan headers
+   Copyright 2015-2024 The Khronos Group Inc.
+   SPDX: Apache-2.0 OR MIT
+   License texts: app/src/main/assets/licenses/JNA-APACHE-2.0.txt (Apache-2.0 text) and app/src/main/assets/licenses/KHRONOS-HEADERS-MIT-LICENSE.txt (Khronos MIT text).
+   The vendored vulkan_core.h, vulkan.h, and vk_platform.h headers carry this SPDX choice. Source presence is verified; active compilation/use in the reviewed Android target was not established.
+
+4. Khronos OpenGL registry headers
+   Copyright 2013-2020 The Khronos Group Inc.
+   SPDX: MIT
+   License text: app/src/main/assets/licenses/KHRONOS-HEADERS-MIT-LICENSE.txt
+   The vendored glcorearb.h and glext.h headers carry this notice. The active target's exact use of these generated headers was not established.
+
+5. Khronos khrplatform.h
+   Copyright (c) 2008-2018 The Khronos Group Inc.
+   License: Khronos permissive license notice included in the source header (not to be silently relabeled as Apache-2.0 or the generic MIT license).
+   License text: app/src/main/assets/licenses/KHRONOS-KHRPLATFORM-LICENSE.txt
+
+6. Mesa gl.h header
+   Copyright (C) 1999-2006 Brian Paul. All Rights Reserved.
+   Copyright (C) 2009 VMware, Inc. All Rights Reserved.
+   License: MIT, as stated in the header.
+   The source header's own copyright and permission notice must be preserved; do not substitute unrelated Mesa project-wide metadata.
+
+Binary status: The notices above are source-tree evidence only. The Zalith APK libmobileglues.so has not been matched to this source commit, and no ELF/build provenance audit has cleared redistribution. Preserve MobileGlues LGPL-2.1-only obligations and all applicable third-party notices if this source is distributed.
