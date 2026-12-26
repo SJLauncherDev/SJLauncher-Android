@@ -159,6 +159,25 @@ def zalithRendererLibraryAllowlist = [
         "libvulkan_freedreno.so",
         "libVkLayer_khronos_timeline_semaphore.so"
 ] as Set
+def rendererLibraryLicenseMap = file("src/main/assets/RendererLicenses/RENDERER-LIBRARY-LICENSE-MAP.md")
+
+// Fail the build if the explicit native renderer allowlist and the tracked
+// per-library license/provenance register drift apart.
+tasks.register("verifyRendererLibraryLicenseMap") {
+    inputs.file(rendererLibraryLicenseMap)
+    doLast {
+        if (!rendererLibraryLicenseMap.isFile()) {
+            throw new GradleException("Renderer license map is missing: ${rendererLibraryLicenseMap}")
+        }
+        String licenseMapText = rendererLibraryLicenseMap.getText("UTF-8")
+        def unmappedLibraries = zalithRendererLibraryAllowlist.findAll { libraryName ->
+            !licenseMapText.contains("`" + libraryName + "`")
+        }.sort()
+        if (!unmappedLibraries.isEmpty()) {
+            throw new GradleException("Renderer libraries missing from RENDERER-LIBRARY-LICENSE-MAP.md: ${unmappedLibraries.join(', ')}")
+        }
+    }
+}
 def zalithRendererNativeDir = layout.buildDirectory.dir("generated/zalithRendererJniLibs").get().asFile
 def sjSourceNativeDir = file("src/main/jniLibs")
 def zalithRendererManifest = file("src/main/assets/RendererLicenses/ZALITH-RENDERER-SOURCE-MANIFEST.md")
@@ -318,6 +337,9 @@ tasks.register("syncZalithRendererLibraries") {
                 + extracted.join("\n") + "\n", "UTF-8")
         logger.lifecycle("Extracted ${extracted.size()} official Zalith native libraries across all four Android ABIs.")
     }
+}
+tasks.named("syncZalithRendererLibraries").configure {
+    dependsOn("verifyRendererLibraryLicenseMap")
 }
 
 def installerAgentAssetsDir = layout.buildDirectory.dir("generated/installerAgentAssets")
