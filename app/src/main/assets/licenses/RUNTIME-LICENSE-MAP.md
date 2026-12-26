@@ -1,3 +1,6 @@
+> [!CAUTION]
+> **Public-distribution status: NOT CLEARED.** The expected OpenJDK license is recorded for investigation only; it is not a verified license determination for every archive. All 19 JRE archives remain blocked until each archive's internal release metadata (including SOURCE=), vendor/build identity, embedded legal notices, exact source revision and corresponding-source/build materials are verified. Local SHA-256 files prove identity against the local import baseline only. Do not publish or redistribute these runtime archives before the evidence and applicable GPL-2.0/Classpath Exception obligations are complete. Public repository visibility exposes tracked runtime archives too, not just source code.
+
 # Runtime native and JRE license / provenance map
 
 Scope: every `.so` and `.tar.xz` payload currently tracked under `app/src/main/assets/Runtime/`.
