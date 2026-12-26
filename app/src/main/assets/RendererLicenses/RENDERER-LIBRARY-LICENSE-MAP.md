@@ -112,3 +112,14 @@ The reviewed MobileGlues source commit `e341beb88fea57e9e4153d36efa0ba1333f77dc0
 ## FidelityFX FSR shader attribution (MobileGlues)
 
 The reviewed MobileGlues source commit `e341beb88fea57e9e4153d36efa0ba1333f77dc0` contains FSR1 integration in `MobileGlues-cpp/gl/FSR1/FSR1.cpp`, `FSR1.h`, and `FSRShaderSource.h`; its CMake target explicitly compiles `gl/FSR1/FSR1.cpp`. The three MobileGlues source files have MobileGL-Dev `LGPL-2.1-only` headers. The embedded GLSL shader source in `FSRShaderSource.h` reproduces AMD FidelityFX FSR shader portability code and includes AMD's 2021 MIT notice, plus a distinct Michal Drobot 2014 MIT attribution for Float Approximations concepts. The AMD upstream `license.txt` is preserved, together with the Drobot attribution and its MIT permission text, in `app/src/main/assets/licenses/FIDELITYFX-FSR-MIT-LICENSE.txt`. Do not label the entire MobileGlues library as MIT: the FSR shader notices coexist with MobileGlues LGPL-2.1-only licensing. This is source-snapshot evidence; the Zalith APK `libmobileglues.so` has not been matched to this source commit, so binary redistribution clearance remains pending ELF/build provenance and full dependency-notice review.
+
+
+## Additional MobileGlues third-party notices: Perfetto, xxHash, flat_hash_map
+
+The reviewed MobileGlues commit `e341beb88fea57e9e4153d36efa0ba1333f77dc0` pins the Perfetto submodule at `40b529923598b739b2892a536a7692eedbed5685`; its CMake explicitly builds `3rdparty/perfetto/sdk/perfetto.cc` as a static `perfetto` library and links it into `mobileglues`. The exact Perfetto Apache-2.0 license from that commit is bundled at `licenses/PERFETTO-APACHE-2.0-LICENSE.txt`.
+
+The same MobileGlues tree pins xxHash at submodule commit `c2866db364b6ea3a11933e62235ddc166ba18565` and exposes `3rdparty/xxhash` as an include directory. The pinned commit's license endpoint could not be retrieved during this audit; the upstream xxHash BSD-2-Clause license from its current `dev` branch is bundled at `licenses/XXHASH-BSD-2-CLAUSE-LICENSE.txt` as a provisional notice only. Confirm the exact pinned revision's LICENSE and actual use before treating this as a complete source-version match.
+
+The MobileGlues tree pins `include/ska` to `MobileGL-Dev/flat_hash_map` commit `21c1cec95abee1beef827e4a7c95f692875d9594`; `FSR1.cpp` includes `<ska/flat_hash_map.hpp>`. The pinned repository's Boost Software License 1.0 text is bundled at `licenses/FLAT-HASH-MAP-BOOST-1.0-LICENSE.txt`.
+
+These records establish source-tree/dependency evidence only. They do not prove the Zalith APK's `libmobileglues.so` was built from this MobileGlues revision. Keep the licenses and copyright notices with the distribution, and retain the separate MobileGlues LGPL-2.1-only obligations. Binary redistribution remains unverified pending ELF/source/build matching and a complete compiled-object/dependency audit.
