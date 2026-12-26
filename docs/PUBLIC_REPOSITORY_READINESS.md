@@ -1,3 +1,15 @@
+# Current repository status — 2026-12-26
+
+- Active repository: `SJLauncherDev/SJLauncher-Android`.
+- Active branch: `main` (the earlier `backup` references below describe the source repository/history at the time of the original review; they are not instructions for the current repository).
+- Repository visibility remains **Private**. This document does not authorize a visibility change.
+- README and the renderer/JRE license maps have been updated on `main` to identify the current repository and explicitly block public exposure/redistribution of unresolved binary payloads.
+- Renderer binaries: **not cleared**; exact binary-to-source revisions and full transitive notices remain incomplete.
+- Java runtime archives: **not cleared**; archive `release` metadata, vendor/build identity, embedded legal notices, exact source commits and corresponding-source materials remain unverified.
+- These documentation updates do not grant rights, remove binary payloads, complete the legal audit, or constitute build/test evidence.
+
+---
+
 # Public Repository Readiness
 
 **Branch reviewed:** backup  
