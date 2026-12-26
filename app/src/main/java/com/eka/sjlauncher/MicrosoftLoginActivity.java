@@ -338,7 +338,7 @@ public class MicrosoftLoginActivity extends Activity {
         showDetailedError("Microsoft Login", message);
     }
 
-    /** Shows the complete authentication response in a scrollable dialog. */
+    /** Shows a generic authentication error without exposing provider response data. */
     private void showDetailedError(String title, String details) {
 
         runOnUiThread(() -> {
