@@ -320,3 +320,10 @@ distribution model from the appropriate copyright holders/contributors.
 This assessment does not establish that the current SJLauncher project
 qualifies for the Free Fork exception, and it does not alter repository
 visibility, project licensing, or any third-party code.
+
+
+### DroidBridge touch-controls JSON
+
+| Asset | Upstream source | License evidence | Status |
+|---|---|---|---|
+| `app/src/main/assets/Controls/DroidBridge_controls.json` | `DNAMobileApplications/DroidBridgeLauncherOfficialGplay`, `app/src/main/assets/touch_controls/droidbridge_default.json`, blob `0861019844b56a952534c4e6d5026b1d38f175cc`; `DroidBridgeTouchControls` v7 | No applicable repository license or asset-specific permission verified in the inspected source tree. See `app/src/main/assets/Controls/DroidBridge_controls.LICENSE-STATUS.md`. | **PENDING — NOT LICENSE VERIFIED; redistribution clearance not established.** |
