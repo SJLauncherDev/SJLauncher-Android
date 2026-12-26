@@ -44,7 +44,7 @@ def audit_jni_packaging(native_root: Path | list[Path], apk_path: Path,
                 if not directory.is_dir():
                     continue
                 for path in directory.iterdir():
-                    if not path.is_file() or not re.search(r"\\.so(?:\\.\\d+)*$", path.name):
+                    if not path.is_file() or not re.search(r"\.so(?:\.\d+)*$", path.name):
                         continue
                     if path.name in source_map:
                         raise ValueError(
