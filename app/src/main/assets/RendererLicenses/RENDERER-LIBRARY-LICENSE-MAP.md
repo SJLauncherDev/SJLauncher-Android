@@ -127,7 +127,7 @@ These records establish source-tree/dependency evidence only. They do not prove 
 
 ## MobileGlues vendored header notices (source snapshot)
 
-The same source snapshot includes `MobileGlues-cpp/include/SPIRV/CMakeLists.txt`, which carries a separate Khronos Group BSD-3-Clause notice (Copyright 2020). Its exact notice is preserved at `licenses/KHRONOS-SPIRV-BSD-3-CLAUSE.txt`. The reviewed top-level MobileGlues CMake adds `3rdparty/glslang` and `3rdparty/SPIRV-Cross`; it does not add this local `include/SPIRV` CMake directory, so this record preserves the vendored source-tree notice without claiming this local CMake file is used to build the APK.
+The same source snapshot includes `MobileGlues-cpp/include/SPIRV/CMakeLists.txt`, which carries a separate Khronos Group BSD-3-Clause notice (Copyright 2020). Its exact notice is preserved once at `licenses/KHRONOS-SPIRV-BSD-3-CLAUSE.txt` and covers both the local CMake file and its associated SPIR-V source metadata. The reviewed top-level MobileGlues CMake adds `3rdparty/glslang` and `3rdparty/SPIRV-Cross`; it does not add this local `include/SPIRV` CMake directory, so this record preserves the vendored source-tree notice without claiming this local CMake file is used to build the APK.
 
 The source snapshot also contains `MobileGlues-cpp/include/SPIRV/CInterface/spirv_c_interface.cpp`, whose file header carries a separate BSD-2-Clause notice for Viktor Latypov (2019). The exact notice is preserved at `licenses/SPIRV-C-INTERFACE-BSD-2-CLAUSE.txt`. This local source file is not listed in the reviewed Android shared-library target's CMake source list, so the notice is recorded for source-tree distribution; it is not evidence that this code is linked into the packaged renderer binary.
 
