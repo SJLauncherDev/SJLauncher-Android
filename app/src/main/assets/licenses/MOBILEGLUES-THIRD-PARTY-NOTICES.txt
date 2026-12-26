@@ -6,7 +6,7 @@ This notice records third-party source/header material found in that source snap
 1. MobileGlues project
    Copyright (c) 2025-2026 MobileGL-Dev
    License: GNU LGPL-2.1-only
-   License text: app/src/main/assets/licenses/MOBILEGLUES-LGPL-2.1.txt (if present in the distribution) / upstream LICENSE.
+   License text: app/src/main/assets/licenses/MOBILEGLUES-LICENSE.txt
 
 2. khash.h
    Copyright (c) 2008, 2009, 2011 by Attractive Chaos <attractor@live.co.uk>
