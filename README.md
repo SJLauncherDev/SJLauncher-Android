@@ -136,7 +136,7 @@ Third-party libraries, runtimes, assets, renderer binaries and imported project 
 
 The third-party component inventory is maintained in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Renderer and JRE license maps are maintained under `app/src/main/assets/`. **Some tracked binary payloads still have unresolved source/license provenance and are not cleared for redistribution.** Making this repository public would also expose those tracked files; do not change visibility until the unresolved items are either verified and documented or the affected payloads are removed from public distribution.
 
-Zalith Launcher 2 is an upstream source of imported material. Its GPL-3.0 license and additional terms must be reviewed for the exact imported code and any modified distribution. Preserve upstream copyright notices and clearly distinguish SJ Launcher from the upstream project. See the upstream [Zalith Launcher 2 license and notices](https://github.com/ZalithLauncher/ZalithLauncher2).
+Zalith Launcher 2 is an upstream source of imported material. Its published GPL-3.0 terms include additional conditions for modified distributions: use a reasonably distinct name/version, clearly identify the build as an “Unofficial Modified Version” on the startup screen or main interface, and retain upstream copyright notices. SJ Launcher must verify that its branding and in-app attribution satisfy these conditions before distributing modified Zalith-derived material. See the upstream [Zalith Launcher 2 license and additional terms](https://github.com/ZalithLauncher/ZalithLauncher2/blob/main/README.md).
 
 ## Security and bug reports
 
