@@ -142,12 +142,22 @@ def zalithRendererApk = new File(zalithRendererApkCacheDir, "ZalithLauncher-${za
 def zalithRendererAbis = ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]
 // Explicit renderer payload allowlist confirmed against ZalithLauncher2 2.9.3 source tree.
 def zalithRendererLibraryAllowlist = [
+        // GL4ES and Krypton wrapper
+        "libgl4es_114.so", "libng_gl4es.so",
+        // MobileGlues
+        "libmobileglues.so",
+        // Kopper Zink and its Android compatibility shims
+        "libEGL_mesa.so", "libgallium_dri.so", "libglxshim.so",
+        "libcutils.so", "libhardware.so",
+        // ANGLE
         "libEGL_angle.so", "libGLESv2_angle.so",
+        // OSMesa / Mesa renderer support
         "libOSMesa_2121.so", "libOSMesa_2300d.so", "libOSMesa_8.so",
-        "libVkLayer_khronos_timeline_semaphore.so",
-        "libgl4es_114.so", "libepoxy_0.so",
+        "libshaderconv.so", "libepoxy_0.so",
+        // VirGL and Freedreno support
         "libvirgl_test_server.so", "libvirglrenderer_1.so",
-        "libvulkan_freedreno.so"
+        "libvulkan_freedreno.so",
+        "libVkLayer_khronos_timeline_semaphore.so"
 ] as Set
 def zalithRendererNativeDir = layout.buildDirectory.dir("generated/zalithRendererJniLibs").get().asFile
 def sjSourceNativeDir = file("src/main/jniLibs")
