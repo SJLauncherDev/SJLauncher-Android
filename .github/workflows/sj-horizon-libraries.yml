@@ -1,13 +1,6 @@
 name: SJ Horizon Libraries CI
 
 on:
-  push:
-    branches: [backup]
-    paths:
-      - "sj-horizon-engine/**"
-      - "third_party/starling"
-      - ".gitmodules"
-      - ".github/workflows/sj-horizon-libraries.yml"
   pull_request:
     branches: [backup]
     paths:
