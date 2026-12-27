@@ -10,6 +10,21 @@ from pathlib import Path
 
 ABIS = ("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 
+# Required files for the operational GL4ES, Krypton, MobileGlues, Kopper/Zink,
+# and ANGLE backends. Keep aligned with RendererLoader.getRequiredLibraries().
+REQUIRED_RENDERER_LIBRARIES = (
+    "libgl4es_114.so",
+    "libng_gl4es.so",
+    "libmobileglues.so",
+    "libEGL_mesa.so",
+    "libgallium_dri.so",
+    "libglxshim.so",
+    "libcutils.so",
+    "libhardware.so",
+    "libEGL_angle.so",
+    "libGLESv2_angle.so",
+)
+
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
@@ -97,6 +112,40 @@ def audit_jni_packaging(native_root: Path | list[Path], apk_path: Path,
     return report, blocked
 
 
+def audit_required_renderer_payloads(native_roots: list[Path], apk_path: Path,
+                                     target_abi: str) -> tuple[list[str], bool]:
+    """Require every operational renderer payload in source and in the APK."""
+    report = ["## Required renderer payload coverage", ""]
+    blocked = False
+    with zipfile.ZipFile(apk_path) as apk:
+        apk_names = set(apk.namelist())
+        for abi in expected_abis(target_abi):
+            source_names = set()
+            for root in native_roots:
+                directory = root / abi
+                if directory.is_dir():
+                    source_names.update(
+                        path.name for path in directory.iterdir()
+                        if path.is_file() and path.name.endswith(".so")
+                    )
+            missing_source = sorted(set(REQUIRED_RENDERER_LIBRARIES) - source_names)
+            missing_apk = sorted(
+                name for name in REQUIRED_RENDERER_LIBRARIES
+                if f"lib/{abi}/{name}" not in apk_names
+            )
+            report += [f"### {abi}",
+                       f"- Required renderer libraries: {len(REQUIRED_RENDERER_LIBRARIES)}",
+                       f"- Missing from native source: {', '.join(missing_source) if missing_source else 'none'}",
+                       f"- Missing from APK: {', '.join(missing_apk) if missing_apk else 'none'}"]
+            if missing_source or missing_apk:
+                blocked = True
+                report.append("**BLOCKED:** at least one operational renderer payload is absent.")
+            else:
+                report.append("**RENDERER PAYLOAD PASS**")
+            report.append("")
+    return report, blocked
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--native-root", required=True, type=Path, action="append")
@@ -107,6 +156,10 @@ def main() -> int:
     if not args.apk.is_file():
         parser.error(f"APK does not exist: {args.apk}")
     lines, blocked = audit_jni_packaging(args.native_root, args.apk, args.target_abi)
+    renderer_lines, renderer_blocked = audit_required_renderer_payloads(
+        args.native_root, args.apk, args.target_abi)
+    lines += renderer_lines
+    blocked = blocked or renderer_blocked
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
