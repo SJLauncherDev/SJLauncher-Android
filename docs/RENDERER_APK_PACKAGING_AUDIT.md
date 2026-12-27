@@ -1,7 +1,7 @@
 # APK Packaging and Renderer Integration Audit
 
 **Reviewed branch:** `main`  
-**Reviewed HEAD after SJLibraries integration:** `1e004d9f4d81dac594edd95af20eadbd2e5df1e2`  
+**Reviewed HEAD after SJLibraries integration:** `e397f7ed4dd8f4b1f8f18fe7e6462ab41a33945e`  
 **Scope:** Static source/configuration review. No APK was downloaded, extracted, or inspected in this audit.
 
 ## Summary
