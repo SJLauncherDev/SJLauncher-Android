@@ -138,9 +138,9 @@ def sjLibrariesRendererArchiveUrl = "https://github.com/SJLauncherDev/SJLibrarie
 def sjLibrariesRendererArchiveSha256 = "6466cb01931a5b63c311b6cce94e61a53033d14f884e14540b398d62cf94b7f7"
 def sjLibrariesRendererCacheDir = new File(gradle.gradleUserHomeDir, "caches/sj-renderer-release")
 def sjLibrariesRendererArchive = new File(sjLibrariesRendererCacheDir, "SJLibraries-prebuilt-renderers-${sjLibrariesRendererReleaseTag}.zip")
-def zalithRendererAbis = ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]
-// Explicit renderer payload allowlist confirmed against ZalithLauncher2 2.9.3 source tree.
-def zalithRendererLibraryAllowlist = [
+def rendererAbis = ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]
+// Explicit renderer payload allowlist from the pinned SJLibraries release manifest.
+def rendererLibraryAllowlist = [
         // GL4ES and Krypton wrapper
         "libgl4es_114.so", "libng_gl4es.so",
         // MobileGlues
@@ -192,7 +192,7 @@ tasks.register("verifyRendererLibraryLicenseMap") {
             throw new GradleException("Renderer license map is missing: ${rendererLibraryLicenseMap}")
         }
         String licenseMapText = rendererLibraryLicenseMap.getText("UTF-8")
-        def unmappedLibraries = zalithRendererLibraryAllowlist.findAll { libraryName ->
+        def unmappedLibraries = rendererLibraryAllowlist.findAll { libraryName ->
             !licenseMapText.contains("`" + libraryName + "`")
         }.sort()
         if (!unmappedLibraries.isEmpty()) {
@@ -423,14 +423,14 @@ tasks.register("syncSJLibrariesRendererLibraries") {
                 [(it.path.toString()): it]
             }
 
-            zalithRendererAbis.each { abi ->
+            rendererAbis.each { abi ->
                 def entries = rendererArchive.entries().toList().findAll {
                     if (it.isDirectory() || !it.name.startsWith("renderers/") || !it.name.endsWith(".so")) return false
                     String[] parts = it.name.split("/")
                     if (parts.length != 4) {
                         throw new GradleException("Unexpected renderer archive path: ${it.name}")
                     }
-                    parts[2] == abi && zalithRendererLibraryAllowlist.contains(parts[3])
+                    parts[2] == abi && rendererLibraryAllowlist.contains(parts[3])
                 }.sort { a, b -> a.name <=> b.name }
 
                 def presentRendererLibraries = entries.collect {
@@ -505,17 +505,17 @@ tasks.register("syncSJLibrariesRendererLibraries") {
 
         sjLibrariesRendererManifest.parentFile.mkdirs()
         sjLibrariesRendererManifest.setText(
-                "# Native renderer libraries extracted from the pinned SJLibraries release\\n\\n"
-                + "Repository: https://github.com/SJLauncherDev/SJLibraries\\n"
-                + "Release tag: ${sjLibrariesRendererReleaseTag}\\n"
-                + "Archive: ${sjLibrariesRendererArchiveUrl}\\n"
-                + "Archive SHA-256: ${sjLibrariesRendererArchiveSha256}\\n"
-                + "Extraction: explicit renderer allowlist only; runtime/JNA/tooling files excluded.\\n"
-                + "Required payload by ABI: ${requiredRendererLibrariesByAbi.collect { abi, libs -> abi + '=' + libs.toList().sort().join(',') }.join('; ')}\\n"
-                + "Each extracted binary is checked against the release manifest SHA-256 and size.\\n"
-                + "Per-library license/provenance register: app/src/main/assets/RendererLicenses/RENDERER-LIBRARY-LICENSE-MAP.md\\n"
-                + "SJ-owned libraries are built/provided separately and are not overwritten.\\n\\n"
-                + extracted.join("\\n") + "\\n", "UTF-8")
+                "# Native renderer libraries extracted from the pinned SJLibraries release\n\n"
+                + "Repository: https://github.com/SJLauncherDev/SJLibraries\n"
+                + "Release tag: ${sjLibrariesRendererReleaseTag}\n"
+                + "Archive: ${sjLibrariesRendererArchiveUrl}\n"
+                + "Archive SHA-256: ${sjLibrariesRendererArchiveSha256}\n"
+                + "Extraction: explicit renderer allowlist only; runtime/JNA/tooling files excluded.\n"
+                + "Required payload by ABI: ${requiredRendererLibrariesByAbi.collect { abi, libs -> abi + '=' + libs.toList().sort().join(',') }.join('; ')}\n"
+                + "Each extracted binary is checked against the release manifest SHA-256 and size.\n"
+                + "Per-library license/provenance register: app/src/main/assets/RendererLicenses/RENDERER-LIBRARY-LICENSE-MAP.md\n"
+                + "SJ-owned libraries are built/provided separately and are not overwritten.\n\n"
+                + extracted.join("\n") + "\n", "UTF-8")
         logger.lifecycle("Extracted ${extracted.size()} prebuilt SJLibraries renderer libraries.")
     }
 }
@@ -616,7 +616,7 @@ tasks.named("preBuild").configure {
 }
 
 // Audit ELF machine/class and ABI-local DT_NEEDED closure for source and
-// checksum-pinned Zalith renderer JNI libraries. CI currently runs on Linux.
+// SJLibraries renderer JNI libraries. CI currently runs on Linux.
 tasks.register("auditDebugRendererElf", Exec) {
     dependsOn("assembleDebug")
     dependsOn("syncSJLibrariesRendererLibraries")
@@ -641,7 +641,7 @@ tasks.register("auditDebugRendererElf", Exec) {
 
 
  // Validate the exact OSMesa ABI contract called through dlsym by GLFW, and
- // inspect the pinned Zalith payload plus generated JNI extraction. The generic
+ // inspect the generated SJLibraries payload plus JNI extraction. The generic
  // ELF audit above covers the other dlopen backends and their dependency closure.
 tasks.register("auditDebugRendererRuntimeCompatibility") {
     dependsOn("auditDebugRendererElf", "auditDebugJniPackaging")
