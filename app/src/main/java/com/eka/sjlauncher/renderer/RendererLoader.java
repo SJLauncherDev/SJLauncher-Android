@@ -82,7 +82,7 @@ public final class RendererLoader {
                 return new Result(false,
                         config.displayName + " native library is missing: "
                                 + file.getAbsolutePath()
-                                + ". Rebuild the APK with the pinned official Zalith renderer libraries.",
+                                + ". Rebuild the APK with the pinned SJLibraries renderer release.",
                         -4);
             }
         }
