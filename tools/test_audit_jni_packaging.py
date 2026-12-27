@@ -100,7 +100,7 @@ class JniPackagingAuditTest(unittest.TestCase):
             directory.mkdir(parents=True)
             apk_path = root / "test.apk"
             with zipfile.ZipFile(apk_path, "w") as apk:
-                for name in MODULE.REQUIRED_RENDERER_LIBRARIES:
+                for name in MODULE.REQUIRED_RENDERER_LIBRARIES_BY_ABI[abi]:
                     data = name.encode()
                     (directory / name).write_bytes(data)
                     apk.writestr(f"lib/{abi}/{name}", data)
@@ -117,9 +117,9 @@ class JniPackagingAuditTest(unittest.TestCase):
             directory = native / abi
             directory.mkdir(parents=True)
             apk_path = root / "test.apk"
-            missing = MODULE.REQUIRED_RENDERER_LIBRARIES[0]
+            missing = MODULE.REQUIRED_RENDERER_LIBRARIES_BY_ABI[abi][0]
             with zipfile.ZipFile(apk_path, "w") as apk:
-                for name in MODULE.REQUIRED_RENDERER_LIBRARIES[1:]:
+                for name in MODULE.REQUIRED_RENDERER_LIBRARIES_BY_ABI[abi][1:]:
                     data = name.encode()
                     (directory / name).write_bytes(data)
                     apk.writestr(f"lib/{abi}/{name}", data)
