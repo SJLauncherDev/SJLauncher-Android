@@ -1,20 +1,20 @@
 # APK Packaging and Renderer Integration Audit
 
 **Reviewed branch:** `main`  
-**Reviewed HEAD after renderer packaging fix:** `4b8ed3114ca837e4608be74fa294338243d08115`  
+**Reviewed HEAD after SJLibraries integration:** `9711a04afd30edd6c6a9137477627232ebe3bad5`  
 **Scope:** Static source/configuration review. No APK was downloaded, extracted, or inspected in this audit.
 
 ## Summary
 
 | Check | Result | Evidence / limitation |
 |---|---|---|
-| Renderer extraction is connected to Android build | Pass (source-level) | `preBuild` depends on `syncZalithRendererLibraries`. |
-| Renderer payload is copied into `jniLibs` | Pass (source-level) | Task extracts non-SJ-owned `.so` entries from the pinned Zalith universal APK into each ABI directory. |
+| Renderer extraction is connected to Android build | Pass (source-level) | `preBuild` depends on `syncSJLibrariesRendererLibraries`. |
+| Renderer payload is copied into `jniLibs` | Pass (source-level) | Task extracts allowlisted `.so` entries from the pinned SJLibraries renderer release archive into each ABI directory. |
 | Four ABI directories configured | Pass (source-level) | `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`. |
 | Universal build ABI selection | Pass (configuration-level) | No ABI filter is set unless `sj.targetAbi` is supplied. |
 | Dedicated ARM64 packaging excludes other ABI folders | Pass (configuration-level) | `packaging.jniLibs.excludes` excludes the other three ABIs when `sj.targetAbi=arm64-v8a`. |
 | Required renderer filename coverage is checked during build | Pass (source-level) | `syncZalithRendererLibraries` now requires all 10 native files used by the operational GL4ES, Krypton, MobileGlues, Kopper/Zink and ANGLE backends for each of the four ABIs. |
-| Renderer names match source-level loader expectations | Partial | Java and native loader use matching names for GL4ES, Krypton, MobileGlues, Kopper/Zink and ANGLE. Actual upstream APK entry presence was not inspected. |
+| Renderer names match source-level loader expectations | Pass (source-level) | The SJLibraries manifest and Java/native loader names align for the packaged GL4ES, Krypton, MobileGlues, Kopper/Zink and ANGLE backends. Exact archive contents are checked against its embedded SHA-256 manifest at build time. |
 | VirGL / Freedreno / Panfrost operational | **Not supported** | Java loader intentionally returns status `-30` because the OSMesa-to-EGL/context bridge is absent. |
 | License files included in Android assets source set | Pass (source-level) | Notices are under `app/src/main/assets/licenses/`, the standard main assets directory. Actual APK asset entries were not inspected. |
 | Actual released APK contains renderer binaries and notices | **Not verified** | Requires inspecting the exact APK. Source configuration alone is not proof of final APK contents. |
@@ -29,7 +29,7 @@
 
 The `syncZalithRendererLibraries` task downloads the APK if the cache is absent or has a mismatched digest, verifies the downloaded digest, then extracts non-SJ-owned `.so` files from all four `lib/<ABI>/` directories into `app/src/main/jniLibs/<ABI>/`. The task is attached to `preBuild`.
 
-The task now compares the extracted allowlisted entries against the complete required operational renderer payload for each ABI. It fails with the ABI name and missing filenames before Gradle packages the APK, rather than silently producing an APK with a partial renderer set. The generated renderer manifest also records the required payload list.
+The task checks 17 ARM64 renderer libraries (including Mesa/OSMesa and Zink/Kopper) and three libraries on each of `armeabi-v7a`, `x86`, and `x86_64` (GL4ES + ANGLE). This matches the published SJLibraries ABI matrix; ARM64-only backends are not fabricated for other ABIs. It fails with the ABI and missing filenames before packaging. Each extracted file is checked against the SJLibraries release manifest.
 
 ### 2. Java/native loader filename contract
 
@@ -41,9 +41,9 @@ The Java `RendererLoader` checks these files in Android's `nativeLibraryDir`:
 - Kopper/Zink: `libEGL_mesa.so`, `libgallium_dri.so`, `libglxshim.so`, `libcutils.so`, `libhardware.so`
 - ANGLE: `libEGL_angle.so`, `libGLESv2_angle.so`
 
-The native loader also resolves sibling libraries beside `libsjlaunch.so` and uses the same primary filenames for these backends. However, this audit did not inspect the actual contents of the pinned Zalith APK, so the existence of every expected file for every ABI remains unconfirmed.
+The native loader also resolves sibling libraries beside `libsjlaunch.so` and uses the same primary filenames for these backends. The build-time importer checks these files against the pinned SJLibraries release manifest and embedded archive SHA-256 values. Final APK inclusion still requires a completed build and APK inspection.
 
-The Java loader deliberately rejects VirGL, Freedreno and Panfrost before checking their required file lists, returning `-30` because the OSMesa-to-EGL/context bridge is not included. Their presence in a UI/backend list must not be described as working renderer support.
+VirGL is explicitly rejected by the Java loader with status `-25` until its vtest server thread and host EGL lifecycle are integrated. Freedreno and Panfrost have ARM64 payloads in SJLibraries, but must not be described as working until their OSMesa-to-EGL context lifecycle is implemented and tested.
 
 ### 3. APK packaging and ABI configuration
 
@@ -59,7 +59,7 @@ The presence of a notice in the source tree does not establish that it covers ev
 
 ### 5. Release artifact limitation
 
-No APK from the fixed `main` HEAD has been built or inspected in this source-only change. A successful source-level assertion is not proof that the exact official Zalith APK contains the complete required payload or that AGP places those files in the final APK.
+No APK from the fixed `main` HEAD has been built or inspected in this source-only change. Source archive and per-file checksums are pinned, but AGP packaging and runtime loading still require verification against the resulting APK.
 
 ## Required next checks
 
@@ -71,4 +71,4 @@ No APK from the fixed `main` HEAD has been built or inspected in this source-onl
 
 ## Audit conclusion
 
-**The source-level partial-payload gap is fixed:** Gradle now rejects any ABI whose Zalith extraction is missing one or more of the 10 operational renderer libraries, and the APK audit script independently checks the same filenames in both source JNI folders and the final APK. Final APK inclusion, native loadability and third-party license clearance remain unverified until a build is run and its exact APK is inspected.
+**The source-level renderer source mismatch and partial-payload gap are fixed:** Android now consumes the pinned SJLibraries prebuilt release, validates the archive and each extracted binary, and enforces the actual per-ABI renderer coverage. The APK audit independently checks the expected files in both JNI source folders and the final APK. Final APK inclusion, native loadability and third-party license clearance remain unverified until a build is run and its exact APK is inspected.
