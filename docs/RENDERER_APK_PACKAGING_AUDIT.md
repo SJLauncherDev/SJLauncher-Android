@@ -1,7 +1,7 @@
 # APK Packaging and Renderer Integration Audit
 
-**Reviewed branch:** `backup`  
-**Reviewed HEAD before this audit:** `96ccd500fa997b37751a08b0154bb45f61e2bbf2`  
+**Reviewed branch:** `main`  
+**Reviewed HEAD after renderer packaging fix:** `4b8ed3114ca837e4608be74fa294338243d08115`  
 **Scope:** Static source/configuration review. No APK was downloaded, extracted, or inspected in this audit.
 
 ## Summary
@@ -13,7 +13,7 @@
 | Four ABI directories configured | Pass (source-level) | `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`. |
 | Universal build ABI selection | Pass (configuration-level) | No ABI filter is set unless `sj.targetAbi` is supplied. |
 | Dedicated ARM64 packaging excludes other ABI folders | Pass (configuration-level) | `packaging.jniLibs.excludes` excludes the other three ABIs when `sj.targetAbi=arm64-v8a`. |
-| Required renderer filename coverage is checked during build | **Fail / gap** | Extraction checks only that each ABI has at least one importable `.so`; it does not assert every filename required by `RendererLoader`. |
+| Required renderer filename coverage is checked during build | Pass (source-level) | `syncZalithRendererLibraries` now requires all 10 native files used by the operational GL4ES, Krypton, MobileGlues, Kopper/Zink and ANGLE backends for each of the four ABIs. |
 | Renderer names match source-level loader expectations | Partial | Java and native loader use matching names for GL4ES, Krypton, MobileGlues, Kopper/Zink and ANGLE. Actual upstream APK entry presence was not inspected. |
 | VirGL / Freedreno / Panfrost operational | **Not supported** | Java loader intentionally returns status `-30` because the OSMesa-to-EGL/context bridge is absent. |
 | License files included in Android assets source set | Pass (source-level) | Notices are under `app/src/main/assets/licenses/`, the standard main assets directory. Actual APK asset entries were not inspected. |
@@ -29,7 +29,7 @@
 
 The `syncZalithRendererLibraries` task downloads the APK if the cache is absent or has a mismatched digest, verifies the downloaded digest, then extracts non-SJ-owned `.so` files from all four `lib/<ABI>/` directories into `app/src/main/jniLibs/<ABI>/`. The task is attached to `preBuild`.
 
-The task fails if an ABI contains no importable shared objects. It does **not** fail when a particular required backend library is missing while other `.so` files exist for that ABI. Add an explicit required-file validation step before considering this packaging path robust.
+The task now compares the extracted allowlisted entries against the complete required operational renderer payload for each ABI. It fails with the ABI name and missing filenames before Gradle packages the APK, rather than silently producing an APK with a partial renderer set. The generated renderer manifest also records the required payload list.
 
 ### 2. Java/native loader filename contract
 
@@ -59,7 +59,7 @@ The presence of a notice in the source tree does not establish that it covers ev
 
 ### 5. Release artifact limitation
 
-The newest release metadata visible during this audit listed an ARM64 APK of 322,834,741 bytes, built from commit `a7f74d8196f0be1ca842d381eeec2f4eb2e7c2c8`. The reviewed `backup` branch HEAD was `96ccd500fa997b37751a08b0154bb45f61e2bbf2`. The release artifact is therefore not treated as proof of the exact current branch tree without confirming the commit relationship and inspecting its contents.
+No APK from the fixed `main` HEAD has been built or inspected in this source-only change. A successful source-level assertion is not proof that the exact official Zalith APK contains the complete required payload or that AGP places those files in the final APK.
 
 ## Required next checks
 
@@ -71,4 +71,4 @@ The newest release metadata visible during this audit listed an ARM64 APK of 322
 
 ## Audit conclusion
 
-**Source-level renderer extraction is wired into the build, but final APK inclusion is not proven.** The most immediate code-level gap is the absence of per-backend required-library assertions in the extraction task. Do not mark renderer APK packaging or third-party license clearance as fully passed until the exact built APK is inspected.
+**The source-level partial-payload gap is fixed:** Gradle now rejects any ABI whose Zalith extraction is missing one or more of the 10 operational renderer libraries, and the APK audit script independently checks the same filenames in both source JNI folders and the final APK. Final APK inclusion, native loadability and third-party license clearance remain unverified until a build is run and its exact APK is inspected.
