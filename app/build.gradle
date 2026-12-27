@@ -159,6 +159,16 @@ def zalithRendererLibraryAllowlist = [
         "libvulkan_freedreno.so",
         "libVkLayer_khronos_timeline_semaphore.so"
 ] as Set
+
+// Every backend advertised as operational by RendererLoader must have its
+// complete native payload for every supported Android ABI. A partial ABI
+// bundle must fail before AGP can produce an APK that silently lacks renderers.
+def requiredRendererLibraries = [
+        "libgl4es_114.so", "libng_gl4es.so", "libmobileglues.so",
+        "libEGL_mesa.so", "libgallium_dri.so", "libglxshim.so",
+        "libcutils.so", "libhardware.so",
+        "libEGL_angle.so", "libGLESv2_angle.so"
+] as Set
 def rendererLibraryLicenseMap = file("src/main/assets/RendererLicenses/RENDERER-LIBRARY-LICENSE-MAP.md")
 
 // Fail the build if the explicit native renderer allowlist and the tracked
@@ -398,9 +408,16 @@ tasks.register("syncZalithRendererLibraries") {
                     zalithRendererLibraryAllowlist.contains(candidate)
                 }.sort { a, b -> a.name <=> b.name }
 
-                if (entries.isEmpty()) {
-                    logger.lifecycle("No allowlisted renderer libraries found for ABI ${abi}; no files will be fabricated.")
-                    return
+                def presentRendererLibraries = entries.collect {
+                    it.name.substring(prefix.length())
+                } as Set
+                def missingRendererLibraries = requiredRendererLibraries.findAll {
+                    !presentRendererLibraries.contains(it)
+                }.sort()
+                if (!missingRendererLibraries.isEmpty()) {
+                    throw new GradleException(
+                            "Renderer payload is incomplete for ABI ${abi}; missing required libraries: "
+                                    + missingRendererLibraries.join(", "))
                 }
 
                 File abiDirectory = new File(zalithRendererNativeDir, abi)
@@ -464,6 +481,7 @@ tasks.register("syncZalithRendererLibraries") {
                 + "APK SHA-256: ${zalithRendererApkSha256}\n"
                 + "Extraction: explicit renderer allowlist only; runtime/JNA/tooling libraries excluded.\n"
                 + "Allowlist: ${zalithRendererLibraryAllowlist.toList().sort().join(', ')}\n"
+                + "Required operational renderer payload: ${requiredRendererLibraries.toList().sort().join(', ')}\n"
                 + "ABIs: ${zalithRendererAbis.join(', ')}\n"
                 + "Per-library license/provenance register: app/src/main/assets/RendererLicenses/RENDERER-LIBRARY-LICENSE-MAP.md\n"
                 + "Per-file extracted SHA-256 values below identify the payloads from this pinned APK only; they do not establish upstream source revision or license.\n"
