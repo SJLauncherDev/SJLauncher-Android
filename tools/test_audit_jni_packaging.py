@@ -91,6 +91,43 @@ class JniPackagingAuditTest(unittest.TestCase):
             self.assertTrue(blocked)
             self.assertIn("lib/x86/libforeign.so", "\n".join(report))
 
+    def test_required_renderer_payload_audit_passes_only_when_all_files_are_packaged(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            native = root / "jni"
+            abi = "arm64-v8a"
+            directory = native / abi
+            directory.mkdir(parents=True)
+            apk_path = root / "test.apk"
+            with zipfile.ZipFile(apk_path, "w") as apk:
+                for name in MODULE.REQUIRED_RENDERER_LIBRARIES:
+                    data = name.encode()
+                    (directory / name).write_bytes(data)
+                    apk.writestr(f"lib/{abi}/{name}", data)
+            report, blocked = MODULE.audit_required_renderer_payloads(
+                [native], apk_path, abi)
+            self.assertFalse(blocked)
+            self.assertIn("**RENDERER PAYLOAD PASS**", "\n".join(report))
+
+    def test_required_renderer_payload_audit_blocks_missing_library(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            native = root / "jni"
+            abi = "arm64-v8a"
+            directory = native / abi
+            directory.mkdir(parents=True)
+            apk_path = root / "test.apk"
+            missing = MODULE.REQUIRED_RENDERER_LIBRARIES[0]
+            with zipfile.ZipFile(apk_path, "w") as apk:
+                for name in MODULE.REQUIRED_RENDERER_LIBRARIES[1:]:
+                    data = name.encode()
+                    (directory / name).write_bytes(data)
+                    apk.writestr(f"lib/{abi}/{name}", data)
+            report, blocked = MODULE.audit_required_renderer_payloads(
+                [native], apk_path, abi)
+            self.assertTrue(blocked)
+            self.assertIn(missing, "\n".join(report))
+
     def test_matching_apk_passes(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
