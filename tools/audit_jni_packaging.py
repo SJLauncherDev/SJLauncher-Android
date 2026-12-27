@@ -10,20 +10,44 @@ from pathlib import Path
 
 ABIS = ("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 
-# Required files for the operational GL4ES, Krypton, MobileGlues, Kopper/Zink,
-# and ANGLE backends. Keep aligned with RendererLoader.getRequiredLibraries().
-REQUIRED_RENDERER_LIBRARIES = (
-    "libgl4es_114.so",
-    "libng_gl4es.so",
-    "libmobileglues.so",
-    "libEGL_mesa.so",
-    "libgallium_dri.so",
-    "libglxshim.so",
-    "libcutils.so",
-    "libhardware.so",
-    "libEGL_angle.so",
-    "libGLESv2_angle.so",
-)
+# Required payloads follow the pinned SJLibraries manifest. GL4ES and ANGLE
+# cover four ABIs; Krypton, MobileGlues, Mesa and Zink are ARM64-only.
+REQUIRED_RENDERER_LIBRARIES_BY_ABI = {
+    "arm64-v8a": (
+        "libgl4es_114.so",
+        "libng_gl4es.so",
+        "libmobileglues.so",
+        "libEGL_mesa.so",
+        "libgallium_dri.so",
+        "libglxshim.so",
+        "libcutils.so",
+        "libhardware.so",
+        "libEGL_angle.so",
+        "libGLESv2_angle.so",
+        "libOSMesa_2121.so",
+        "libOSMesa_2300d.so",
+        "libOSMesa_8.so",
+        "libVkLayer_khronos_timeline_semaphore.so",
+        "libshaderconv.so",
+        "libvirgl_test_server.so",
+        "libvulkan_freedreno.so",
+    ),
+    "armeabi-v7a": (
+        "libgl4es_114.so",
+        "libEGL_angle.so",
+        "libGLESv2_angle.so",
+    ),
+    "x86": (
+        "libgl4es_114.so",
+        "libEGL_angle.so",
+        "libGLESv2_angle.so",
+    ),
+    "x86_64": (
+        "libgl4es_114.so",
+        "libEGL_angle.so",
+        "libGLESv2_angle.so",
+    ),
+}
 
 
 def sha256_file(path: Path) -> str:
@@ -128,13 +152,13 @@ def audit_required_renderer_payloads(native_roots: list[Path], apk_path: Path,
                         path.name for path in directory.iterdir()
                         if path.is_file() and path.name.endswith(".so")
                     )
-            missing_source = sorted(set(REQUIRED_RENDERER_LIBRARIES) - source_names)
+            missing_source = sorted(set(REQUIRED_RENDERER_LIBRARIES_BY_ABI[abi]) - source_names)
             missing_apk = sorted(
-                name for name in REQUIRED_RENDERER_LIBRARIES
+                name for name in REQUIRED_RENDERER_LIBRARIES_BY_ABI[abi]
                 if f"lib/{abi}/{name}" not in apk_names
             )
             report += [f"### {abi}",
-                       f"- Required renderer libraries: {len(REQUIRED_RENDERER_LIBRARIES)}",
+                       f"- Required renderer libraries: {len(REQUIRED_RENDERER_LIBRARIES_BY_ABI[abi])}",
                        f"- Missing from native source: {', '.join(missing_source) if missing_source else 'none'}",
                        f"- Missing from APK: {', '.join(missing_apk) if missing_apk else 'none'}"]
             if missing_source or missing_apk:
