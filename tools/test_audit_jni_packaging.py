@@ -20,12 +20,12 @@ class JniPackagingAuditTest(unittest.TestCase):
             source = root / "source"
             generated = root / "generated"
             apk_path = root / "test.apk"
-            for base, filename in ((source, "libsj.so"), (generated, "libzalith.so")):
+            for base, filename in ((source, "libsj.so"), (generated, "librenderer.so")):
                 (base / "arm64-v8a").mkdir(parents=True)
                 (base / "arm64-v8a" / filename).write_bytes(filename.encode())
             with zipfile.ZipFile(apk_path, "w") as apk:
                 apk.writestr("lib/arm64-v8a/libsj.so", b"libsj.so")
-                apk.writestr("lib/arm64-v8a/libzalith.so", b"libzalith.so")
+                apk.writestr("lib/arm64-v8a/librenderer.so", b"librenderer.so")
             report, blocked = MODULE.audit_jni_packaging(
                 [source, generated], apk_path, "arm64-v8a")
             self.assertFalse(blocked)
@@ -90,6 +90,14 @@ class JniPackagingAuditTest(unittest.TestCase):
             report, blocked = MODULE.audit_jni_packaging(native, apk_path, "arm64-v8a")
             self.assertTrue(blocked)
             self.assertIn("lib/x86/libforeign.so", "\n".join(report))
+
+    def test_renderer_payload_matrix_matches_sjlibraries_abi_coverage(self):
+        self.assertEqual(len(MODULE.REQUIRED_RENDERER_LIBRARIES_BY_ABI["arm64-v8a"]), 17)
+        for abi in ("armeabi-v7a", "x86", "x86_64"):
+            self.assertEqual(
+                set(MODULE.REQUIRED_RENDERER_LIBRARIES_BY_ABI[abi]),
+                {"libgl4es_114.so", "libEGL_angle.so", "libGLESv2_angle.so"},
+            )
 
     def test_required_renderer_payload_audit_passes_only_when_all_files_are_packaged(self):
         with tempfile.TemporaryDirectory() as temporary:
