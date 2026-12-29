@@ -27,6 +27,28 @@ public final class RendererLoader {
                     "Legacy Software has no bundled software OpenGL backend.",
                     -31);
         }
+        // These IDs remain recognized for saved settings compatibility, but
+        // their native payloads are not part of the pinned Zalith APK bundle.
+        // Fail here with an actionable explanation instead of checking for
+        // libraries from the retired SJLibraries package.
+        if (SJLaunchEngine.Renderer.KRYPTON.equals(normalizedId)) {
+            return new Result(false,
+                    "Krypton is not available in the current bundled renderer payload. "
+                            + "Select GL4ES or another verified renderer.",
+                    -32);
+        }
+        if (SJLaunchEngine.Renderer.MOBILEGLUES.equals(normalizedId)) {
+            return new Result(false,
+                    "MobileGlues native libraries are not included in the current "
+                            + "bundled renderer payload.",
+                    -33);
+        }
+        if (SJLaunchEngine.Renderer.KOPPER_ZINK.equals(normalizedId)) {
+            return new Result(false,
+                    "Kopper Zink's Mesa EGL/Gallium compatibility payload is not "
+                            + "included in the current bundled renderer payload.",
+                    -34);
+        }
 
         RendererDetector.DeviceInfo device = RendererDetector.detect(context);
         if (config.minimumGlesMajor > device.getGlesMajor()) {
@@ -82,7 +104,7 @@ public final class RendererLoader {
                 return new Result(false,
                         config.displayName + " native library is missing: "
                                 + file.getAbsolutePath()
-                                + ". Rebuild the APK with the pinned SJLibraries renderer release.",
+                                + ". The selected renderer payload is incomplete in this APK.",
                         -4);
             }
         }
@@ -105,11 +127,9 @@ public final class RendererLoader {
             case SJLaunchEngine.Renderer.MOBILEGLUES:
                 return new String[] {"libmobileglues.so"};
             case SJLaunchEngine.Renderer.KOPPER_ZINK:
-                // These five files are all shipped in the pinned SJLibraries
-                // Zink bundle (including its Android compatibility shims).
-                // Match the complete pinned SJLibraries Kopper bundle.
-                // The build workflow copies these compatibility libraries
-                // beside the EGL, Gallium and GL shim binaries.
+                // Kept for compatibility with older configurations. The
+                // current Zalith APK extraction does not provide this bundle;
+                // prepare() rejects Kopper Zink before reaching this check.
                 return new String[] {
                         "libEGL_mesa.so", "libgallium_dri.so", "libglxshim.so",
                         "libcutils.so", "libhardware.so"
