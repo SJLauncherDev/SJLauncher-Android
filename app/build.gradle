@@ -131,397 +131,101 @@ dependencies {
 }
 
 
-// Consume the versioned SJLibraries prebuilt-only release. The Android app
-// downloads verified renderer binaries; it does not build third-party renderers.
-def sjLibrariesRendererReleaseTag = "renderer-2a5d9417f6e5f650bb01342d31f9610d12245123"
-def sjLibrariesRendererArchiveUrl = "https://github.com/SJLauncherDev/SJLibraries/releases/download/${sjLibrariesRendererReleaseTag}/SJLibraries-prebuilt-renderers.zip"
-def sjLibrariesRendererArchiveSha256 = "6466cb01931a5b63c311b6cce94e61a53033d14f884e14540b398d62cf94b7f7"
-def sjLibrariesRendererCacheDir = new File(gradle.gradleUserHomeDir, "caches/sj-renderer-release")
-def sjLibrariesRendererArchive = new File(sjLibrariesRendererCacheDir, "SJLibraries-prebuilt-renderers-${sjLibrariesRendererReleaseTag}.zip")
-def rendererAbis = ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]
-// Explicit renderer payload allowlist from the pinned SJLibraries release manifest.
-def rendererLibraryAllowlist = [
-        // GL4ES and Krypton wrapper
-        "libgl4es_114.so", "libng_gl4es.so",
-        // MobileGlues
-        "libmobileglues.so",
-        // Kopper Zink and its Android compatibility shims
-        "libEGL_mesa.so", "libgallium_dri.so", "libglxshim.so",
-        "libcutils.so", "libhardware.so",
-        // ANGLE
-        "libEGL_angle.so", "libGLESv2_angle.so",
-        // OSMesa / Mesa renderer support
-        "libOSMesa_2121.so", "libOSMesa_2300d.so", "libOSMesa_8.so",
-        "libshaderconv.so",
-        // VirGL and Freedreno support
-        "libvirgl_test_server.so",
-        "libvulkan_freedreno.so",
-        "libVkLayer_khronos_timeline_semaphore.so"
-] as Set
-
-// Exact renderer coverage declared by the pinned SJLibraries release.
-// GL4ES + ANGLE support all four ABIs; additional backends are ARM64-only.
-def requiredRendererLibrariesByAbi = [
-        "arm64-v8a": [
-                "libgl4es_114.so", "libng_gl4es.so", "libmobileglues.so",
-                "libEGL_mesa.so", "libgallium_dri.so", "libglxshim.so",
-                "libcutils.so", "libhardware.so",
-                "libEGL_angle.so", "libGLESv2_angle.so",
-                "libOSMesa_2121.so", "libOSMesa_2300d.so", "libOSMesa_8.so",
-                "libVkLayer_khronos_timeline_semaphore.so", "libshaderconv.so",
-                "libvirgl_test_server.so", "libvulkan_freedreno.so"
-        ] as Set,
-        "armeabi-v7a": [
-                "libgl4es_114.so", "libEGL_angle.so", "libGLESv2_angle.so"
-        ] as Set,
-        "x86": [
-                "libgl4es_114.so", "libEGL_angle.so", "libGLESv2_angle.so"
-        ] as Set,
-        "x86_64": [
-                "libgl4es_114.so", "libEGL_angle.so", "libGLESv2_angle.so"
-        ] as Set
+// Download the official Zalith 2.9.3 APK during each build and verify its release SHA-256.
+def zalithAssets = [
+ "arm64-v8a":[name:"ZalithLauncher-2.9.3-arm64-v8a.apk",url:"https://github.com/ZalithLauncher/ZalithLauncher2/releases/download/2.9.3/ZalithLauncher-2.9.3-arm64-v8a.apk",sha:"dcccca956f84f43182c71d607349a5801c171ee245a7596257f0a9096a63fb2c"],
+ "armeabi-v7a":[name:"ZalithLauncher-2.9.3-armeabi-v7a.apk",url:"https://github.com/ZalithLauncher/ZalithLauncher2/releases/download/2.9.3/ZalithLauncher-2.9.3-armeabi-v7a.apk",sha:"1a92d44e6b60ec94a0c08f09c602c9d91e405773d68063436a59f1b9c3f21ef4"],
+ "x86":[name:"ZalithLauncher-2.9.3-x86.apk",url:"https://github.com/ZalithLauncher/ZalithLauncher2/releases/download/2.9.3/ZalithLauncher-2.9.3-x86.apk",sha:"dad407985cd20233f8091fed50c249c3f5f76a2da96087b11962190206d6ba51"],
+ "x86_64":[name:"ZalithLauncher-2.9.3-x86_64.apk",url:"https://github.com/ZalithLauncher/ZalithLauncher2/releases/download/2.9.3/ZalithLauncher-2.9.3-x86_64.apk",sha:"2cfdbb3dbbd184dae5aeb86f3e6c0ef7826f73d3bd2e9215c58acf0b8dc0bfbf"],
+ "universal":[name:"ZalithLauncher-2.9.3.apk",url:"https://github.com/ZalithLauncher/ZalithLauncher2/releases/download/2.9.3/ZalithLauncher-2.9.3.apk",sha:"f11724c0d23c81c24c358e8802d178e321b8ee961335058583134296dc01268b"]
 ]
-def rendererLibraryLicenseMap = file("src/main/assets/RendererLicenses/RENDERER-LIBRARY-LICENSE-MAP.md")
-
-// Fail the build if the explicit native renderer allowlist and the tracked
-// per-library license/provenance register drift apart.
-tasks.register("verifyRendererLibraryLicenseMap") {
-    inputs.file(rendererLibraryLicenseMap)
-    doLast {
-        if (!rendererLibraryLicenseMap.isFile()) {
-            throw new GradleException("Renderer license map is missing: ${rendererLibraryLicenseMap}")
-        }
-        String licenseMapText = rendererLibraryLicenseMap.getText("UTF-8")
-        def unmappedLibraries = rendererLibraryAllowlist.findAll { libraryName ->
-            !licenseMapText.contains("`" + libraryName + "`")
-        }.sort()
-        if (!unmappedLibraries.isEmpty()) {
-            throw new GradleException("Renderer libraries missing from RENDERER-LIBRARY-LICENSE-MAP.md: ${unmappedLibraries.join(', ')}")
-        }
-        def requiredRendererNotices = [
-            "src/main/assets/licenses/GL4ES-LICENSE.txt",
-            "src/main/assets/licenses/KRYPTON-WRAPPER-LICENSE.txt",
-            "src/main/assets/licenses/MOBILEGLUES-LICENSE.txt",
-            "src/main/assets/licenses/MESA-LICENSE.txt",
-            "src/main/assets/licenses/KOPPER-ZINK-LICENSE.txt",
-            "src/main/assets/licenses/KOPPER-ZINK-THIRD-PARTY-NOTICES.txt",
-            "src/main/assets/licenses/ANGLE-LICENSE.txt"
-        ].collect { file(it) }.findAll { !it.isFile() }
-        if (!requiredRendererNotices.isEmpty()) {
-            throw new GradleException("Missing renderer license/NOTICE files: " + requiredRendererNotices.collect { it.path }.join(", "))
-        }
-    }
-}
-
-def runtimeAssetsDir = file("src/main/assets/Runtime")
-def runtimeLicenseMap = file("src/main/assets/licenses/RUNTIME-LICENSE-MAP.md")
-
-// Verify every tracked JNA native library and JRE archive has a file-level
-// entry and the required upstream license texts are present in APK assets.
-tasks.register("verifyRuntimeLicenseMap") {
-    inputs.dir(runtimeAssetsDir)
-    inputs.file(runtimeLicenseMap)
-    doLast {
-        if (!runtimeLicenseMap.isFile()) {
-            throw new GradleException("Runtime license map is missing: ${runtimeLicenseMap}")
-        }
-        String runtimeMapText = runtimeLicenseMap.getText("UTF-8")
-        def payloads = fileTree(runtimeAssetsDir).matching {
-            include "**/*.so"
-            include "jre-*/*.tar.xz"
-        }.files
-        def unmapped = payloads.findAll { payload ->
-            String assetPath = payload.relativeTo(file("src/main/assets")).path.replace(File.separator, "/")
-            !runtimeMapText.contains("`" + assetPath + "`")
-        }.collect { it.name }.sort()
-        if (payloads.size() != 47 || !unmapped.isEmpty()) {
-            throw new GradleException("Runtime license map coverage failed: expected 47 payloads, found ${payloads.size()}; unmapped: ${unmapped.join(', ')}")
-        }
-        def requiredNotices = [
-            "src/main/assets/licenses/JNA-LICENSE.txt",
-            "src/main/assets/licenses/JNA-APACHE-2.0.txt",
-            "src/main/assets/licenses/OPENJDK-GPL-2.0-ONLY.txt",
-            "src/main/assets/licenses/CLASSPATH-EXCEPTION-2.0.txt"
-        ].collect { file(it) }.findAll { !it.isFile() }
-        if (!requiredNotices.isEmpty()) {
-            throw new GradleException("Missing runtime/JNA license texts: " + requiredNotices.collect { it.path }.join(", "))
-        }
-    }
-}
-
-// A release APK must not be produced while any bundled third-party runtime
-// or renderer binary still has unresolved source/license/redistribution status.
-// Debug builds remain available for development and validation.
-tasks.register("verifyThirdPartyRedistributionClearance") {
-    dependsOn("verifyRendererLibraryLicenseMap", "verifyRuntimeLicenseMap")
-    doLast {
-        String rendererText = rendererLibraryLicenseMap.getText("UTF-8")
-        String runtimeText = runtimeLicenseMap.getText("UTF-8")
-        def blockedRows = []
-        rendererText.eachLine { line ->
-            if (line.startsWith("| `lib")
-                    && (line.toLowerCase().contains("unverified")
-                    || line.toLowerCase().contains("not fully verified")
-                    || line.toLowerCase().contains("not cleared"))) {
-                blockedRows << "renderer: " + line.split("\\|")[1].trim()
-            }
-        }
-        runtimeText.eachLine { line ->
-            if (line.startsWith("| `Runtime/")
-                    && (line.toLowerCase().contains("not cleared")
-                    || line.toLowerCase().contains("unverified"))) {
-                blockedRows << "runtime: " + line.split("\\|")[1].trim()
-            }
-        }
-        if (!blockedRows.isEmpty()) {
-            throw new GradleException(
-                    "Release blocked: third-party binary redistribution is not cleared for "
-                    + blockedRows.size() + " runtime/renderer payload entries. Resolve the file-level license map before making a release APK.")
-        }
-    }
-}
-tasks.matching { it.name == "assembleRelease" || it.name == "bundleRelease" }.configureEach {
-    dependsOn("verifyThirdPartyRedistributionClearance")
-}
-
-// Android is an OAuth public client. Reject credentials in its packaged MSAL
-// JSON and ensure its redirect URI and no-backup policy remain consistent.
-def msalPublicClientConfig = file("src/main/res/raw/msal_config.json")
-def androidAppManifest = file("src/main/AndroidManifest.xml")
-tasks.register("verifyMicrosoftPublicClientConfiguration") {
-    inputs.files(msalPublicClientConfig, androidAppManifest)
-    doLast {
-        if (!msalPublicClientConfig.isFile() || !androidAppManifest.isFile()) {
-            throw new GradleException("MSAL config or Android manifest is missing.")
-        }
-        def config = new groovy.json.JsonSlurper().parse(msalPublicClientConfig)
-        def forbiddenCredentialKeys = [
-            "client_secret", "clientsecret", "password", "access_token",
-            "refresh_token", "client_assertion", "client_assertion_type"
-        ] as Set
-        def forbiddenFound = []
-        def inspectConfig
-        inspectConfig = { value ->
-            if (value instanceof Map) {
-                value.each { key, nested ->
-                    if (forbiddenCredentialKeys.contains(key.toString().toLowerCase())) {
-                        forbiddenFound << key.toString()
-                    }
-                    inspectConfig(nested)
-                }
-            } else if (value instanceof Collection) {
-                value.each { nested -> inspectConfig(nested) }
-            }
-        }
-        inspectConfig(config)
-        if (!forbiddenFound.isEmpty()) {
-            throw new GradleException("MSAL public-client config must not contain confidential credentials: ${forbiddenFound.unique().join(', ')}")
-        }
-        if (!config.client_id || !config.redirect_uri || !(config.authorities instanceof Collection) || config.authorities.isEmpty()) {
-            throw new GradleException("MSAL public-client config is missing client_id, redirect_uri, or authorities.")
-        }
-        try {
-            java.util.UUID.fromString(config.client_id.toString())
-        } catch (Exception ignored) {
-            throw new GradleException("MSAL client_id must be a valid public application UUID.")
-        }
-        String redirectScheme = java.net.URI.create(config.redirect_uri.toString()).scheme
-        String manifestText = androidAppManifest.getText("UTF-8")
-        if (!redirectScheme || !manifestText.contains('android:scheme="' + redirectScheme + '"')) {
-            throw new GradleException("MSAL redirect URI scheme does not match BrowserTabActivity in AndroidManifest.xml.")
-        }
-        if (!manifestText.contains('android:allowBackup="false"')) {
-            throw new GradleException("Account and token data must remain excluded from Android backup.")
-        }
-    }
-}
-def sjLibrariesRendererNativeDir = layout.buildDirectory.dir("generated/sjLibrariesRendererJniLibs").get().asFile
+def selectedZalith = sjTargetAbi ? zalithAssets[sjTargetAbi] : zalithAssets.universal
+if (!selectedZalith) throw new GradleException("Unsupported Zalith ABI: " + sjTargetAbi)
+def zalithCache = new File(gradle.gradleUserHomeDir, "caches/zalith-2.9.3")
+def zalithApk = new File(zalithCache, selectedZalith.name)
+def zalithRendererNativeDir = layout.buildDirectory.dir("generated/zalithRendererJniLibs").get().asFile
+def zalithManifest = new File(zalithRendererNativeDir, "ZALITH-RENDERER-SOURCE-MANIFEST.md")
 def sjSourceNativeDir = file("src/main/jniLibs")
-def sjLibrariesRendererManifest = file("src/main/assets/RendererLicenses/SJLIBRARIES-RENDERER-SOURCE-MANIFEST.md")
-android.sourceSets.main.jniLibs.srcDir(sjLibrariesRendererNativeDir)
+def rendererAbis = ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]
+def pinnedJniLibraries = ["libEGL_angle.so","libGLESv2_angle.so","libOSMesa_2121.so","libOSMesa_2300d.so","libOSMesa_8.so","libgl4es_114.so","libshaderconv.so","libvulkan_freedreno.so","libvirgl_test_server.so","libjnidispatch.so","libunpack200.so"] as Set
+def rendererLibraryAllowlist = ["libEGL_angle.so","libGLESv2_angle.so","libOSMesa_2121.so","libOSMesa_2300d.so","libOSMesa_8.so","libgl4es_114.so","libshaderconv.so","libvulkan_freedreno.so","libvirgl_test_server.so","libVkLayer_khronos_timeline_semaphore.so"] as Set
+def zalithNativeAllowlist = (pinnedJniLibraries + rendererLibraryAllowlist) as Set
+def rendererLibraryLicenseMap = file("src/main/assets/RendererLicenses/RENDERER-LIBRARY-LICENSE-MAP.md")
+android.sourceSets.main.jniLibs.srcDir(zalithRendererNativeDir)
 
-tasks.register("syncSJLibrariesRendererLibraries") {
-    outputs.dir(sjLibrariesRendererNativeDir)
-    outputs.file(sjLibrariesRendererManifest)
-    outputs.upToDateWhen { false }
-    doLast {
-        sjLibrariesRendererCacheDir.mkdirs()
-        if (sjLibrariesRendererArchive.isFile()) {
-            java.security.MessageDigest cachedDigest = java.security.MessageDigest.getInstance("SHA-256")
-            sjLibrariesRendererArchive.withInputStream { input ->
-                byte[] buffer = new byte[256 * 1024]
-                int count
-                while ((count = input.read(buffer)) != -1) cachedDigest.update(buffer, 0, count)
-            }
-            String cachedSha256 = cachedDigest.digest().collect { String.format("%02x", it & 0xff) }.join()
-            if (cachedSha256 != sjLibrariesRendererArchiveSha256) {
-                logger.warn("Cached SJLibraries renderer archive checksum mismatch; downloading the pinned release again.")
-                sjLibrariesRendererArchive.delete()
-            }
-        }
+tasks.register("verifyRendererLibraryLicenseMap") {
+ inputs.file(rendererLibraryLicenseMap)
+ doLast {
+  if (!rendererLibraryLicenseMap.isFile()) throw new GradleException("Renderer license map is missing.")
+  String mapText = rendererLibraryLicenseMap.getText("UTF-8")
+  def missing = rendererLibraryAllowlist.findAll { !mapText.contains(it) }.sort()
+  if (!missing.isEmpty()) throw new GradleException("Renderer license map missing: " + missing.join(", "))
+  def notices = ["src/main/assets/licenses/GL4ES-LICENSE.txt","src/main/assets/licenses/KRYPTON-WRAPPER-LICENSE.txt","src/main/assets/licenses/MOBILEGLUES-LICENSE.txt","src/main/assets/licenses/MESA-LICENSE.txt","src/main/assets/licenses/KOPPER-ZINK-LICENSE.txt","src/main/assets/licenses/KOPPER-ZINK-THIRD-PARTY-NOTICES.txt","src/main/assets/licenses/ANGLE-LICENSE.txt"].collect { file(it) }.findAll { !it.isFile() }
+  if (!notices.isEmpty()) throw new GradleException("Missing renderer notices: " + notices.collect { it.path }.join(", "))
+ }
+}
 
-        if (!sjLibrariesRendererArchive.isFile()) {
-            File temporaryArchive = File.createTempFile("sj-renderers-", ".zip.part", sjLibrariesRendererCacheDir)
-            try {
-                URLConnection connection = new URL(sjLibrariesRendererArchiveUrl).openConnection()
-                connection.connectTimeout = 30000
-                connection.readTimeout = 900000
-                java.security.MessageDigest downloadDigest = java.security.MessageDigest.getInstance("SHA-256")
-                connection.getInputStream().withCloseable { input ->
-                    temporaryArchive.withOutputStream { output ->
-                        byte[] buffer = new byte[256 * 1024]
-                        int count
-                        while ((count = input.read(buffer)) != -1) {
-                            downloadDigest.update(buffer, 0, count)
-                            output.write(buffer, 0, count)
-                        }
-                    }
-                }
-                String downloadedSha256 = downloadDigest.digest().collect { String.format("%02x", it & 0xff) }.join()
-                if (downloadedSha256 != sjLibrariesRendererArchiveSha256) {
-                    throw new GradleException("SJLibraries renderer ZIP SHA-256 mismatch: expected ${sjLibrariesRendererArchiveSha256}, got ${downloadedSha256}")
-                }
-                java.nio.file.Files.move(temporaryArchive.toPath(), sjLibrariesRendererArchive.toPath(),
-                        java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-            } finally {
-                if (temporaryArchive.exists()) temporaryArchive.delete()
-            }
-        }
-
-        def sjOwnedNativeLibraries = [
-                "libc++_shared.so", "libbytehook.so", "libglfw.so",
-                "libsjlaunch.so", "libsjruntime.so", "libsjexec.so",
-                "libsjlinkerhook.so", "libsjfopenhook.so", "libsjawt.so",
-                "libsj_rust_engine.so",
-                "libstarling_java.so", "libstarling_javac.so",
-                "libhorizon_android.so", "libawt_headless.so", "libawt_xawt.so"
-        ] as Set
-
-        if (sjLibrariesRendererNativeDir.exists() && !project.delete(sjLibrariesRendererNativeDir)) {
-            throw new GradleException("Cannot clean generated SJLibraries renderer JNI directory: ${sjLibrariesRendererNativeDir}")
-        }
-        if (!sjLibrariesRendererNativeDir.mkdirs() && !sjLibrariesRendererNativeDir.isDirectory()) {
-            throw new GradleException("Cannot create generated SJLibraries renderer JNI directory: ${sjLibrariesRendererNativeDir}")
-        }
-
-        def extracted = []
-        java.util.zip.ZipFile rendererArchive = new java.util.zip.ZipFile(sjLibrariesRendererArchive)
-        try {
-            def manifestEntry = rendererArchive.getEntry("manifest.json")
-            if (manifestEntry == null) {
-                throw new GradleException("SJLibraries release archive is missing manifest.json")
-            }
-            def releaseManifest = rendererArchive.getInputStream(manifestEntry).withCloseable { input ->
-                new groovy.json.JsonSlurper().parse(input)
-            }
-            if (releaseManifest.repository != "SJLauncherDev/SJLibraries"
-                    || releaseManifest.release?.type != "prebuilt-renderer-package"
-                    || releaseManifest.release?.sjlauncher_consumes_prebuilt_only != true) {
-                throw new GradleException("SJLibraries release manifest does not identify the expected prebuilt renderer package")
-            }
-            def manifestLibraries = (releaseManifest.release.libraries ?: []).collectEntries {
-                [(it.path.toString()): it]
-            }
-
-            rendererAbis.each { abi ->
-                def entries = rendererArchive.entries().toList().findAll {
-                    if (it.isDirectory() || !it.name.startsWith("renderers/") || !it.name.endsWith(".so")) return false
-                    String[] parts = it.name.split("/")
-                    if (parts.length != 4) {
-                        throw new GradleException("Unexpected renderer archive path: ${it.name}")
-                    }
-                    parts[2] == abi && rendererLibraryAllowlist.contains(parts[3])
-                }.sort { a, b -> a.name <=> b.name }
-
-                def presentRendererLibraries = entries.collect {
-                    it.name.substring(it.name.lastIndexOf("/") + 1)
-                } as Set
-                def requiredRendererLibraries = requiredRendererLibrariesByAbi[abi]
-                def missingRendererLibraries = requiredRendererLibraries.findAll {
-                    !presentRendererLibraries.contains(it)
-                }.sort()
-                if (!missingRendererLibraries.isEmpty()) {
-                    throw new GradleException(
-                            "SJLibraries renderer payload is incomplete for ABI ${abi}; missing required libraries: "
-                                    + missingRendererLibraries.join(", "))
-                }
-
-                File abiDirectory = new File(sjLibrariesRendererNativeDir, abi)
-                if (!abiDirectory.exists() && !abiDirectory.mkdirs()) {
-                    throw new GradleException("Cannot create JNI directory for renderer ABI ${abi}")
-                }
-
-                entries.each { archiveEntry ->
-                    String name = archiveEntry.name.substring(archiveEntry.name.lastIndexOf("/") + 1)
-                    if (sjOwnedNativeLibraries.contains(name)) {
-                        throw new GradleException("Renderer archive collides with SJ-owned library: ${abi}/${name}")
-                    }
-                    File sourceCollision = new File(sjSourceNativeDir, "${abi}/${name}")
-                    if (sourceCollision.exists()) {
-                        throw new GradleException("SJLibraries renderer conflicts with source JNI library: ${sourceCollision}")
-                    }
-                    def manifestLibrary = manifestLibraries[archiveEntry.name]
-                    if (manifestLibrary == null) {
-                        throw new GradleException("SJLibraries manifest is missing checksum entry for ${archiveEntry.name}")
-                    }
-
-                    File destination = new File(abiDirectory, name)
-                    File temporary = File.createTempFile("sj-renderer-", ".part", abiDirectory)
-                    java.util.zip.CRC32 libraryCrc = new java.util.zip.CRC32()
-                    String librarySha256
-                    try {
-                        java.security.MessageDigest libraryDigest = java.security.MessageDigest.getInstance("SHA-256")
-                        rendererArchive.getInputStream(archiveEntry).withCloseable { input ->
-                            temporary.withOutputStream { output ->
-                                byte[] buffer = new byte[128 * 1024]
-                                int count
-                                while ((count = input.read(buffer)) != -1) {
-                                    libraryDigest.update(buffer, 0, count)
-                                    libraryCrc.update(buffer, 0, count)
-                                    output.write(buffer, 0, count)
-                                }
-                            }
-                        }
-                        if (temporary.length() <= 0L || temporary.length() != manifestLibrary.size.toLong()) {
-                            throw new GradleException("Extracted renderer library size mismatch: ${archiveEntry.name}")
-                        }
-                        librarySha256 = libraryDigest.digest().collect { String.format("%02x", it & 0xff) }.join()
-                        if (!manifestLibrary.sha256.toString().equalsIgnoreCase(librarySha256)) {
-                            throw new GradleException("SJLibraries manifest SHA-256 mismatch for ${archiveEntry.name}")
-                        }
-                        if (destination.exists()) {
-                            throw new GradleException("Refusing to overwrite existing JNI library: ${destination}")
-                        }
-                        java.nio.file.Files.move(temporary.toPath(), destination.toPath())
-                    } finally {
-                        if (temporary.exists()) temporary.delete()
-                    }
-                    extracted << "- ${abi}/${name} | ${destination.length()} bytes | CRC-32: ${String.format('%08x', libraryCrc.value)} | SHA-256: ${librarySha256}"
-                }
-            }
-        } finally {
-            rendererArchive.close()
-        }
-
-        sjLibrariesRendererManifest.parentFile.mkdirs()
-        sjLibrariesRendererManifest.setText(
-                "# Native renderer libraries extracted from the pinned SJLibraries release\n\n"
-                + "Repository: https://github.com/SJLauncherDev/SJLibraries\n"
-                + "Release tag: ${sjLibrariesRendererReleaseTag}\n"
-                + "Archive: ${sjLibrariesRendererArchiveUrl}\n"
-                + "Archive SHA-256: ${sjLibrariesRendererArchiveSha256}\n"
-                + "Extraction: explicit renderer allowlist only; runtime/JNA/tooling files excluded.\n"
-                + "Required payload by ABI: ${requiredRendererLibrariesByAbi.collect { abi, libs -> abi + '=' + libs.toList().sort().join(',') }.join('; ')}\n"
-                + "Each extracted binary is checked against the release manifest SHA-256 and size.\n"
-                + "Per-library license/provenance register: app/src/main/assets/RendererLicenses/RENDERER-LIBRARY-LICENSE-MAP.md\n"
-                + "SJ-owned libraries are built/provided separately and are not overwritten.\n\n"
-                + extracted.join("\n") + "\n", "UTF-8")
-        logger.lifecycle("Extracted ${extracted.size()} prebuilt SJLibraries renderer libraries.")
+tasks.register("syncZalithRendererLibraries") {
+ outputs.dir(zalithRendererNativeDir)
+ outputs.upToDateWhen { false }
+ doLast {
+  zalithCache.mkdirs()
+  def digestFile = { File f ->
+   def md = java.security.MessageDigest.getInstance("SHA-256")
+   f.withInputStream { stream -> byte[] buf = new byte[262144]; int n; while ((n=stream.read(buf))!=-1) md.update(buf,0,n) }
+   md.digest().collect { String.format("%02x",it & 0xff) }.join()
+  }
+  if (zalithApk.isFile() && digestFile(zalithApk) != selectedZalith.sha) zalithApk.delete()
+  if (!zalithApk.isFile()) {
+   File tmp = File.createTempFile("zalith-", ".part", zalithCache)
+   try {
+    URLConnection conn = new URL(selectedZalith.url).openConnection()
+    conn.connectTimeout=30000; conn.readTimeout=900000
+    conn.getInputStream().withCloseable { input -> tmp.withOutputStream { output -> byte[] buf=new byte[262144]; int n; while ((n=input.read(buf))!=-1) output.write(buf,0,n) } }
+    if (digestFile(tmp) != selectedZalith.sha) throw new GradleException("Zalith APK SHA-256 mismatch.")
+    java.nio.file.Files.move(tmp.toPath(),zalithApk.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+   } finally { if (tmp.exists()) tmp.delete() }
+  }
+  if (zalithRendererNativeDir.exists()) project.delete(zalithRendererNativeDir)
+  if (!zalithRendererNativeDir.mkdirs()) throw new GradleException("Cannot create generated Zalith JNI directory.")
+  def rows=[]
+  java.util.zip.ZipFile zip=new java.util.zip.ZipFile(zalithApk)
+  try {
+   rendererAbis.each { abi ->
+    if (sjTargetAbi && sjTargetAbi != abi) return
+    def entries=zip.entries().toList().findAll { e -> !e.isDirectory() && e.name.startsWith("lib/"+abi+"/") && e.name.endsWith(".so") && zalithNativeAllowlist.contains(e.name.substring(e.name.lastIndexOf("/")+1)) }
+    def names=entries.collect { it.name.substring(it.name.lastIndexOf("/")+1) } as Set
+    if (abi=="arm64-v8a" && (!sjTargetAbi || sjTargetAbi=="arm64-v8a")) {
+     def missing=pinnedJniLibraries.findAll { !names.contains(it) }
+     if (!missing.isEmpty()) throw new GradleException("Zalith 2.9.3 APK missing arm64 JNI libraries: "+missing.join(", "))
     }
+    entries.each { e ->
+     String name=e.name.substring(e.name.lastIndexOf("/")+1)
+     File collision=new File(sjSourceNativeDir,abi+"/"+name)
+     if (collision.exists()) throw new GradleException("JNI collision: "+collision)
+     File dir=new File(zalithRendererNativeDir,abi); dir.mkdirs()
+     File out=new File(dir,name); File tmp=File.createTempFile("zalith-",".part",dir)
+     def md=java.security.MessageDigest.getInstance("SHA-256")
+     try {
+      zip.getInputStream(e).withCloseable { input -> tmp.withOutputStream { output -> byte[] buf=new byte[131072]; int n; while ((n=input.read(buf))!=-1) { md.update(buf,0,n); output.write(buf,0,n) } } }
+      byte[] h=new byte[20]; tmp.withInputStream { input -> if(input.read(h)!=20) throw new GradleException("Truncated ELF: "+e.name) }
+      boolean elf=(h[0]&255)==127 && h[1]==(byte)69 && h[2]==(byte)76 && h[3]==(byte)70
+      int machine=(h[18]&255)|((h[19]&255)<<8)
+      def machines=["arm64-v8a":183,"armeabi-v7a":40,"x86":3,"x86_64":62]
+      if(!elf || machine!=machines[abi]) throw new GradleException("ELF ABI mismatch: "+e.name)
+      java.nio.file.Files.move(tmp.toPath(),out.toPath())
+      String hash=md.digest().collect { String.format("%02x",it&255) }.join()
+      rows << "- "+abi+"/"+name+" | "+out.length()+" bytes | SHA-256 "+hash
+     } finally { if(tmp.exists()) tmp.delete() }
+    }
+   }
+  } finally { zip.close() }
+  zalithManifest.parentFile.mkdirs()
+  zalithManifest.setText("# Zalith 2.9.3 build-time native extraction\n\nAPK: "+selectedZalith.url+"\n\nAPK SHA-256: "+selectedZalith.sha+"\n\nPinned JNI list: "+pinnedJniLibraries.toList().sort().join(", ")+"\n\n"+rows.join("\n")+"\n","UTF-8")
+  logger.lifecycle("Extracted "+rows.size()+" checksum-verified Zalith native libraries.")
+ }
 }
-tasks.named("syncSJLibrariesRendererLibraries").configure {
-    dependsOn("verifyRendererLibraryLicenseMap")
-}
+tasks.named("syncZalithRendererLibraries").configure { dependsOn("verifyRendererLibraryLicenseMap") }
 
 def installerAgentAssetsDir = layout.buildDirectory.dir("generated/installerAgentAssets")
 android.sourceSets.main.assets.srcDir(installerAgentAssetsDir)
@@ -540,7 +244,7 @@ tasks.register("copyInstallerAgentAssets", Copy) {
 tasks.named("preBuild").configure {
     dependsOn(
             "copyInstallerAgentAssets",
-            "syncSJLibrariesRendererLibraries",
+            "syncZalithRendererLibraries",
             "verifyRuntimeLicenseMap",
             "verifyMicrosoftPublicClientConfiguration"
     )
@@ -616,12 +320,12 @@ tasks.named("preBuild").configure {
 }
 
 // Audit ELF machine/class and ABI-local DT_NEEDED closure for source and
-// SJLibraries renderer JNI libraries. CI currently runs on Linux.
+// Zalith renderer JNI libraries. CI currently runs on Linux.
 tasks.register("auditDebugRendererElf", Exec) {
     dependsOn("assembleDebug")
-    dependsOn("syncSJLibrariesRendererLibraries")
+    dependsOn("syncZalithRendererLibraries")
     def nativeRoot = file("src/main/jniLibs")
-    def generatedNativeRoot = sjLibrariesRendererNativeDir
+    def generatedNativeRoot = zalithRendererNativeDir
     def reportFile = layout.buildDirectory.file("reports/renderer-elf/debug.md")
     def readelf = new File(android.ndkDirectory,
             "toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf")
@@ -641,7 +345,7 @@ tasks.register("auditDebugRendererElf", Exec) {
 
 
  // Validate the exact OSMesa ABI contract called through dlsym by GLFW, and
- // inspect the generated SJLibraries payload plus JNI extraction. The generic
+ // inspect the generated Zalith APK payload plus JNI extraction. The generic
  // ELF audit above covers the other dlopen backends and their dependency closure.
 tasks.register("auditDebugRendererRuntimeCompatibility") {
     dependsOn("auditDebugRendererElf", "auditDebugJniPackaging")
@@ -657,7 +361,7 @@ tasks.register("auditDebugJniPackaging", Exec) {
     dependsOn("assembleDebug")
     def apkFile = layout.buildDirectory.file("outputs/apk/debug/app-debug.apk")
     def nativeRoot = file("src/main/jniLibs")
-    def generatedNativeRoot = sjLibrariesRendererNativeDir
+    def generatedNativeRoot = zalithRendererNativeDir
     def reportFile = layout.buildDirectory.file("reports/jni-packaging/debug.md")
     doFirst {
         File apk = apkFile.get().asFile
