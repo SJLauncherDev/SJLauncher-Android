@@ -1,6 +1,23 @@
 name: SJ Launcher Universal and ARM64 APK
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/**"
+      - "sj-rust-engine/**"
+      - "app/src/main/jni/**"
+      - "app/src/main/jniLibs/**"
+      - "app/src/main/AndroidManifest.xml"
+      - ".gitattributes"
+      - "app/src/main/res/**"
+      - "app/src/main/java/**"
+      - "app/src/androidTest/**"
+      - "app/src/test/**"
+      - "app/build.gradle"
+      - "settings.gradle"
+      - "gradle/**"
+      - ".github/workflows/rust-android-ffi.yml"
   pull_request:
     branches: [main]
     paths:
