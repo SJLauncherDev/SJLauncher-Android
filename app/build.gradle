@@ -242,7 +242,7 @@ tasks.named("preBuild").configure {
     dependsOn(
             "copyInstallerAgentAssets",
             "syncZalithRendererLibraries",
-            "verifyRuntimeLicenseMap",
+            "verifyRendererLibraryLicenseMap",
             "verifyMicrosoftPublicClientConfiguration"
     )
 }
