@@ -7,21 +7,23 @@ This file is the conservative, file-by-file redistribution register for the rend
 
 ## Source package used by the current build
 
-- Immediate source: the versioned SJLibraries prebuilt-renderer release.
-- Source repository: https://github.com/SJLauncherDev/SJLibraries
-- Pinned release tag and source commit: renderer-2a5d9417f6e5f650bb01342d31f9610d12245123.
-- Renderer archive: https://github.com/SJLauncherDev/SJLibraries/releases/download/renderer-2a5d9417f6e5f650bb01342d31f9610d12245123/SJLibraries-prebuilt-renderers.zip
-- Expected archive SHA-256: 6466cb01931a5b63c311b6cce94e61a53033d14f884e14540b398d62cf94b7f7.
-- Release manifest: https://raw.githubusercontent.com/SJLauncherDev/SJLibraries/2a5d9417f6e5f650bb01342d31f9610d12245123/manifest.json
-- Detailed binary provenance: https://raw.githubusercontent.com/SJLauncherDev/SJLibraries/2a5d9417f6e5f650bb01342d31f9610d12245123/docs/renderer-sources.json
-- Build consumer: the SJLibraries renderer release-sync task in app/build.gradle; it downloads the pinned archive and validates the package checksum before extraction.
-- The release manifest identifies the upstream source revision and license file for each renderer family. GL4ES and ANGLE payloads are copied unchanged and matched to upstream Git blob IDs; Krypton and MobileGlues are built from pinned source revisions in SJLibraries CI; Mesa payloads are copied unchanged and matched to upstream Git blob IDs; Kopper/Zink comes from a separately checksum-pinned upstream release archive.
+- Immediate source: official Zalith Launcher 2.9.3 APK release assets.
+- Source repository: https://github.com/ZalithLauncher/ZalithLauncher2
+- Release tag: 2.9.3; release commit: a82ffd6.
+- Build consumer: the `syncZalithRendererLibraries` task in `app/build.gradle`.
+- When `sj.targetAbi` is set, the task downloads the matching ABI APK. Otherwise it downloads the universal APK.
+- Official GitHub release asset SHA-256 values used by the build:
+  - arm64-v8a: `dcccca956f84f43182c71d607349a5801c171ee245a7596257f0a9096a63fb2c`
+  - armeabi-v7a: `1a92d44e6b60ec94a0c08f09c602c9d91e405773d68063436a59f1b9c3f21ef4`
+  - x86: `dad407985cd20233f8091fed50c249c3f5f76a2da96087b11962190206d6ba51`
+  - x86_64: `2cfdbb3dbbd184dae5aeb86f3e6c0ef7826f73d3bd2e9215c58acf0b8dc0bfbf`
+  - universal: `f11724c0d23c81c24c358e8802d178e321b8ee961335058583134296dc01268b`
+- The build verifies the APK SHA-256 before extraction, checks the ELF machine against the selected ABI, and writes an extraction inventory with each extracted file's size and SHA-256 under the generated build directory.
+- The 11 user-selected JNI payload names are extracted into the generated JNI source set at build time. The APK also contains `libVkLayer_khronos_timeline_semaphore.so`, which is included in the renderer extraction allowlist.
+- `libjnidispatch.so` and `libunpack200.so` are runtime support libraries rather than renderers; retain their applicable JNA/OpenJDK license and notice obligations from the runtime license register.
+- This replaces the former SJLibraries pinned ZIP release as the build-time binary source. No SJLibraries release archive is downloaded by the current build.
 
-The pinned SJLibraries release also publishes MobileGlues-LGPL-source.tar.gz with SHA-256 72abbb13a05e31ea85c7bf61e00dae4a5f61bce4cdca9fa02858c0902b1a08b3. This is relevant LGPL source/build material for the pinned MobileGlues build; its presence does not by itself prove that every LGPL obligation for the final SJ distribution has been met. Preserve the LGPL license and source archive, and verify the required written offer/relinking materials and delivery method for the actual distribution.
-
-The SJLibraries release manifest lists the following renderer license inputs: GL4ES MIT; Krypton MIT; MobileGlues LGPL-2.1; ANGLE BSD-3-Clause; Mesa MIT plus an LGPL-2.1 notice for included dependent components; and Kopper/Zink project MIT plus Mesa/third-party notices. The corresponding license and notice files already present in this repository must be retained; do not add duplicate copies under alternate names. The local LGPL-2.1-LICENSE.txt, MESA-LICENSE.txt, KOPPER-ZINK-LICENSE.txt, and KOPPER-ZINK-THIRD-PARTY-NOTICES.txt are part of that evidence set.
-
-The release manifest and archive checksum establish the pinned package and declared provenance, not a blanket legal clearance. In particular, Mesa and Kopper/Zink contain multiple components; inspect the exact shipped files and their notices. Keep all unresolved rows below marked not cleared until their binary/source/license mapping and applicable obligations are verified.
+The per-library register below is a conservative audit of candidate/known native components and source-family evidence. A row does not mean the library is present in the selected APK or cleared for redistribution. Only filenames in the current Gradle allowlists are extracted. Keep all unresolved rows marked not cleared until the exact APK ELF hash is matched to its source revision, file-level license set, complete dependency notices, and any corresponding-source/relinking obligations.
 
 ## Per-library register
 
