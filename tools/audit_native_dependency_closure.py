@@ -6,7 +6,7 @@ import argparse
 import re
 import subprocess
 import sys
-from collections import deque
+from collections import defaultdict, deque
 from pathlib import Path
 
 ABI_TRIPLES = {
@@ -55,7 +55,8 @@ def main() -> int:
     lines: list[str] = [
         "SJ Launcher staged native dependency-closure audit",
         f"Android minimum API baseline: {args.api}",
-        "Resolution policy: same-ABI staged SONAME/filename, otherwise exact NDK API stub.",
+        "Resolution policy: unique same-ABI filename/SONAME, otherwise exact NDK API stub.",
+        "Duplicate SONAMEs are rejected only when a DT_NEEDED entry requires that ambiguous SONAME.",
         "",
     ]
     errors: list[str] = []
@@ -74,19 +75,25 @@ def main() -> int:
             fail(f"NDK API {args.api} platform stubs missing: {platform_dir}")
         platform_names = {p.name for p in platform_dir.glob("*.so") if p.is_file()}
 
-        soname_index: dict[str, Path] = {}
+        soname_providers: dict[str, list[Path]] = defaultdict(list)
+        filename_index: dict[str, Path] = {}
         metadata: dict[Path, tuple[str, list[str]]] = {}
         for library in libraries:
             soname, needed = dynamic_info(readelf, library)
-            if soname in soname_index and soname_index[soname] != library:
-                fail(f"{abi}: duplicate SONAME/provider {soname}: {soname_index[soname]} and {library}")
-            soname_index[soname] = library
-            soname_index.setdefault(library.name, library)
+            soname_providers[soname].append(library)
+            filename_index[library.name] = library
             metadata[library] = (soname, needed)
 
         lines.append(f"===== ABI {abi} =====")
         lines.append(f"Staged libraries: {len(libraries)}")
         lines.append(f"API {args.api} NDK platform stubs: {len(platform_names)}")
+        for soname, providers in sorted(soname_providers.items()):
+            if len(providers) > 1:
+                lines.append(
+                    f"NOTE: duplicate SONAME {soname} is not selected implicitly: "
+                    + ", ".join(p.name for p in providers)
+                )
+
         visited: set[Path] = set()
         queue: deque[tuple[Path, tuple[str, ...]]] = deque(
             (library, (library.name,)) for library in libraries
@@ -102,7 +109,21 @@ def main() -> int:
             soname, needed_names = metadata[library]
             lines.append(f"{library.name} (SONAME={soname})")
             for needed in needed_names:
-                provider = soname_index.get(needed)
+                # An exact packaged filename is unambiguous even when another
+                # library advertises the same SONAME.
+                provider = filename_index.get(needed)
+                if provider is None:
+                    providers = soname_providers.get(needed, [])
+                    if len(providers) > 1:
+                        errors.append(
+                            f"{abi}: ambiguous dependency chain: "
+                            + " -> ".join(chain + (needed,))
+                            + "; providers: " + ", ".join(p.name for p in providers)
+                        )
+                        continue
+                    if len(providers) == 1:
+                        provider = providers[0]
+
                 if provider is not None:
                     resolved_edges += 1
                     lines.append(f"  -> packaged: {needed} [{provider.name}]")
