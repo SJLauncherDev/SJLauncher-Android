@@ -201,9 +201,7 @@ tasks.register("syncZalithRendererLibraries") {
     }
     entries.each { e ->
      String name=e.name.substring(e.name.lastIndexOf("/")+1)
-     boolean sourceJni=pinnedJniLibraries.contains(name)
-     File destinationRoot=sourceJni ? sjSourceNativeDir : zalithRendererNativeDir
-     File dir=new File(destinationRoot,abi); dir.mkdirs()
+     File dir=new File(zalithRendererNativeDir,abi); dir.mkdirs()
      File out=new File(dir,name); File tmp=File.createTempFile("zalith-",".part",dir)
      def md=java.security.MessageDigest.getInstance("SHA-256")
      try {
