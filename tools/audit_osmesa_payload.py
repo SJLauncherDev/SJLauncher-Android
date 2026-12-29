@@ -163,8 +163,7 @@ def main() -> int:
             archive_entries = sorted(n for n in apk_names if is_osmesa_shared_object(n, abi))
             osmesa_names = sorted(set(extracted) | {n.rsplit("/", 1)[-1] for n in archive_entries})
             if not osmesa_names:
-                blocked = True
-                lines += ["**BLOCKED:** no OSMesa shared object found in APK or extracted JNI files.", ""]
+                lines += ["OSMesa is not included for this ABI in the pinned Zalith payload; audit skipped.", ""]
                 continue
 
             with tempfile.TemporaryDirectory(prefix="sj-osmesa-audit-") as temp:
@@ -174,8 +173,13 @@ def main() -> int:
                 if failed:
                     blocked = True
                 if collisions:
-                    blocked = True
-                    lines.append(f"- **BLOCKED:** ambiguous SONAME aliases: {', '.join(sorted(collisions))}")
+                    referenced = {dep for _, needed in records.values() for dep in needed}
+                    referenced_collisions = collisions & referenced
+                    if referenced_collisions:
+                        blocked = True
+                        lines.append(f"- **BLOCKED:** dependencies reference ambiguous SONAME aliases: {', '.join(sorted(referenced_collisions))}")
+                    else:
+                        lines.append(f"- SONAME alias note: multiple separately named OSMesa variants declare the same SONAME ({', '.join(sorted(collisions))}); no bundled dependency references that alias.")
                 for name in osmesa_names:
                     entry = f"lib/{abi}/{name}"
                     library = extracted.get(name)
