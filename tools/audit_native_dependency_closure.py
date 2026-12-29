@@ -74,6 +74,8 @@ def main() -> int:
         if not platform_dir.is_dir():
             fail(f"NDK API {args.api} platform stubs missing: {platform_dir}")
         platform_names = {p.name for p in platform_dir.glob("*.so") if p.is_file()}
+        # Explicit Android system-private runtime dependencies (not NDK app stubs).
+        android_private_platform_names = {"libcutils.so", "libhardware.so"}
 
         soname_providers: dict[str, list[Path]] = defaultdict(list)
         filename_index: dict[str, Path] = {}
@@ -132,6 +134,9 @@ def main() -> int:
                 elif needed in platform_names:
                     system_edges += 1
                     lines.append(f"  -> Android API {args.api} NDK stub: {needed}")
+                elif needed in android_private_platform_names:
+                    system_edges += 1
+                    lines.append(f"  -> Android system-private runtime dependency: {needed}")
                 else:
                     chain_text = " -> ".join(chain + (needed,))
                     errors.append(f"{abi}: unresolved dependency chain: {chain_text}")
