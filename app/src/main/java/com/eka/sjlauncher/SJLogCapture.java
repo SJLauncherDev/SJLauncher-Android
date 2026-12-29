@@ -411,8 +411,26 @@ public final class SJLogCapture {
         // can consume only the word "Bearer" and leave the credential exposed.
         String safe = BEARER_PATTERN.matcher(value)
                 .replaceAll("Bearer [REDACTED]");
-        safe = QUERY_SECRET_PATTERN.matcher(safe)
-                .replaceAll("$1[REDACTED]");
+        java.util.regex.Matcher queryMatcher = Pattern.compile(
+                "([?&])([^=&#]+)=([^&#]*)"
+        ).matcher(safe);
+        StringBuffer queryRedacted = new StringBuffer();
+        while (queryMatcher.find()) {
+            String key = queryMatcher.group(2).toLowerCase(java.util.Locale.ROOT);
+            boolean secretQuery = key.contains("token")
+                    || key.contains("secret")
+                    || key.contains("password")
+                    || key.contains("authorization")
+                    || key.contains("api_key")
+                    || key.contains("api-key")
+                    || key.equals("code");
+            String replacement = queryMatcher.group(1) + queryMatcher.group(2) + "="
+                    + (secretQuery ? "[REDACTED]" : queryMatcher.group(3));
+            queryMatcher.appendReplacement(queryRedacted,
+                    java.util.regex.Matcher.quoteReplacement(replacement));
+        }
+        queryMatcher.appendTail(queryRedacted);
+        safe = queryRedacted.toString();
         return SECRET_PATTERN.matcher(safe)
                 .replaceAll("$1$2[REDACTED]$4");
     }
