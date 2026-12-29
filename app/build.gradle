@@ -149,7 +149,8 @@ def sjSourceNativeDir = file("src/main/jniLibs")
 def rendererAbis = ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]
 def pinnedJniLibraries = ["libEGL_angle.so","libGLESv2_angle.so","libOSMesa_2121.so","libOSMesa_2300d.so","libOSMesa_8.so","libgl4es_114.so","libshaderconv.so","libvulkan_freedreno.so","libvirgl_test_server.so","libjnidispatch.so","libunpack200.so"] as Set
 def rendererLibraryAllowlist = ["libEGL_angle.so","libGLESv2_angle.so","libOSMesa_2121.so","libOSMesa_2300d.so","libOSMesa_8.so","libgl4es_114.so","libshaderconv.so","libvulkan_freedreno.so","libvirgl_test_server.so","libVkLayer_khronos_timeline_semaphore.so"] as Set
-def zalithNativeAllowlist = (pinnedJniLibraries + rendererLibraryAllowlist) as Set
+def zalithRuntimeSupportLibraries = ["libc++_shared.so", "libvirglrenderer_1.so", "libepoxy_0.so"] as Set
+def zalithNativeAllowlist = (pinnedJniLibraries + rendererLibraryAllowlist + zalithRuntimeSupportLibraries) as Set
 def rendererLibraryLicenseMap = file("src/main/assets/RendererLicenses/RENDERER-LIBRARY-LICENSE-MAP.md")
 android.sourceSets.main.jniLibs.srcDir(zalithRendererNativeDir)
 
