@@ -139,7 +139,7 @@ jobs:
       - name: Cache pinned official ZalithLauncher2 universal APK
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: ~/.gradle/caches/sj-zalith-official-apk
+          path: ~/.gradle/caches/zalith-2.9.3
           key: zalith-official-apk-2.9.3-f11724c0d23c81c24c358e8802d178e321b8ee961335058583134296dc01268b
 
       - name: Extract renderer binaries from official Zalith APK for all four ABIs
@@ -185,7 +185,7 @@ jobs:
           READELF="$ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
           python3 tools/audit_osmesa_payload.py \
             --native-root app/build/generated/zalithRendererJniLibs \
-            --apk "$HOME/.gradle/caches/sj-zalith-official-apk/ZalithLauncher-2.9.3.apk" \
+            --apk "$HOME/.gradle/caches/zalith-2.9.3/ZalithLauncher-2.9.3.apk" \
             --readelf "$READELF" \
             --report "$RUNNER_TEMP/osmesa-payload-audit.txt"
 
