@@ -326,7 +326,7 @@ jobs:
       - name: Build ARM64-only APK
         run: |
           set -euo pipefail
-          ./gradlew :app:assembleDebug \
+          ./gradlew :app:clean :app:assembleDebug \
             -Psj.versionCode=${GITHUB_RUN_NUMBER} \
             -Psj.targetAbi=arm64-v8a \
             -Pandroid.injected.build.abi=arm64-v8a \
