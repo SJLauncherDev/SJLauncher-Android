@@ -88,12 +88,12 @@ jobs:
                   except OSError as exc:
                       invalid.append(f"{path}: {exc}")
                       continue
-                  if header != b"\\x7fELF":
+                  if header != b"\x7fELF":
                       invalid.append(str(path))
           print(f"Checked {checked} source JNI shared libraries.")
           if invalid:
               print("Unmaterialized or invalid JNI payloads:")
-              print("\\n".join(invalid))
+              print("\n".join(invalid))
               sys.exit(1)
           PY
 
