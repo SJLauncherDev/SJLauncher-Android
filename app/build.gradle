@@ -272,7 +272,7 @@ tasks.register("verifySourceJniElfPayloads") {
 }
 
 tasks.named("verifySourceJniElfPayloads").configure {
-    dependsOn("syncZalithRendererLibraries")
+    dependsOn("syncZalithRendererLibraries", "packageRustShadowLibrary")
 }
 
 tasks.named("preBuild").configure {
