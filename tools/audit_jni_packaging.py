@@ -10,42 +10,38 @@ from pathlib import Path
 
 ABIS = ("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 
-# Required payloads follow the pinned SJLibraries manifest. GL4ES and ANGLE
-# cover four ABIs; Krypton, MobileGlues, Mesa and Zink are ARM64-only.
+# Required payloads are aligned with the explicitly allowlisted files
+# extracted from the official Zalith 2.9.3 APK at build time. Do not require
+# unrelated libraries from the retired SJLibraries bundle here.
 REQUIRED_RENDERER_LIBRARIES_BY_ABI = {
     "arm64-v8a": (
-        "libgl4es_114.so",
-        "libng_gl4es.so",
-        "libmobileglues.so",
-        "libEGL_mesa.so",
-        "libgallium_dri.so",
-        "libglxshim.so",
-        "libcutils.so",
-        "libhardware.so",
         "libEGL_angle.so",
         "libGLESv2_angle.so",
         "libOSMesa_2121.so",
         "libOSMesa_2300d.so",
         "libOSMesa_8.so",
-        "libVkLayer_khronos_timeline_semaphore.so",
+        "libgl4es_114.so",
         "libshaderconv.so",
-        "libvirgl_test_server.so",
         "libvulkan_freedreno.so",
+        "libvirgl_test_server.so",
+        "libVkLayer_khronos_timeline_semaphore.so",
+        "libjnidispatch.so",
+        "libunpack200.so",
     ),
     "armeabi-v7a": (
-        "libgl4es_114.so",
         "libEGL_angle.so",
         "libGLESv2_angle.so",
+        "libgl4es_114.so",
     ),
     "x86": (
-        "libgl4es_114.so",
         "libEGL_angle.so",
         "libGLESv2_angle.so",
+        "libgl4es_114.so",
     ),
     "x86_64": (
-        "libgl4es_114.so",
         "libEGL_angle.so",
         "libGLESv2_angle.so",
+        "libgl4es_114.so",
     ),
 }
 
