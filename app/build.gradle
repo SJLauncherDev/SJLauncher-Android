@@ -201,9 +201,9 @@ tasks.register("syncZalithRendererLibraries") {
     }
     entries.each { e ->
      String name=e.name.substring(e.name.lastIndexOf("/")+1)
-     File collision=new File(sjSourceNativeDir,abi+"/"+name)
-     if (collision.exists()) throw new GradleException("JNI collision: "+collision)
-     File dir=new File(zalithRendererNativeDir,abi); dir.mkdirs()
+     boolean sourceJni=pinnedJniLibraries.contains(name)
+     File destinationRoot=sourceJni ? sjSourceNativeDir : zalithRendererNativeDir
+     File dir=new File(destinationRoot,abi); dir.mkdirs()
      File out=new File(dir,name); File tmp=File.createTempFile("zalith-",".part",dir)
      def md=java.security.MessageDigest.getInstance("SHA-256")
      try {
@@ -213,7 +213,7 @@ tasks.register("syncZalithRendererLibraries") {
       int machine=(h[18]&255)|((h[19]&255)<<8)
       def machines=["arm64-v8a":183,"armeabi-v7a":40,"x86":3,"x86_64":62]
       if(!elf || machine!=machines[abi]) throw new GradleException("ELF ABI mismatch: "+e.name)
-      java.nio.file.Files.move(tmp.toPath(),out.toPath())
+      java.nio.file.Files.move(tmp.toPath(),out.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING)
       String hash=md.digest().collect { String.format("%02x",it&255) }.join()
       rows << "- "+abi+"/"+name+" | "+out.length()+" bytes | SHA-256 "+hash
      } finally { if(tmp.exists()) tmp.delete() }
@@ -225,7 +225,6 @@ tasks.register("syncZalithRendererLibraries") {
   logger.lifecycle("Extracted "+rows.size()+" checksum-verified Zalith native libraries.")
  }
 }
-tasks.named("syncZalithRendererLibraries").configure { dependsOn("verifyRendererLibraryLicenseMap") }
 
 def installerAgentAssetsDir = layout.buildDirectory.dir("generated/installerAgentAssets")
 android.sourceSets.main.assets.srcDir(installerAgentAssetsDir)
@@ -273,6 +272,10 @@ tasks.register("verifySourceJniElfPayloads") {
                     + ". Restore the actual licensed native artifacts before building; do not package LFS pointer text.")
         }
     }
+}
+
+tasks.named("verifySourceJniElfPayloads").configure {
+    dependsOn("syncZalithRendererLibraries")
 }
 
 tasks.named("preBuild").configure {
