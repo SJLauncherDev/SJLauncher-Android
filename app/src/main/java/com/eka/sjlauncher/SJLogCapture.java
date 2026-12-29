@@ -24,7 +24,7 @@ public final class SJLogCapture {
     private static final int MAX_SNAPSHOT_LINES = 10000;
 
     private static final Pattern SECRET_PATTERN = Pattern.compile(
-            "(?i)([\"']?(?:access[_-]?token|refresh[_-]?token|id[_-]?token|xsts[_-]?token|xbl[_-]?token|client[_-]?(?:secret|token)|api[_-]?key|password|token|secret)[\"']?\\s*[=:]\\s*)([\"']?)([^\\s,;\"']+)([\"']?)"
+            "(?i)([\"']?(?:access[_-]?token|refresh[_-]?token|id[_-]?token|xsts[_-]?token|xbl[_-]?token|client[_-]?(?:secret|token)|api[_-]?key|password|token|secret)[\"']?\\s*[=:]\\s*)([\"']?)([^\\s,;&#\"']+)([\"']?)"
     );
 
     private static final Pattern BEARER_PATTERN = Pattern.compile(
