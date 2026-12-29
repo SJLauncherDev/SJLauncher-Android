@@ -46,6 +46,40 @@ jobs:
           submodules: recursive
           lfs: true
 
+      - name: Verify Git LFS JNI payloads are materialized
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          git lfs pull
+          git lfs checkout
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          roots = [Path("app/src/main/jniLibs")]
+          invalid = []
+          checked = 0
+          for root in roots:
+              if not root.is_dir():
+                  continue
+              for path in root.rglob("*.so"):
+                  checked += 1
+                  try:
+                      with path.open("rb") as stream:
+                          header = stream.read(4)
+                  except OSError as exc:
+                      invalid.append(f"{path}: {exc}")
+                      continue
+                  if header != b"\\x7fELF":
+                      invalid.append(str(path))
+          print(f"Checked {checked} source JNI shared libraries.")
+          if invalid:
+              print("Unmaterialized or invalid JNI payloads:")
+              print("\\n".join(invalid))
+              sys.exit(1)
+          PY
+
       - name: Install stable Rust and all Android targets
         uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable action snapshot
         with:
