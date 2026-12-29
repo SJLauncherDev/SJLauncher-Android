@@ -32,7 +32,9 @@ public final class SJLogCapture {
     );
 
     private static final Pattern QUERY_SECRET_PATTERN = Pattern.compile(
-            "(?i)([?&][^=&#]*(?:token|secret|password|code|authorization|api[_-]?key)[^=&#]*=)[^&#\\s]*"
+            "(?i)([?&](?:access[_-]?token|refresh[_-]?token|id[_-]?token|xsts[_-]?token|xbl[_-]?token|"
+                    + "client[_-]?(?:secret|token)|api[_-]?key|password|session[_-]?token|"
+                    + "authorization|token|secret|code)=)[^&#\\s]*"
     );
 
     private static volatile File latestLogFile;
