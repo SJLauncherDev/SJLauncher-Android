@@ -235,7 +235,7 @@ public final class RuntimeArchiveInstaller {
                 String entryName = entry.getName();
                 if (entryName == null || entryName.isEmpty()
                         || entryName.startsWith("/")
-                        || entryName.indexOf('\\\\') >= 0
+                        || entryName.indexOf('\\') >= 0
                         || entryName.matches("^[A-Za-z]:.*")) {
                     throw new IOException("Unsafe ZIP entry name.");
                 }
