@@ -10,7 +10,7 @@ import zipfile
 from pathlib import PurePosixPath
 
 ASSET_PREFIX = "app/src/main/assets/"
-ENTRY_RE = re.compile(r"^([0-9a-fA-F]{64})\\s+(.+?)\\s*$")
+ENTRY_RE = re.compile(r"^([0-9a-fA-F]{64})\s+(.+?)\s*$")
 
 
 def load_manifest(zf: zipfile.ZipFile, manifest_path: str) -> list[tuple[str, str]]:
@@ -69,7 +69,7 @@ def audit(apk_path: str, manifests: list[str]) -> int:
                     )
     print(f"{apk_path}: checked {checked} manifest-listed bundled assets.")
     if failures:
-        print("\\n".join(failures), file=sys.stderr)
+        print("\n".join(failures), file=sys.stderr)
         return 1
     print("BUNDLED ASSET AUDIT: PASS")
     return 0
