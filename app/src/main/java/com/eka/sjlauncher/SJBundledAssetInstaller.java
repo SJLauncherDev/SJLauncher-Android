@@ -466,9 +466,28 @@ public final class SJBundledAssetInstaller {
                 throw new java.io.IOException("Cannot create destination parent");
             }
             backups[i] = new File(parent, destination.getName() + ".backup");
+
+            // Recover an interrupted previous install before starting a new
+            // transaction. If the destination is missing, the backup is the
+            // last known-good installation and must be restored. If both
+            // exist, the destination was already published; the stale backup
+            // can be removed safely before proceeding.
             if (backups[i].exists()) {
+                if (!destination.exists()) {
+                    if (!backups[i].renameTo(destination)) {
+                        throw new java.io.IOException(
+                                "Cannot restore interrupted installation backup: "
+                                        + backups[i]);
+                    }
+                } else if (!deleteRecursivelyChecked(backups[i])) {
+                    throw new java.io.IOException(
+                            "Cannot clear stale installation backup: " + backups[i]);
+                }
+            }
+
+            if (!destination.isDirectory()) {
                 throw new java.io.IOException(
-                        "Existing installation backup requires recovery: " + backups[i]);
+                        "Installation destination recovery failed: " + destination);
             }
         }
 
