@@ -5,7 +5,7 @@ Source commit: 8b4ce4466a736f1afb8d5d3b0d28434a0df23f1f
 Imported at (UTC): 2026-12-22T11:34:27Z
 Digest scope: existing local imported file SHA-256 values; not independently published upstream checksums.
 
-852bdb58a5e8fdeab993e47da3c67e5eb49588c5f88a43c786d3be083db5d48e  app/src/main/assets/Components/README.md
+bd2954394fa3cc62009261bf8e8ef3c786b6826eb1dbe44cdf635db3bc61ec40  app/src/main/assets/Components/README.md
 08be562f7f5396eff4891745370925835927ed4565d869c9734722d028a37e5a  app/src/main/assets/Components/SOURCE-INFO.txt
 49b54c37619be63d0bf1f865daf12d3ecdf4ef4dedbaa0735c57b109f50db3df  app/src/main/assets/Components/UPSTREAM-LICENSE-GPL-3.0.txt
 1a24ef7c29a283cbaf8e7afdbf5dcc923893763ae2a5b50e13602227be22c902  app/src/main/assets/Components/UPSTREAM-README_EN_US.md
