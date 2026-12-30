@@ -485,10 +485,6 @@ public final class SJBundledAssetInstaller {
                 }
             }
 
-            if (!destination.isDirectory()) {
-                throw new java.io.IOException(
-                        "Installation destination recovery failed: " + destination);
-            }
         }
 
         try {
