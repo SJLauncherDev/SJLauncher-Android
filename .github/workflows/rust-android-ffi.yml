@@ -402,6 +402,17 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -n 1
           echo "ARM64 APK contains $renderer_count renderer libraries and the complete ARM64 native payload only."
 
+      - name: Audit every bundled Components and Runtime asset in both APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for apk in SJLauncher-Universal.apk SJLauncher-ARM64.apk; do
+            python3 tools/audit_bundled_assets.py \\
+              --apk "$apk" \\
+              --manifest app/src/main/assets/Components/COMPONENTS-MANIFEST.md \\
+              --manifest app/src/main/assets/Runtime/RUNTIME-MANIFEST.md
+          done
+
       - name: Upload verified APKs for the isolated release job
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
