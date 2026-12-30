@@ -407,9 +407,9 @@ jobs:
         run: |
           set -euo pipefail
           for apk in SJLauncher-Universal.apk SJLauncher-ARM64.apk; do
-            python3 tools/audit_bundled_assets.py \\
-              --apk "$apk" \\
-              --manifest app/src/main/assets/Components/COMPONENTS-MANIFEST.md \\
+            python3 tools/audit_bundled_assets.py \
+              --apk "$apk" \
+              --manifest app/src/main/assets/Components/COMPONENTS-MANIFEST.md \
               --manifest app/src/main/assets/Runtime/RUNTIME-MANIFEST.md
           done
 
