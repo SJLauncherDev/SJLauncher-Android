@@ -348,19 +348,45 @@ public class InstallComponentsActivity extends Activity {
                         "forge_installer.jar");
 
             case "LWJGL 3.3.3 / 3.4.1":
+                // Check every bundled LWJGL JAR, not only the two core
+                // files. A partial extraction must remain retryable.
                 return exists(new File(components, "lwjgl3/3.3.3"),
-                        "lwjgl.jar", "lwjgl-3.3.3-merged-modules.jar")
+                        "lwjgl.jar",
+                        "lwjgl-3.3.3-merged-modules.jar",
+                        "lwjgl-freetype.jar",
+                        "lwjgl-lwjglx.jar",
+                        "lwjgl-nanovg.jar",
+                        "lwjgl-openal.jar",
+                        "lwjgl-shaderc.jar",
+                        "lwjgl-spvc.jar",
+                        "lwjgl-stb.jar",
+                        "lwjgl-tinyfd.jar",
+                        "lwjgl-vma.jar",
+                        "lwjgl-vulkan.jar")
                         && exists(new File(components, "lwjgl3/3.4.1"),
-                        "lwjgl.jar", "lwjgl-3.4.1-merged-modules.jar");
+                        "lwjgl.jar",
+                        "lwjgl-3.4.1-merged-modules.jar",
+                        "lwjgl-freetype.jar",
+                        "lwjgl-lwjglx.jar",
+                        "lwjgl-nanovg.jar",
+                        "lwjgl-openal.jar",
+                        "lwjgl-shaderc.jar",
+                        "lwjgl-spng.jar",
+                        "lwjgl-spvc.jar",
+                        "lwjgl-stb.jar",
+                        "lwjgl-tinyfd.jar",
+                        "lwjgl-vma.jar",
+                        "lwjgl-vulkan.jar");
 
             case "JNA":
                 File jna = new File(getFilesDir(), "runtimes/jna");
                 for (String version : new String[]{
                         "5.13.0", "5.14.0", "5.15.0", "5.16.0",
                         "5.17.0", "5.18.0", "5.19.1"}) {
-                    File library = new File(jna,
-                            version + "/natives/" + deviceAbi + "/libjnidispatch.so");
-                    if (!library.isFile() || library.length() <= 1024) {
+                    File abiDirectory = new File(jna,
+                            version + "/natives/" + deviceAbi);
+                    if (RuntimeCompat.findRuntimeLibrary(
+                            abiDirectory, "libjnidispatch.so") == null) {
                         return false;
                     }
                 }
