@@ -295,6 +295,7 @@ jobs:
           CONTENTS="$RUNNER_TEMP/universal-contents.txt"
           unzip -Z1 "$APK" | tee "$CONTENTS"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -n 1
+          python3 tools/audit_jni_packaging.py --native-root app/src/main/jniLibs --native-root app/build/generated/zalithRendererJniLibs --apk "$APK" --target-abi universal --report "$RUNNER_TEMP/jni-packaging-universal.txt"
           for abi in arm64-v8a armeabi-v7a x86 x86_64; do
             for library in libsjlaunch.so libsjruntime.so libsjexec.so libglfw.so libsj_rust_engine.so; do
               grep -Fxq "lib/$abi/$library" "$CONTENTS" || {
@@ -369,6 +370,7 @@ jobs:
           APK="SJLauncher-ARM64.apk"
           CONTENTS="$RUNNER_TEMP/arm64-contents.txt"
           unzip -Z1 "$APK" | tee "$CONTENTS"
+          python3 tools/audit_jni_packaging.py --native-root app/src/main/jniLibs --native-root app/build/generated/zalithRendererJniLibs --apk "$APK" --target-abi arm64-v8a --report "$RUNNER_TEMP/jni-packaging-arm64.txt"
           for library in libsjlaunch.so libsjruntime.so libsjexec.so libglfw.so libsj_rust_engine.so; do
             grep -Fxq "lib/arm64-v8a/$library" "$CONTENTS" || {
               echo "ARM64 APK missing required launcher library: $library" >&2
