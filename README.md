@@ -5,6 +5,26 @@
 > [!WARNING]
 > **SJ Launcher is NOT complete. This project is still under active development and is NOT a stable or production-ready launcher.** Some features are unfinished, partially implemented, unavailable, or not yet tested. Builds may contain bugs, fail to install, or fail to launch Minecraft. Do not assume the feature list below describes what currently works. Use development builds for testing only.
 
+## Project identity and design inspiration
+
+SJ Launcher is an independently maintained open-source project. It is **not a fork of any single existing Minecraft Launcher project**. SJ Launcher has its own project identity, development roadmap and implementation.
+
+Its interface and feature planning are informed by useful ideas from the Minecraft launcher community. These references are inspirations, not claims of ownership or official affiliation:
+
+- **MJLauncher (MojoLauncher):** The primary reference for SJ Launcher's UI design direction and interface concepts.
+- **Zalith Launcher:** Reference for launcher experience, interface ideas and selected technical components.
+- **FCL (Fold Craft Launcher):** Reference for useful launcher features and interface concepts.
+- **PojavLauncher:** Reference for Minecraft Java launching concepts and technical approaches.
+- **Other Minecraft launchers:** Additional ideas that help inform usability and feature planning.
+
+SJ Launcher aims to bring together useful ideas from different launchers while developing its own visual identity, interface and systems. Design inspiration does not mean copying or claiming ownership of another project's code, artwork or branding.
+
+### Independent development and third-party material
+
+SJ Launcher is developed and maintained as a separate project. At the same time, some third-party source code, libraries, runtime components and other materials may be incorporated where permitted. Such material is **not merely design inspiration**: it remains subject to its original license, copyright notices, attribution and redistribution conditions.
+
+For example, Zalith Launcher 2 is an upstream source of imported material in this repository. See the licensing and attribution requirements below and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for component-specific information.
+
 ## Development status
 
 **Overall status: Incomplete — active development.**
