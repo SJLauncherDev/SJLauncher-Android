@@ -203,7 +203,8 @@ public final class SJBundledAssetInstaller {
                 if (trimmed.isEmpty() || trimmed.startsWith("#")
                         || trimmed.startsWith("Source ")
                         || trimmed.startsWith("Imported ")
-                        || trimmed.startsWith("Digest ")) {
+                        || trimmed.startsWith("Digest ")
+                        || trimmed.startsWith("Manifest scope:")) {
                     continue;
                 }
                 String[] fields = trimmed.split("\\s+", 2);
