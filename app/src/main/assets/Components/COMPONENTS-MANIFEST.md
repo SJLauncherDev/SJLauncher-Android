@@ -6,7 +6,7 @@ Imported at (UTC): 2026-12-22T11:34:27Z
 Digest scope: existing local imported file SHA-256 values; not independently published upstream checksums.
 
 bd2954394fa3cc62009261bf8e8ef3c786b6826eb1dbe44cdf635db3bc61ec40  app/src/main/assets/Components/README.md
-08be562f7f5396eff4891745370925835927ed4565d869c9734722d028a37e5a  app/src/main/assets/Components/SOURCE-INFO.txt
+a4d2de67a40c5056d833109c9ed9a19b5a9f3db32384d4ce8f2a204ba6e9ded3  app/src/main/assets/Components/SOURCE-INFO.txt
 49b54c37619be63d0bf1f865daf12d3ecdf4ef4dedbaa0735c57b109f50db3df  app/src/main/assets/Components/UPSTREAM-LICENSE-GPL-3.0.txt
 1a24ef7c29a283cbaf8e7afdbf5dcc923893763ae2a5b50e13602227be22c902  app/src/main/assets/Components/UPSTREAM-README_EN_US.md
 9c7f4343e6c82034958ffb48c14a2cb0c85928be7283103ce17da00c6d5a7b10  app/src/main/assets/Components/auth_libs/authlib-injector.jar
