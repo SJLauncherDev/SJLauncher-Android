@@ -71,6 +71,10 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            // Rust shadow libraries are integrity-checked byte-for-byte after
+            // packaging. Preserve their ELF sections instead of AGP stripping
+            // native debug symbols and changing the packaged payload.
+            keepDebugSymbols += ["**/libsj_rust_engine.so"]
             if (sjTargetAbi == "arm64-v8a") {
                 excludes += [
                         "**/armeabi-v7a/**",
