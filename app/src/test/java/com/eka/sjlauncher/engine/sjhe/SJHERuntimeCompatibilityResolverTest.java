@@ -56,4 +56,22 @@ public class SJHERuntimeCompatibilityResolverTest {
         assertEquals(SJHERuntimeCompatibilityResolver.Status.RUNTIME_NOT_INSTALLED,
                 SJHERuntimeCompatibilityResolver.resolve(root, "26.4.1", "arm64-v8a").getStatus());
     }
+    private static void deleteRecursively(File file) throws IOException {
+        if (file == null || !file.exists()) {
+            return;
+        }
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children == null) {
+                throw new IOException("Unable to list directory: " + file);
+            }
+            for (File child : children) {
+                deleteRecursively(child);
+            }
+        }
+        if (!file.delete()) {
+            throw new IOException("Unable to delete: " + file);
+        }
+    }
+
 }
