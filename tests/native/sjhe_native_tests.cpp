@@ -1,6 +1,7 @@
 #include "sjhe/core/sjhe_core.h"
 #include "sjhe/host/sjhe_host.h"
 #include "sjhe/renderer/sjhe_renderer.h"
+#include "sjhe/renderer/sjhe_egl.h"
 #include "sjhe/platform/sjhe_platform.h"
 #include "sjhe/exec/sjhe_exec.h"
 #include "sjhe/resource/sjhe_resource.h"
@@ -69,6 +70,20 @@ void test_compat_and_runtime() {
     CHECK(sjhe_host_shutdown() == SJHE_HOST_STATUS_OK);
     CHECK(sjhe_host_get_state() == SJHE_HOST_STATE_SHUTDOWN);
     CHECK(sjhe_core_get_state() == SJHE_CORE_STATE_SHUTDOWN);
+}
+
+void test_egl_contract() {
+    sjhe_egl_info info{};
+    info.struct_size = sizeof(info);
+    CHECK(sjhe_egl_create(static_cast<uintptr_t>(1), 3u) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_egl_make_current() == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_egl_clear_current() == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_egl_resize(1280u, 720u) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_egl_swap_buffers() == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_egl_get_info(&info) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_egl_destroy() == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_egl_create(0u, 3u) == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_egl_create(static_cast<uintptr_t>(1), 4u) == SJHE_EGL_INVALID_ARGUMENT);
 }
 
 void test_renderer() {
@@ -215,6 +230,7 @@ int main() {
     test_core_and_host();
     test_compat_and_runtime();
     test_renderer();
+    test_egl_contract();
     test_platform();
     test_exec();
     test_resource();
