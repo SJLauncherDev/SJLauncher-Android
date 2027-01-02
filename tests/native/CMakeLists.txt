@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.22)
+project(sjhe_native_tests LANGUAGES CXX)
+
+enable_testing()
+
+set(SJHE_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../app/src/main/jni")
+
+add_executable(sjhe_native_tests
+    sjhe_native_tests.cpp
+    sjexec_test_stub.cpp
+    "${SJHE_ROOT}/sjhe/core/src/sjhe_core.cpp"
+    "${SJHE_ROOT}/sjhe/host/src/sjhe_host.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_renderer.cpp"
+    "${SJHE_ROOT}/sjhe/platform/src/sjhe_platform.cpp"
+    "${SJHE_ROOT}/sjhe/exec/src/sjhe_exec.cpp"
+    "${SJHE_ROOT}/sjhe/resource/src/sjhe_resource.cpp"
+    "${SJHE_ROOT}/sjhe/compat/src/sjhe_compat.cpp"
+    "${SJHE_ROOT}/sjhe/runtime/src/sjhe_runtime.cpp"
+)
+
+target_include_directories(sjhe_native_tests PRIVATE
+    "${SJHE_ROOT}/sjhe/core/include"
+    "${SJHE_ROOT}/sjhe/host/include"
+    "${SJHE_ROOT}/sjhe/renderer/include"
+    "${SJHE_ROOT}/sjhe/platform/include"
+    "${SJHE_ROOT}/sjhe/exec/include"
+    "${SJHE_ROOT}/sjhe/resource/include"
+    "${SJHE_ROOT}/sjhe/compat/include"
+    "${SJHE_ROOT}/sjhe/runtime/include"
+    "${SJHE_ROOT}/sjexec/include"
+)
+
+target_compile_features(sjhe_native_tests PRIVATE cxx_std_17)
+target_compile_options(sjhe_native_tests PRIVATE -Wall -Wextra -Werror)
+add_test(NAME sjhe_native_tests COMMAND sjhe_native_tests)
