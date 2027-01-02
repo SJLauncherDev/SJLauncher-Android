@@ -5,15 +5,31 @@ package com.eka.sjlauncher.engine.sjhe;
  *
  * This base intentionally contains no Minecraft implementation and performs
  * no native loading. Version-specific behavior must be implemented and tested
- * before an adapter can be promoted beyond ARCHITECTURE_ONLY.
+ * before an adapter can be promoted beyond its declared maturity state.
  */
 abstract class SJHEBaseVersionAdapter implements SJHEVersionAdapter {
     private final String gameVersion;
     private final String adapterId;
+    private final ImplementationState implementationState;
 
     SJHEBaseVersionAdapter(String gameVersion, String adapterId) {
-        this.gameVersion = gameVersion;
-        this.adapterId = adapterId;
+        this(gameVersion, adapterId, ImplementationState.ARCHITECTURE_ONLY);
+    }
+
+    SJHEBaseVersionAdapter(String gameVersion, String adapterId,
+                           ImplementationState implementationState) {
+        if (gameVersion == null || gameVersion.trim().isEmpty()) {
+            throw new IllegalArgumentException("gameVersion is required");
+        }
+        if (adapterId == null || adapterId.trim().isEmpty()) {
+            throw new IllegalArgumentException("adapterId is required");
+        }
+        if (implementationState == null) {
+            throw new IllegalArgumentException("implementationState is required");
+        }
+        this.gameVersion = gameVersion.trim();
+        this.adapterId = adapterId.trim();
+        this.implementationState = implementationState;
     }
 
     @Override
@@ -28,6 +44,6 @@ abstract class SJHEBaseVersionAdapter implements SJHEVersionAdapter {
 
     @Override
     public final ImplementationState getImplementationState() {
-        return ImplementationState.ARCHITECTURE_ONLY;
+        return implementationState;
     }
 }
