@@ -101,12 +101,16 @@ No target is renamed, deleted, or replaced by this architecture document.
 
 ## Renderer subcomponents
 
-Module 04 may internally contain:
-- Vulkan backend adapter
-- OpenGL ES backend adapter
-- Compatibility backend adapter
-- GPU/driver capability probe interface
+Module 04 currently contains a backend selector and a thread-safe backend
+preparation/release lifecycle boundary. Its internal architecture includes:
+- Vulkan backend interface slot
+- OpenGL ES backend interface slot
+- Compatibility backend interface slot
+- Caller-supplied GPU/driver capability probe contract
 - Backend selector and lifecycle coordinator
+
+The current preparation state records a selected backend only; it does not
+create a graphics context, device, surface or render frames.
 
 These are internal components, not automatically five additional shared
 libraries. The existing selector currently chooses only among caller-supplied
@@ -187,7 +191,7 @@ passed those gates.
 ## Current status
 
 - Core: source and CMake target exist; full ABI/build/runtime verification is pending.
-- Renderer: C ABI and deterministic selector exist; real probing and rendering are pending.
+- Renderer: C ABI, deterministic selector and backend preparation/release lifecycle exist; real platform probes, context creation and rendering are pending.
 - Host: C ABI lifecycle and Java/JNI facade exist; device-level load validation is pending.
 - Runtime: C ABI, exact-version profile registry for 26.3/26.4/26.4.1, and lifecycle boundary exist; functional game adapters and process attachment are not implemented.
 - Platform, execution wrapper, resource native bridge and compatibility native bridge: architecture mapped; implementation is pending or remains in existing code.
