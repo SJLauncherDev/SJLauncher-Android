@@ -227,7 +227,6 @@ target_link_libraries(sjhe_host PRIVATE
     sjhe_renderer
     sjhe_platform
     sjhe_exec
-    sjhe_resource
 )
 
 # --------------------------------------------------
