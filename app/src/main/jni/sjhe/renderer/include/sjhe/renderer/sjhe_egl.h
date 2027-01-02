@@ -35,6 +35,7 @@ typedef struct sjhe_egl_info {
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_create(
         uintptr_t borrowed_native_window, uint32_t gles_major);
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_make_current(void);
+SJHE_RENDERER_API sjhe_egl_status sjhe_egl_clear_current(void);
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_resize(uint32_t width, uint32_t height);
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_swap_buffers(void);
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_get_info(sjhe_egl_info* info);
