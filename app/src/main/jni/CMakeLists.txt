@@ -95,18 +95,12 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/SJPatchGlfwOSMesa.cmake")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/sjexec" "${CMAKE_CURRENT_BINARY_DIR}/sjexec")
 add_library(mojoexec ALIAS sjexec)
 
-add_library(sjhe_exec SHARED sjhe/exec/src/sjhe_exec.cpp)
-target_include_directories(sjhe_exec PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/exec/include)
-target_include_directories(sjhe_exec PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/sjexec/include)
-target_compile_features(sjhe_exec PRIVATE cxx_std_17)
-target_compile_options(sjhe_exec PRIVATE -Wall -Wextra -Werror)
-target_link_libraries(sjhe_exec PRIVATE sjexec)
-set_target_properties(sjhe_exec PROPERTIES OUTPUT_NAME "sjhe_exec" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
-
 add_subdirectory("${SJ_UPSTREAM_ROOT}/glfw" "${CMAKE_CURRENT_BINARY_DIR}/glfw")
 target_compile_options(glfw PRIVATE -Wno-nullability-completeness)
 
-add_library(sjlaunch SHARED SJNativeLauncher.cpp SJContractBridge.cpp RendererBridge.cpp)
+# Rust shadow validation is optional. The native bridge is intentionally not
+# compiled until its generated FFI header and matching Rust crate are present.
+add_library(sjlaunch SHARED SJNativeLauncher.cpp RendererBridge.cpp)
 target_compile_features(sjlaunch PRIVATE cxx_std_17)
 target_compile_options(sjlaunch PRIVATE -Wall -Wextra)
 add_library(sjruntime SHARED SJNativeRuntime.cpp)
