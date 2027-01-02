@@ -51,3 +51,17 @@ target_include_directories(sjhe_mesh_tests PRIVATE "${SJHE_ROOT}/sjhe/renderer/i
 target_compile_features(sjhe_mesh_tests PRIVATE cxx_std_17)
 target_compile_options(sjhe_mesh_tests PRIVATE -Wall -Wextra -Werror)
 add_test(NAME sjhe_mesh_tests COMMAND sjhe_mesh_tests)
+
+add_executable(sjhe_camera_scene_material_tests
+    sjhe_camera_scene_material_tests.cpp
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_egl.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_transform.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_scene.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_camera_controller.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_scene_graph.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_material.cpp"
+)
+target_include_directories(sjhe_camera_scene_material_tests PRIVATE "${SJHE_ROOT}/sjhe/renderer/include")
+target_compile_features(sjhe_camera_scene_material_tests PRIVATE cxx_std_17)
+target_compile_options(sjhe_camera_scene_material_tests PRIVATE -Wall -Wextra -Werror)
+add_test(NAME sjhe_camera_scene_material_tests COMMAND sjhe_camera_scene_material_tests)
