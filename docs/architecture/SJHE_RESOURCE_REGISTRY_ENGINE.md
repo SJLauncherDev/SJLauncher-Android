@@ -1,54 +1,69 @@
-# SJHE Resource & Registry Engine
+# SJHE Resource Schema Validation & Runtime Integration
 
-## Scope
+## Resource layout
 
-This stage adds read-only access to the installed Horizon resource JSON files.
-It does not download, extract, modify, or authenticate resource archives and it
-does not enable native launch.
+The selected exact Minecraft version owns an isolated resource directory:
 
-## Inputs
+```text
+<engineHome>/.local/horizon-client/
+├── 26.3/
+│   ├── attributes.json
+│   ├── registries.json
+│   └── .sj_horizon_resources_installed
+├── 26.4/
+│   ├── attributes.json
+│   ├── registries.json
+│   └── .sj_horizon_resources_installed
+└── 26.4.1/
+    ├── attributes.json
+    ├── registries.json
+    └── .sj_horizon_resources_installed
+```
 
-The caller supplies the installed resource directory to
-`SJHEUnifiedCore.Resolution.getSharedEngineServices(File resourceRoot)`.
-The service reads only these files from that directory:
+`HorizonInstanceStorage.getResourceDirectory(context, version)` accepts only
+26.3, 26.4, and 26.4.1. Instance creation installs and records the directory
+for the selected version; it no longer always writes to 26.3.
 
-- `registries.json` — registry and entry lookup.
-- `attributes.json` — resource attribute lookup.
+## Structural validation
 
-The resource installer remains responsible for placing these files in the
-installed resource directory. The engine does not assume a particular version
-directory; the caller must pass the correct installed directory for the
-resolved game version.
+`SJHEResourceSchemaValidator` checks both required JSON files:
 
-## API
+- `attributes.json`
+- `registries.json`
 
-- `lookup(registryId, entryId)` returns the matching JSON node.
-- `lookupAttribute(attributeId)` returns the matching JSON node.
-- Namespaced registry and entry identifiers are validated before lookup.
-- Both id-keyed JSON objects and objects/arrays carrying an `id` field are
-  supported by the generic read-only lookup.
-- Parsed JSON documents are cached for subsequent lookups by the service
-  instance.
+It verifies regular files within the resource root, non-empty content, an
+8 MiB per-file limit, valid JSON syntax, and an object or array root.
+The installer runs this validation against staging before publishing and
+`isInstalled` repeats the structural check before reporting installed.
 
-## Safety boundaries
+## Registry runtime integration
 
-- The service is read-only.
-- It rejects missing resource roots, missing files, non-regular files,
-  root/file paths resolving outside the supplied directory, malformed JSON,
-  and JSON files larger than 8 MiB.
-- Recursive traversal is bounded by a maximum depth of 64 and 100,000 visited
-  JSON nodes.
-- Missing identifiers return `NOT_FOUND`; malformed identifiers return
-  `INVALID_ID`.
-- A missing resource directory returns `RESOURCE_UNAVAILABLE`.
-- A malformed or oversized document returns `INVALID_DATA`.
+`SJHEJsonResourceRegistryService` performs read-only lookup of registry
+entries and resource attributes using Gson. It bounds JSON file size, validates
+namespaced identifiers, limits recursive traversal to depth 64 and 100,000
+visited nodes, and caches parsed documents for the service instance.
 
-## Current limitations
+`HorizonInstanceStorage.getSharedEngineServices(context, version)` binds the
+shared service bundle to the validated resource directory for that exact
+version. During instance creation, a registry and attribute read probe forces
+both JSON documents to be parsed before instance metadata is published.
 
-The generic JSON lookup has been covered with unit-test fixtures, but the
-actual `horizon-resources.zip` JSON schema has not yet been validated against
-these lookup rules in an Android runtime test. This stage therefore does not
-claim full Horizon registry compatibility.
+Instance metadata records:
 
-Gameplay, world, renderer, and network services remain fail-closed. Native
-launch remains disabled.
+- `resource_directory`
+- `resource_version`
+- `resource_state = installed_structurally_validated`
+- `resource_registry_state = json_readable`
+
+## Important validation boundary
+
+This is structural JSON validation and runtime readability validation only.
+The exact semantic schema of the supplied Horizon resource archive has not
+been confirmed against authoritative version-specific format documentation.
+The probe deliberately uses a synthetic identifier and does not claim that
+any particular registry entry exists or that 26.3/26.4/26.4.1 resource formats
+are semantically interchangeable.
+
+No resource archive is modified after installation. No native runtime is
+loaded. Gameplay, world, renderer, and network services remain fail-closed.
+Native launch remains disabled.
