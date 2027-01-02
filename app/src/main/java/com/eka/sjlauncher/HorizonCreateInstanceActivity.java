@@ -119,7 +119,27 @@ public final class HorizonCreateInstanceActivity extends Activity {
                 if (!com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager
                         .isInstalled(resourceDirectory)) {
                     throw new java.io.IOException(
-                            "Horizon resources failed verification.");
+                            "Horizon resources failed structural validation.");
+                }
+
+                com.eka.sjlauncher.engine.sjhe.SJHESharedEngineServices resourceServices =
+                        HorizonInstanceStorage.getSharedEngineServices(this, version);
+                com.eka.sjlauncher.engine.sjhe.SJHEResourceRegistryService.LookupResult
+                        registryProbe = resourceServices.getResources().lookup(
+                                "sjhe:validation", "sjhe:validation");
+                com.eka.sjlauncher.engine.sjhe.SJHEResourceRegistryService.LookupResult
+                        attributeProbe = resourceServices.getResources().lookupAttribute(
+                                "sjhe_validation_probe");
+                if (registryProbe.getStatus()
+                        == com.eka.sjlauncher.engine.sjhe.SJHEResourceRegistryService.LookupResult.Status.INVALID_DATA
+                        || registryProbe.getStatus()
+                        == com.eka.sjlauncher.engine.sjhe.SJHEResourceRegistryService.LookupResult.Status.RESOURCE_UNAVAILABLE
+                        || attributeProbe.getStatus()
+                        == com.eka.sjlauncher.engine.sjhe.SJHEResourceRegistryService.LookupResult.Status.INVALID_DATA
+                        || attributeProbe.getStatus()
+                        == com.eka.sjlauncher.engine.sjhe.SJHEResourceRegistryService.LookupResult.Status.RESOURCE_UNAVAILABLE) {
+                    throw new java.io.IOException(
+                            "SJHE could not read the selected version's resource JSON.");
                 }
 
                 String id = "horizon_" + UUID.randomUUID()
@@ -145,6 +165,7 @@ public final class HorizonCreateInstanceActivity extends Activity {
                 metadata.put("resource_state", "installed_structurally_validated");
                 metadata.put("resource_directory", resourceDirectory.getAbsolutePath());
                 metadata.put("resource_version", version);
+                metadata.put("resource_registry_state", "json_readable");
                 metadata.put("created_at", System.currentTimeMillis());
 
                 File metadataFile = new File(directory, "instance.json");
