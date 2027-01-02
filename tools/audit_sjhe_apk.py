@@ -45,18 +45,18 @@ def inspect(readelf: str, path: Path, *args: str) -> str:
 
 
 def parse_identity(output: str) -> tuple[str | None, str | None]:
-    cls = re.search(r"^\\s*Class:\\s*(ELF32|ELF64)\\s*$", output, re.M)
-    machine = re.search(r"^\\s*Machine:\\s*(.+?)\\s*$", output, re.M)
+    cls = re.search(r"^\s*Class:\s*(ELF32|ELF64)\s*$", output, re.M)
+    machine = re.search(r"^\s*Machine:\s*(.+?)\s*$", output, re.M)
     return (cls.group(1) if cls else None, machine.group(1) if machine else None)
 
 
 def parse_soname(output: str) -> str | None:
-    match = re.search(r"Library soname: \\[([^]]+)\\]", output)
+    match = re.search(r"Library soname: \[([^]]+)\\]", output)
     return match.group(1) if match else None
 
 
 def parse_needed(output: str) -> tuple[str, ...]:
-    return tuple(dict.fromkeys(re.findall(r"Shared library: \\[([^]]+)\\]", output)))
+    return tuple(dict.fromkeys(re.findall(r"Shared library: \[([^]]+)\\]", output)))
 
 
 def expected_abis(target: str) -> tuple[str, ...]:
@@ -143,8 +143,8 @@ def main() -> int:
         parser.error(f"APK does not exist: {args.apk}")
     lines, blocked = audit(args.apk, args.target_abi, args.readelf)
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text("\\n".join(lines), encoding="utf-8")
-    print("\\n".join(lines))
+    args.report.write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines))
     return 1 if blocked else 0
 
 
