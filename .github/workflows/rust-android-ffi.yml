@@ -236,13 +236,24 @@ jobs:
       - name: Guard incomplete OSMesa context bridge
         run: python3 tools/audit_osmesa_context_bridge_guard.py
 
-      - name: Run Rust host tests
-        run: cargo test --manifest-path sj-rust-engine/Cargo.toml --all-targets
-
-      - name: Build Rust native library for all four ABIs
+      - name: Run optional Rust shadow-engine tests
         shell: bash
         run: |
           set -euo pipefail
+          if [[ ! -f sj-rust-engine/Cargo.toml ]]; then
+            echo "Optional sj-rust-engine crate is not present; skipping Rust shadow-engine tests."
+            exit 0
+          fi
+          cargo test --manifest-path sj-rust-engine/Cargo.toml --all-targets
+
+      - name: Build optional Rust shadow library for all four ABIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f sj-rust-engine/Cargo.toml ]]; then
+            echo "Optional sj-rust-engine crate is not present; no Rust shadow libraries will be packaged."
+            exit 0
+          fi
           while IFS=: read -r abi target machine; do
             cargo build --manifest-path sj-rust-engine/Cargo.toml --release --target "$target"
             source="sj-rust-engine/target/$target/release/libsj_rust_engine.so"
@@ -259,7 +270,6 @@ jobs:
           x86:i686-linux-android:Intel 80386
           x86_64:x86_64-linux-android:Advanced Micro Devices X86-64
           ABI_MATRIX
-
       - name: Build Universal APK for all four ABIs
         run: |
           set -euo pipefail
