@@ -5,6 +5,7 @@ on:
     branches: [sjhe-native-host-migration]
     paths:
       - "app/src/main/jni/CMakeLists.txt"
+      - "tests/native/**"
       - "app/src/main/jni/sjhe/core/**"
       - "app/src/main/jni/sjhe/renderer/**"
       - "app/src/main/jni/sjhe/host/**"
@@ -237,3 +238,19 @@ jobs:
           path: build/sjhe-core/output/${{ matrix.abi }}/
           if-no-files-found: error
           retention-days: 14
+
+  test-native:
+    name: Run SJHE native contract tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configure host-native test harness
+        run: cmake -S tests/native -B build/sjhe-native-tests -G Ninja -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build SJHE native test harness
+        run: cmake --build build/sjhe-native-tests --parallel 2
+
+      - name: Run SJHE native contract tests
+        run: ctest --test-dir build/sjhe-native-tests --output-on-failure
