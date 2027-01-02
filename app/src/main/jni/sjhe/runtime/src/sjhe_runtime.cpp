@@ -1,37 +1,20 @@
 #include "sjhe/runtime/sjhe_runtime.h"
 
+#include "sjhe/compat/sjhe_compat.h"
 #include "sjhe/core/sjhe_core.h"
 
-#include <array>
 #include <cstring>
 #include <mutex>
 
 namespace {
-
-struct VersionProfile {
-    const char* version;
-    uint32_t adapter_abi_version;
-};
-
-constexpr std::array<VersionProfile, 3> kProfiles{{
-        {"26.3", SJHE_RUNTIME_ADAPTER_ABI_VERSION},
-        {"26.4", SJHE_RUNTIME_ADAPTER_ABI_VERSION},
-        {"26.4.1", SJHE_RUNTIME_ADAPTER_ABI_VERSION},
-}};
-
 std::mutex g_runtime_mutex;
 sjhe_runtime_state g_runtime_state = SJHE_RUNTIME_STATE_UNINITIALIZED;
-const VersionProfile* g_selected_profile = nullptr;
+sjhe_compat_profile g_selected_profile{};
 
-const VersionProfile* find_profile(const char* version) {
-    if (version == nullptr || version[0] == '\0') return nullptr;
-    for (const auto& profile : kProfiles) {
-        if (std::strcmp(version, profile.version) == 0) return &profile;
-    }
-    return nullptr;
+bool has_selected_profile() {
+    return g_selected_profile.game_version[0] != '\0';
 }
-
-}  // namespace
+}
 
 extern "C" {
 
@@ -44,8 +27,16 @@ sjhe_runtime_status sjhe_runtime_select_profile(const char* game_version) {
         return SJHE_RUNTIME_STATUS_INVALID_ARGUMENT;
     }
 
-    const VersionProfile* profile = find_profile(game_version);
-    if (profile == nullptr) return SJHE_RUNTIME_STATUS_UNSUPPORTED_VERSION;
+    sjhe_compat_profile profile{};
+    profile.struct_size = sizeof(profile);
+    const sjhe_compat_status compat_status =
+            sjhe_compat_resolve(game_version, &profile);
+    if (compat_status == SJHE_COMPAT_UNSUPPORTED_VERSION) {
+        return SJHE_RUNTIME_STATUS_UNSUPPORTED_VERSION;
+    }
+    if (compat_status != SJHE_COMPAT_OK) {
+        return SJHE_RUNTIME_STATUS_INVALID_ARGUMENT;
+    }
 
     std::lock_guard<std::mutex> lock(g_runtime_mutex);
     if (g_runtime_state == SJHE_RUNTIME_STATE_INITIALIZED) {
@@ -61,12 +52,12 @@ sjhe_runtime_status sjhe_runtime_get_selected_profile(sjhe_runtime_profile_info*
     }
 
     std::lock_guard<std::mutex> lock(g_runtime_mutex);
-    if (g_selected_profile == nullptr) return SJHE_RUNTIME_STATUS_INVALID_STATE;
+    if (!has_selected_profile()) return SJHE_RUNTIME_STATUS_INVALID_STATE;
 
-    info->adapter_abi_version = g_selected_profile->adapter_abi_version;
+    info->adapter_abi_version = SJHE_RUNTIME_ADAPTER_ABI_VERSION;
     std::memset(info->game_version, 0, sizeof(info->game_version));
-    std::strncpy(info->game_version, g_selected_profile->version,
-            sizeof(info->game_version) - 1);
+    std::strncpy(info->game_version, g_selected_profile.game_version,
+            sizeof(info->game_version) - 1u);
     return SJHE_RUNTIME_STATUS_OK;
 }
 
@@ -75,7 +66,7 @@ sjhe_runtime_status sjhe_runtime_initialize(void) {
     if (g_runtime_state == SJHE_RUNTIME_STATE_INITIALIZED) {
         return SJHE_RUNTIME_STATUS_OK;
     }
-    if (g_selected_profile == nullptr) return SJHE_RUNTIME_STATUS_INVALID_STATE;
+    if (!has_selected_profile()) return SJHE_RUNTIME_STATUS_INVALID_STATE;
     if (sjhe_core_get_state() != SJHE_CORE_STATE_INITIALIZED) {
         return SJHE_RUNTIME_STATUS_CORE_ERROR;
     }
@@ -108,4 +99,4 @@ const char* sjhe_runtime_status_string(sjhe_runtime_status status) {
     }
 }
 
-}  // extern "C"
+}
