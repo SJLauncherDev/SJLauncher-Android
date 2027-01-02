@@ -18,6 +18,7 @@ import java.io.IOException;
 public final class SJHEJsonResourceRegistryService
         implements SJHEResourceRegistryService {
     private static final String REGISTRIES_FILE = "registries.json";
+    private static final String ATTRIBUTES_FILE = "attributes.json";
     private static final int MAX_JSON_BYTES = 8 * 1024 * 1024;
 
     private final String gameVersion;
@@ -69,6 +70,36 @@ public final class SJHEJsonResourceRegistryService
                 return new LookupResult(LookupResult.Status.NOT_FOUND, null);
             }
             return new LookupResult(LookupResult.Status.FOUND, toJson(entry));
+        } catch (IOException | JSONException error) {
+            return new LookupResult(LookupResult.Status.INVALID_DATA, null);
+        }
+    }
+
+    @Override
+    public LookupResult lookupAttribute(String attributeId) {
+        if (!isValidAttributeId(attributeId)) {
+            return new LookupResult(LookupResult.Status.INVALID_ID, null);
+        }
+        if (resourceRoot == null) {
+            return new LookupResult(LookupResult.Status.RESOURCE_UNAVAILABLE, null);
+        }
+        try {
+            File root = resourceRoot.getAbsoluteFile();
+            if (!root.isDirectory() || !root.getCanonicalFile().equals(root)) {
+                return new LookupResult(LookupResult.Status.RESOURCE_UNAVAILABLE, null);
+            }
+            File attributes = new File(root, ATTRIBUTES_FILE);
+            if (!attributes.isFile()
+                    || !attributes.getCanonicalFile().getParentFile().equals(root)) {
+                return new LookupResult(LookupResult.Status.RESOURCE_UNAVAILABLE, null);
+            }
+            if (attributes.length() <= 0 || attributes.length() > MAX_JSON_BYTES) {
+                return new LookupResult(LookupResult.Status.INVALID_DATA, null);
+            }
+            Object value = findNode(readJson(attributes), attributeId);
+            return value == null
+                    ? new LookupResult(LookupResult.Status.NOT_FOUND, null)
+                    : new LookupResult(LookupResult.Status.FOUND, toJson(value));
         } catch (IOException | JSONException error) {
             return new LookupResult(LookupResult.Status.INVALID_DATA, null);
         }
@@ -136,5 +167,10 @@ public final class SJHEJsonResourceRegistryService
     private static boolean isValidIdentifier(String value) {
         return value != null && value.matches(
                 "[a-z0-9_.-]+:[a-z0-9_./-]+");
+    }
+
+    private static boolean isValidAttributeId(String value) {
+        return value != null && value.length() <= 256
+                && value.matches("[A-Za-z0-9_.:-]+");
     }
 }
