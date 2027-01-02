@@ -7,6 +7,7 @@
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
 #include <mutex>
+#include <cstring>
 
 namespace {
 
@@ -90,6 +91,86 @@ jint native_end_egl_frame(JNIEnv*, jclass) {
     std::lock_guard<std::mutex> lock(g_surface_mutex);
     if (!g_egl_created) return SJHE_EGL_INVALID_STATE;
     return static_cast<jint>(sjhe_egl_end_frame());
+}
+
+jint native_gles_create_shader(JNIEnv* env, jclass, jint type, jstring source, jintArray output) {
+    if (env == nullptr || source == nullptr || output == nullptr || env->GetArrayLength(output) < 1)
+        return SJHE_EGL_INVALID_ARGUMENT;
+    const char* chars = env->GetStringUTFChars(source, nullptr);
+    if (chars == nullptr) return SJHE_EGL_INVALID_ARGUMENT;
+    const jsize length = env->GetStringUTFLength(source);
+    uint32_t shader_id = 0;
+    const sjhe_egl_status status = sjhe_gles_create_shader(
+            static_cast<uint32_t>(type), chars, static_cast<uint32_t>(length), &shader_id);
+    env->ReleaseStringUTFChars(source, chars);
+    if (status == SJHE_EGL_OK) {
+        const jint value = static_cast<jint>(shader_id);
+        env->SetIntArrayRegion(output, 0, 1, &value);
+    }
+    return static_cast<jint>(status);
+}
+
+jint native_gles_create_program(JNIEnv* env, jclass, jint vertex, jint fragment, jintArray output) {
+    if (env == nullptr || output == nullptr || env->GetArrayLength(output) < 1)
+        return SJHE_EGL_INVALID_ARGUMENT;
+    uint32_t program_id = 0;
+    const sjhe_egl_status status = sjhe_gles_create_program(
+            static_cast<uint32_t>(vertex), static_cast<uint32_t>(fragment), &program_id);
+    if (status == SJHE_EGL_OK) {
+        const jint value = static_cast<jint>(program_id);
+        env->SetIntArrayRegion(output, 0, 1, &value);
+    }
+    return static_cast<jint>(status);
+}
+
+jint native_gles_create_buffer(JNIEnv* env, jclass, jint target, jbyteArray bytes,
+                               jint usage, jintArray output) {
+    if (env == nullptr || bytes == nullptr || output == nullptr || env->GetArrayLength(output) < 1)
+        return SJHE_EGL_INVALID_ARGUMENT;
+    const jsize length = env->GetArrayLength(bytes);
+    if (length <= 0) return SJHE_EGL_INVALID_ARGUMENT;
+    jbyte* data = env->GetByteArrayElements(bytes, nullptr);
+    if (data == nullptr) return SJHE_EGL_INVALID_ARGUMENT;
+    uint32_t buffer_id = 0;
+    const sjhe_egl_status status = sjhe_gles_create_buffer(
+            static_cast<uint32_t>(target), data, static_cast<uint32_t>(length),
+            static_cast<uint32_t>(usage), &buffer_id);
+    env->ReleaseByteArrayElements(bytes, data, JNI_ABORT);
+    if (status == SJHE_EGL_OK) {
+        const jint value = static_cast<jint>(buffer_id);
+        env->SetIntArrayRegion(output, 0, 1, &value);
+    }
+    return static_cast<jint>(status);
+}
+
+jint native_gles_create_texture(JNIEnv* env, jclass, jint width, jint height,
+                                jbyteArray pixels, jintArray output) {
+    if (env == nullptr || width <= 0 || height <= 0 || pixels == nullptr
+            || output == nullptr || env->GetArrayLength(output) < 1)
+        return SJHE_EGL_INVALID_ARGUMENT;
+    const int64_t required = static_cast<int64_t>(width) * height * 4;
+    if (required <= 0 || required > env->GetArrayLength(pixels))
+        return SJHE_EGL_INVALID_ARGUMENT;
+    jbyte* data = env->GetByteArrayElements(pixels, nullptr);
+    if (data == nullptr) return SJHE_EGL_INVALID_ARGUMENT;
+    uint32_t texture_id = 0;
+    const sjhe_egl_status status = sjhe_gles_create_texture_rgba(
+            static_cast<uint32_t>(width), static_cast<uint32_t>(height), data, &texture_id);
+    env->ReleaseByteArrayElements(pixels, data, JNI_ABORT);
+    if (status == SJHE_EGL_OK) {
+        const jint value = static_cast<jint>(texture_id);
+        env->SetIntArrayRegion(output, 0, 1, &value);
+    }
+    return static_cast<jint>(status);
+}
+
+jint native_gles_delete_resource(JNIEnv*, jclass, jint type, jint id) {
+    return static_cast<jint>(sjhe_gles_delete_resource(
+            static_cast<uint32_t>(type), static_cast<uint32_t>(id)));
+}
+
+jint native_gles_release_all(JNIEnv*, jclass) {
+    return static_cast<jint>(sjhe_gles_release_all_resources());
 }
 
 jint native_clear_egl_current(JNIEnv*, jclass) {
@@ -209,6 +290,18 @@ JNINativeMethod kSurfaceMethods[] = {
      reinterpret_cast<void*>(native_end_egl_frame)},
     {const_cast<char*>("nativeClearEglCurrent"), const_cast<char*>("()I"),
      reinterpret_cast<void*>(native_clear_egl_current)},
+    {const_cast<char*>("nativeGlesCreateShader"), const_cast<char*>("(ILjava/lang/String;[I)I"),
+     reinterpret_cast<void*>(native_gles_create_shader)},
+    {const_cast<char*>("nativeGlesCreateProgram"), const_cast<char*>("(II[I)I"),
+     reinterpret_cast<void*>(native_gles_create_program)},
+    {const_cast<char*>("nativeGlesCreateBuffer"), const_cast<char*>("(I[BI[I)I"),
+     reinterpret_cast<void*>(native_gles_create_buffer)},
+    {const_cast<char*>("nativeGlesCreateTexture"), const_cast<char*>("(II[B[I)I"),
+     reinterpret_cast<void*>(native_gles_create_texture)},
+    {const_cast<char*>("nativeGlesDeleteResource"), const_cast<char*>("(II)I"),
+     reinterpret_cast<void*>(native_gles_delete_resource)},
+    {const_cast<char*>("nativeGlesReleaseAll"), const_cast<char*>("()I"),
+     reinterpret_cast<void*>(native_gles_release_all)},
 };
 
 JNINativeMethod kCoordinatorMethods[] = {
