@@ -27,28 +27,12 @@ public final class RendererLoader {
                     "Legacy Software has no bundled software OpenGL backend.",
                     -31);
         }
-        // These IDs remain recognized for saved settings compatibility, but
-        // their native payloads are not part of the pinned Zalith APK bundle.
-        // Fail here with an actionable explanation instead of checking for
-        // libraries from the retired SJLibraries package.
-        if (SJLaunchEngine.Renderer.KRYPTON.equals(normalizedId)) {
-            return new Result(false,
-                    "Krypton is not available in the current bundled renderer payload. "
-                            + "Select GL4ES or another verified renderer.",
-                    -32);
-        }
-        if (SJLaunchEngine.Renderer.MOBILEGLUES.equals(normalizedId)) {
-            return new Result(false,
-                    "MobileGlues native libraries are not included in the current "
-                            + "bundled renderer payload.",
-                    -33);
-        }
-        if (SJLaunchEngine.Renderer.KOPPER_ZINK.equals(normalizedId)) {
-            return new Result(false,
-                    "Kopper Zink's Mesa EGL/Gallium compatibility payload is not "
-                            + "included in the current bundled renderer payload.",
-                    -34);
-        }
+        // Krypton, MobileGlues and Kopper are validated by their complete
+        // native payload below. Do not reject them by renderer ID alone:
+        // this allows a correctly packaged payload to become usable without
+        // changing Java control flow. Missing files still fail closed with
+        // the exact library path in the result.
+
 
         RendererDetector.DeviceInfo device = RendererDetector.detect(context);
         if (config.minimumGlesMajor > device.getGlesMajor()) {
