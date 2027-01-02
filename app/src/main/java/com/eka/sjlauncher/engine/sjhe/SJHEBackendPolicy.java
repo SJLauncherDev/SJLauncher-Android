@@ -5,62 +5,33 @@ import java.util.Locale;
 /**
  * Central backend-selection policy for SJ Horizon Engine.
  *
- * Native Horizon is selected only when the Android host, packaged native
- * library, runtime payload, and requested Minecraft profile have all been
- * validated by their respective adapters. Until then, the Java backend
- * remains the safe default.
- *
- * This class deliberately does not load native libraries or start activities.
- * Those operations belong to the concrete backend implementations.
+ * The native backend stays disabled until a packaged Android runtime, JNI
+ * contract, renderer path and exact Minecraft profile have passed validation.
  */
 public final class SJHEBackendPolicy {
 
-    public enum Backend {
-        NATIVE_HORIZON,
-        JAVA
-    }
+    public enum Backend { NATIVE_HORIZON, JAVA }
 
     public enum NativeStatus {
-        READY,
-        HOST_UNAVAILABLE,
-        LIBRARY_MISSING,
-        RUNTIME_MISSING,
-        VERSION_UNSUPPORTED,
-        GRAPHICS_UNSUPPORTED
+        READY, HOST_UNAVAILABLE, LIBRARY_MISSING, RUNTIME_MISSING,
+        VERSION_UNSUPPORTED, GRAPHICS_UNSUPPORTED
     }
 
-    private SJHEBackendPolicy() {
-    }
+    private SJHEBackendPolicy() { }
 
-    /**
-     * Chooses Native Horizon only when every native prerequisite is ready.
-     * A null status is treated as unavailable, never as ready.
-     */
+    /** Unknown or null status always selects the established Java backend. */
     public static Backend select(NativeStatus nativeStatus) {
-        return nativeStatus == NativeStatus.READY
-                ? Backend.NATIVE_HORIZON
-                : Backend.JAVA;
+        return nativeStatus == NativeStatus.READY ? Backend.NATIVE_HORIZON : Backend.JAVA;
     }
 
     /**
-     * Horizon compatibility is intentionally conservative. This initial
-     * adapter accepts only the explicitly declared Vanilla profile for 26.3.
-     * Future versions/loaders must be added after upstream validation.
+     * No native Minecraft profile is enabled yet. Add an exact version/loader
+     * only after the corresponding Horizon runtime and launch path are tested.
      */
-    public static boolean supportsNativeProfile(
-            String minecraftVersion,
-            String loader
-    ) {
-        if (minecraftVersion == null
-                || !"26.3".equals(minecraftVersion.trim())) {
-            return false;
-        }
-
-        String normalizedLoader = loader == null
-                ? ""
+    public static boolean supportsNativeProfile(String minecraftVersion, String loader) {
+        if (minecraftVersion == null || minecraftVersion.trim().isEmpty()) return false;
+        String normalizedLoader = loader == null ? "vanilla"
                 : loader.trim().toLowerCase(Locale.ROOT);
-
-        return normalizedLoader.isEmpty()
-                || "vanilla".equals(normalizedLoader);
+        return false;
     }
 }
