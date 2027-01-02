@@ -15,6 +15,7 @@ It covers:
 - Resource identifier/path validation and registry operations.
 - Compatibility exact-version resolution for 26.3, 26.4 and 26.4.1.
 - Runtime selection through the compatibility bridge and lifecycle ordering.
+- Module 11 coordinator startup ordering, selected renderer state and reverse-order shutdown.
 
 ## Build and run
 
@@ -41,3 +42,10 @@ symbols; it does not replace or modify production SJExec.
 - Passing this suite does not enable native game launch.
 
 The Android NDK four-ABI build and ELF audit remain a separate CI job.
+
+## Android instrumentation coverage
+
+`SJHEHostInstrumentedTest` also contains Android-side checks for the complete
+native library load plan, coordinator JNI registration and unsupported-version
+failure rollback, followed by host JNI lifecycle validation. These tests must
+run on a compatible emulator/device; source presence is not a test result.
