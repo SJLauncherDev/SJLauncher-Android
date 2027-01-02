@@ -52,6 +52,15 @@ public final class SJHEUnifiedCore {
             return ((SJHEEngineServiceProvider) adapter).getSharedEngineServices();
         }
 
+        /**
+         * Builds a service bundle bound to the caller's installed resource
+         * directory. Other subsystems remain fail-closed until implemented.
+         */
+        public SJHESharedEngineServices getSharedEngineServices(File resourceRoot) {
+            if (adapter == null) return null;
+            return SJHEUnavailableServiceFactory.create(version, resourceRoot);
+        }
+
         /** This foundation deliberately cannot authorize native launch. */
         public boolean isNativeLaunchAllowed() { return false; }
     }
