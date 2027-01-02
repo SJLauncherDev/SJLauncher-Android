@@ -1,11 +1,13 @@
 //! Minimal, read-only C ABI boundary between SJHE and Starling's 26.3 protocol crate.
 //!
-//! This first integration stage exposes version metadata only. It does not claim
-//! packet/session or gameplay integration; those require dedicated APIs and tests.
+//! This stage exposes version metadata only. It does not claim packet/session or
+//! gameplay integration; those require dedicated APIs and runtime tests.
 
 use std::ffi::c_char;
 
-const GAME_VERSION_C: &[u8] = b"26.3\0";
+// C requires a NUL-terminated string. The test below verifies this pinned value
+// against horizon_protocol::GAME_VERSION so a source-version drift is detected.
+const GAME_VERSION_C: &[u8] = b"26.3\\0";
 
 /// ABI revision for SJHE's Starling bridge.
 #[unsafe(no_mangle)]
@@ -41,6 +43,7 @@ mod tests {
         assert_eq!(sjhe_starling_protocol_version(), 777);
         assert_eq!(sjhe_starling_data_version(), 5023);
         let version = unsafe { std::ffi::CStr::from_ptr(sjhe_starling_game_version()) };
-        assert_eq!(version.to_str().unwrap(), "26.3");
+        assert_eq!(version.to_str().unwrap(), horizon_protocol::GAME_VERSION);
+        assert_eq!(horizon_protocol::GAME_VERSION, "26.3");
     }
 }
