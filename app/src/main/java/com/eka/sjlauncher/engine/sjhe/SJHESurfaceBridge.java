@@ -1,0 +1,42 @@
+package com.eka.sjlauncher.engine.sjhe;
+
+import android.view.Surface;
+
+import com.eka.sjlauncher.engine.sjhe.host.SJHEHost;
+
+/**
+ * Explicit bridge for attaching a real Android Surface to an initialized SJHE
+ * platform module. This class does not create a Surface or start the engine.
+ *
+ * The caller that owns the Surface must call detachSurface before the Surface
+ * is destroyed. Native code holds its own ANativeWindow reference until detach.
+ */
+public final class SJHESurfaceBridge {
+    public static final int STATUS_OK = 0;
+    public static final int STATUS_INVALID_ARGUMENT = 1;
+    public static final int STATUS_INVALID_STATE = 2;
+    public static final int STATUS_UNSUPPORTED = 3;
+    public static final int STATUS_WINDOW_ACQUISITION_FAILED = 4;
+
+    private SJHESurfaceBridge() {}
+
+    /** Attaches a valid Surface after SJHERuntimeCoordinator.start(). */
+    public static synchronized int attachSurface(Surface surface) {
+        if (surface == null || !surface.isValid()) return STATUS_INVALID_ARGUMENT;
+        if (SJHEHost.getState() == SJHEHost.STATE_UNAVAILABLE) {
+            return STATUS_INVALID_STATE;
+        }
+        return nativeAttachSurface(surface);
+    }
+
+    /**
+     * Detaches the native window reference. Call from the Surface owner's
+     * surfaceDestroyed callback before the Java Surface becomes invalid.
+     */
+    public static synchronized int detachSurface() {
+        return nativeDetachSurface();
+    }
+
+    private static native int nativeAttachSurface(Surface surface);
+    private static native int nativeDetachSurface();
+}
