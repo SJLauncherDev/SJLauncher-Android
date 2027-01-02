@@ -51,7 +51,7 @@ public final class SJHENativeLibraryProbe {
     public Result inspect(File nativeLibraryDirectory, String libraryName,
                           String[] supportedAbis) {
         if (libraryName == null || libraryName.trim().isEmpty()
-                || libraryName.contains("/") || libraryName.contains("\\\\")) {
+                || libraryName.contains("/") || libraryName.indexOf('\\\\') >= 0) {
             throw new IllegalArgumentException("A plain native library filename is required.");
         }
         if (nativeLibraryDirectory == null || supportedAbis == null) {
