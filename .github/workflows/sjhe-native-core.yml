@@ -30,6 +30,7 @@ on:
       - "app/src/main/jni/sjhe/host/src/sjhe_host_jni.cpp"
       - "app/src/main/jni/sjhe/platform/**"
       - "app/src/androidTest/java/com/eka/sjlauncher/engine/sjhe/SJHEPlatformProbeInstrumentedTest.java"
+      - "app/src/androidTest/java/com/eka/sjlauncher/engine/sjhe/SJHESurfaceBridgeInstrumentedTest.java"
       - "app/src/androidTest/java/com/eka/sjlauncher/engine/sjhe/host/SJHEHostInstrumentedTest.java"
       - "app/proguard-rules.pro"
       - ".github/workflows/sjhe-native-core.yml"
