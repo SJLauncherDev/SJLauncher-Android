@@ -148,8 +148,9 @@ jint native_gles_create_texture(JNIEnv* env, jclass, jint width, jint height,
     if (env == nullptr || width <= 0 || height <= 0 || pixels == nullptr
             || output == nullptr || env->GetArrayLength(output) < 1)
         return SJHE_EGL_INVALID_ARGUMENT;
-    const int64_t required = static_cast<int64_t>(width) * height * 4;
-    if (required <= 0 || required > env->GetArrayLength(pixels))
+    const int64_t pixel_count = static_cast<int64_t>(width) * height;
+    if (pixel_count <= 0 || pixel_count > 0x7fffffffLL / 4LL
+            || pixel_count * 4LL > env->GetArrayLength(pixels))
         return SJHE_EGL_INVALID_ARGUMENT;
     jbyte* data = env->GetByteArrayElements(pixels, nullptr);
     if (data == nullptr) return SJHE_EGL_INVALID_ARGUMENT;
