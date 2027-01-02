@@ -643,8 +643,6 @@ protected void onResume() {
                 ".local/horizon-client/26.3"
         ).getAbsolutePath();
 
-        final String installerCache =
-                getCacheDir().getAbsolutePath();
 
         btnPlay.setEnabled(false);
 
@@ -663,95 +661,31 @@ protected void onResume() {
 
             try {
 
-                boolean ready =
-                        dev.horizon.android.HorizonInstaller.isReady(
-                                installerHome
-                        );
+                File resourceDirectory = new File(installerHome);
+                if (!com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager
+                        .isInstalled(resourceDirectory)) {
+                    runOnUiThread(() -> dialog.update(
+                            "Preparing Horizon resources...",
+                            true,
+                            0f
+                    ));
 
-                if (!ready) {
-
-                    File installerDirectory = new File(installerHome);
-                    if (!installerDirectory.isDirectory()
-                            && !installerDirectory.mkdirs()) {
-                        throw new java.io.IOException(
-                                "Cannot create Horizon installer directory: "
-                                        + installerHome
-                        );
-                    }
-
-                    copyHorizonEngineData(installerDirectory, (copied, total) -> {
-                        boolean indeterminate = total <= 0;
-                        float progress = total > 0
-                                ? (float) copied / (float) total
-                                : 0f;
-                        runOnUiThread(() -> dialog.update(
-                                "Copying Horizon engine data...",
-                                indeterminate,
-                                progress
-                        ));
-                    });
-
-                    runOnUiThread(() ->
-                            dialog.update(
-                                    "Preparing Horizon Engine...",
+                    com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager.install(
+                            MainActivity.this,
+                            resourceDirectory,
+                            status -> runOnUiThread(() -> dialog.update(
+                                    status,
                                     true,
                                     0f
-                            )
+                            ))
                     );
+                }
 
-                    error =
-                            dev.horizon.android.HorizonInstaller.install(
-                                    installerHome,
-                                    installerCache,
-                                    (stageIndex, label, done, total) -> {
-
-                                        String status = label != null
-                                                ? label
-                                                : "Preparing Horizon Engine...";
-
-                                        boolean indeterminate =
-                                                total <= 0;
-
-                                        float progress = total > 0
-                                                ? (float) done / (float) total
-                                                : 0f;
-
-                                        runOnUiThread(() ->
-                                                dialog.update(
-                                                        status,
-                                                        indeterminate,
-                                                        progress
-                                                )
-                                        );
-                                    }
-                            );
-                   
-				   android.util.Log.e("SJHorizon",
-        "Native install error: " + error);
-
-boolean readyAfterInstall =
-        dev.horizon.android.HorizonInstaller.isReady(installerHome);
-
-android.util.Log.e("SJHorizon",
-        "Ready after install: " + readyAfterInstall);
-
-android.util.Log.e("SJHorizon",
-        "Installer home: " + installerHome);
-
-android.util.Log.e("SJHorizon",
-        "Installer cache: " + installerCache);
-                    
-                    if (error == null || error.trim().isEmpty()) {
-
-                        boolean installed =
-                                dev.horizon.android.HorizonInstaller.isReady(
-                                        installerHome
-                                );
-
-                        if (!installed) {
-                            error = "Horizon installation did not complete.";
-                        }
-                    }
+                if (!com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager
+                        .isInstalled(resourceDirectory)) {
+                    throw new java.io.IOException(
+                            "Horizon resource installation did not complete."
+                    );
                 }
 
             } catch (Throwable e) {
@@ -822,87 +756,8 @@ android.util.Log.e("SJHorizon",
                 : e.getMessage()));
     }
 }
-	
-    private interface HorizonCopyProgress {
-        void onProgress(long copiedBytes, long totalBytes);
-    }
 
-    private void copyHorizonEngineData(
-            File installerDirectory,
-            HorizonCopyProgress progress
-    ) throws java.io.IOException {
-
-        if (installerDirectory == null) {
-            throw new java.io.IOException(
-                    "Horizon installer directory is unavailable."
-            );
-        }
-
-        File archive = new File(installerDirectory, "engine-data.zip");
-
-        File partial = new File(
-                installerDirectory,
-                "engine-data.zip.host-partial"
-        );
-
-        try (
-                java.io.InputStream input =
-                        getAssets().open("engine-data.zip");
-                java.io.FileOutputStream output =
-                        new java.io.FileOutputStream(partial)
-        ) {
-            byte[] buffer = new byte[64 * 1024];
-            int count;
-            long copiedBytes = 0L;
-            long totalBytes = input.available();
-
-            if (progress != null) {
-                progress.onProgress(copiedBytes, totalBytes);
-            }
-
-            while ((count = input.read(buffer)) != -1) {
-                output.write(buffer, 0, count);
-                copiedBytes += count;
-                if (progress != null) {
-                    progress.onProgress(copiedBytes, totalBytes);
-                }
-            }
-
-            output.flush();
-            output.getFD().sync();
-
-        } catch (java.io.IOException error) {
-            //noinspection ResultOfMethodCallIgnored
-            partial.delete();
-            throw new java.io.IOException(
-                    "Could not copy Horizon engine-data.zip.",
-                    error
-            );
-        }
-
-        if (archive.exists() && !archive.delete()) {
-            //noinspection ResultOfMethodCallIgnored
-            partial.delete();
-            throw new java.io.IOException(
-                    "Could not replace the existing Horizon data archive."
-            );
-        }
-
-        if (!partial.renameTo(archive)) {
-            //noinspection ResultOfMethodCallIgnored
-            partial.delete();
-            throw new java.io.IOException(
-                    "Could not finalize Horizon engine-data.zip."
-            );
-        }
-
-        android.util.Log.i(
-                "SJHorizon",
-                "Horizon engine data copied to "
-                        + archive.getAbsolutePath()
-        );
-    }
-
+    
 private void startHorizonGame(
         File engineHome,
         File gameDirectory,
