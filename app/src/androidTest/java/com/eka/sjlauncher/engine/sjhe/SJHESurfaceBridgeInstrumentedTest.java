@@ -27,6 +27,14 @@ public final class SJHESurfaceBridgeInstrumentedTest {
     }
 
     @Test
+    public void nonPositiveSurfaceDimensionsAreRejected() {
+        assertEquals(SJHESurfaceBridge.STATUS_INVALID_ARGUMENT,
+                SJHESurfaceBridge.updateSurfaceSize(0, 720));
+        assertEquals(SJHESurfaceBridge.STATUS_INVALID_ARGUMENT,
+                SJHESurfaceBridge.updateSurfaceSize(1280, 0));
+    }
+
+    @Test
     public void detachWithoutAttachmentIsRejected() {
         if (!SJHEHost.load()) {
             throw new AssertionError("SJHE host native library failed to load: "
