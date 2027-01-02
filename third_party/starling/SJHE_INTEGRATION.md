@@ -68,3 +68,28 @@ third-party crates must be included in the dependency closure.
 Do not delete source files or third-party dependencies until the isolated
 bridge passes Cargo metadata, tests, and Android ARM64 compilation with the
 pruned tree. Preserve the upstream MIT license and all applicable notices.
+
+## Android native bridge loading
+
+The optional Android shared library is named `libsjhe_starling_bridge.so`.
+The CI workflow builds the ARM64 artifact for `aarch64-linux-android` and
+uploads it as `sjhe-starling-bridge-android-arm64`.
+
+To package a downloaded ARM64 artifact in an Android build, place it at:
+
+```
+app/src/main/jniLibs/arm64-v8a/libsjhe_starling_bridge.so
+```
+
+Android Gradle Plugin discovers this standard JNI library directory. The
+packaging configuration preserves the bridge ELF symbols. The Java class
+`SJHEStarlingNativeBridge` attempts to load the library and exposes an
+availability/status diagnostic through `SJHE_26_3_Adapter`. Missing native
+libraries are treated as unavailable, not as fatal startup errors.
+
+**Important limitation:** the current Rust library exports a C ABI metadata
+surface. It does not yet export JNI entry points, packet/session APIs, world
+services, or gameplay/rendering integration. Successful library loading is
+not proof of Minecraft 26.3 runtime compatibility. Those features require
+separate implementation and validation.
+
