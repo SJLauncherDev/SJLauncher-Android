@@ -23,8 +23,9 @@ public final class HorizonInstanceStorage {
      * The caller supplies the same path to installation and SJHE service lookup.
      */
     public static File getResourceDirectory(Context context, String gameVersion) {
-        if (context == null || gameVersion == null
-                || !gameVersion.matches("26\\\\.3|26\\\\.4|26\\\\.4\\\\.1")) {
+        if (context == null || !("26.3".equals(gameVersion)
+                || "26.4".equals(gameVersion)
+                || "26.4.1".equals(gameVersion))) {
             throw new IllegalArgumentException("Unsupported Horizon resource version.");
         }
         return new File(new File(getEngineHome(context),
