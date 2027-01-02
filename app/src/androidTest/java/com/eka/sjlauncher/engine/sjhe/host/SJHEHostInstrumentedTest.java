@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.eka.sjlauncher.engine.sjhe.SJHELibraryLoader;
+import com.eka.sjlauncher.engine.sjhe.SJHERuntimeCoordinator;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -23,6 +24,23 @@ public final class SJHEHostInstrumentedTest {
         assertNotNull("Selected ABI must be reported", result.abi);
         assertTrue("All planned libraries must be loaded", result.complete);
         assertEquals(9, result.loadedLibraries.size());
+    }
+
+
+    @Test
+    public void coordinatorJniRegistrationAndFailureRollbackWork() {
+        SJHERuntimeCoordinator.Config config = new SJHERuntimeCoordinator.Config(
+                "unsupported-test-version", 35,
+                false, 0, false, 0, 0, false, false,
+                0, false, false, 0, 0, 0, 0.0f);
+        assertEquals(SJHERuntimeCoordinator.STATUS_RUNTIME_ERROR,
+                SJHERuntimeCoordinator.start(config));
+        assertEquals(SJHERuntimeCoordinator.STATE_FAILED,
+                SJHERuntimeCoordinator.getState());
+        assertEquals(SJHERuntimeCoordinator.STATUS_OK,
+                SJHERuntimeCoordinator.shutdown());
+        assertEquals(SJHERuntimeCoordinator.STATE_STOPPED,
+                SJHERuntimeCoordinator.getState());
     }
 
     @Test
