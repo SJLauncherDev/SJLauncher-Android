@@ -6,6 +6,7 @@
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <android/native_window.h>
+#include <GLES2/gl2.h>
 #endif
 
 namespace {
@@ -18,6 +19,7 @@ uint32_t g_major = 0;
 uint32_t g_width = 0;
 uint32_t g_height = 0;
 bool g_current = false;
+bool g_frame_open = false;
 #endif
 }
 
@@ -110,6 +112,7 @@ sjhe_egl_status sjhe_egl_clear_current(void) {
     if (eglMakeCurrent(g_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT) != EGL_TRUE)
         return SJHE_EGL_INITIALIZATION_FAILED;
     g_current = false;
+    g_frame_open = false;
     return SJHE_EGL_OK;
 #endif
 }
@@ -130,6 +133,56 @@ sjhe_egl_status sjhe_egl_resize(uint32_t width, uint32_t height) {
     }
     g_width = actual_width > 0 ? static_cast<uint32_t>(actual_width) : width;
     g_height = actual_height > 0 ? static_cast<uint32_t>(actual_height) : height;
+    return SJHE_EGL_OK;
+#endif
+}
+
+sjhe_egl_status sjhe_egl_begin_frame(float red, float green, float blue, float alpha) {
+    if (red < 0.0f || red > 1.0f || green < 0.0f || green > 1.0f
+            || blue < 0.0f || blue > 1.0f || alpha < 0.0f || alpha > 1.0f)
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (g_display == EGL_NO_DISPLAY || g_context == EGL_NO_CONTEXT
+            || g_surface == EGL_NO_SURFACE || g_frame_open)
+        return SJHE_EGL_INVALID_STATE;
+    if (eglMakeCurrent(g_display, g_surface, g_surface, g_context) != EGL_TRUE)
+        return eglGetError() == EGL_CONTEXT_LOST ? SJHE_EGL_CONTEXT_LOST
+                                                 : SJHE_EGL_INITIALIZATION_FAILED;
+    g_current = true;
+    EGLint width = 0, height = 0;
+    if (eglQuerySurface(g_display, g_surface, EGL_WIDTH, &width) != EGL_TRUE
+            || eglQuerySurface(g_display, g_surface, EGL_HEIGHT, &height) != EGL_TRUE
+            || width <= 0 || height <= 0) {
+        return eglGetError() == EGL_CONTEXT_LOST ? SJHE_EGL_CONTEXT_LOST
+                                                 : SJHE_EGL_SURFACE_FAILED;
+    }
+    g_width = static_cast<uint32_t>(width);
+    g_height = static_cast<uint32_t>(height);
+    glViewport(0, 0, width, height);
+    glClearColor(red, green, blue, alpha);
+    glClear(GL_COLOR_BUFFER_BIT);
+    if (glGetError() != GL_NO_ERROR) return SJHE_EGL_INITIALIZATION_FAILED;
+    g_frame_open = true;
+    return SJHE_EGL_OK;
+#endif
+}
+
+sjhe_egl_status sjhe_egl_end_frame(void) {
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_frame_open || g_display == EGL_NO_DISPLAY || g_surface == EGL_NO_SURFACE)
+        return SJHE_EGL_INVALID_STATE;
+    if (eglSwapBuffers(g_display, g_surface) != EGL_TRUE) {
+        g_frame_open = false;
+        return eglGetError() == EGL_CONTEXT_LOST ? SJHE_EGL_CONTEXT_LOST
+                                                 : SJHE_EGL_SURFACE_FAILED;
+    }
+    g_frame_open = false;
     return SJHE_EGL_OK;
 #endif
 }
@@ -179,6 +232,7 @@ sjhe_egl_status sjhe_egl_destroy(void) {
             return SJHE_EGL_INITIALIZATION_FAILED;
     }
     g_current = false;
+    g_frame_open = false;
     if (g_surface != EGL_NO_SURFACE) eglDestroySurface(g_display, g_surface);
     if (g_context != EGL_NO_CONTEXT) eglDestroyContext(g_display, g_context);
     eglTerminate(g_display);
