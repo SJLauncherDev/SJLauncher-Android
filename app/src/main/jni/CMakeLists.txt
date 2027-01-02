@@ -120,7 +120,7 @@ target_compile_options(sjrenderer PRIVATE -Wall -Wextra)
 target_link_libraries(sjrenderer PRIVATE ${android_log_lib} ${android_dl_lib})
 target_link_libraries(sjlaunch PRIVATE sjrenderer)
 
-target_link_libraries(sjhe_host PRIVATE sjhe_runtime sjhe_renderer sjhe_platform sjhe_exec)
+target_link_libraries(sjhe_host PRIVATE sjhe_runtime sjhe_renderer sjhe_platform sjexec)
 
 add_library(sjawt SHARED awt/awt.c awt/awt_window.c awt/awt_util.c awt/awt_input.c awt/awt_clipboard.c awt/awt_mapper.c)
 target_compile_features(sjawt PRIVATE c_std_11)
