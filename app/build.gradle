@@ -385,3 +385,30 @@ tasks.register("auditDebugJniPackaging", Exec) {
                 "--report", report.absolutePath
     }
 }
+
+// Verify that all eight SJHE shared objects and their native dependencies are
+// present in the final APK under the correct ABI directory.
+tasks.register("auditDebugSjhePackaging", Exec) {
+    dependsOn("assembleDebug")
+    def apkFile = layout.buildDirectory.file("outputs/apk/debug/app-debug.apk")
+    def reportFile = layout.buildDirectory.file("reports/sjhe-apk-packaging/debug.md")
+    def readelf = new File(android.ndkDirectory,
+            "toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf")
+    doFirst {
+        File apk = apkFile.get().asFile
+        if (!apk.isFile()) {
+            throw new GradleException("Expected debug APK was not produced: ${apk}")
+        }
+        if (!readelf.isFile()) {
+            throw new GradleException("NDK llvm-readelf was not found: ${readelf}")
+        }
+        File report = reportFile.get().asFile
+        report.parentFile.mkdirs()
+        String target = sjTargetAbi ?: "universal"
+        commandLine "python3", rootProject.file("tools/audit_sjhe_apk.py").absolutePath,
+                "--apk", apk.absolutePath,
+                "--target-abi", target,
+                "--readelf", readelf.absolutePath,
+                "--report", report.absolutePath
+    }
+}
