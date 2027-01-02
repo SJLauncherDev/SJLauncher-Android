@@ -51,7 +51,6 @@ void test_invalid_layouts_and_indices() {
     mesh.attributes = attributes;
     mesh.attribute_count = 2u;
     CHECK(sjhe_mesh_validate(&mesh) == SJHE_MESH_INVALID_INDEX);
-    indices[2]; // Keep index data immutable in subsequent cases.
     attributes[1].offset_bytes = 15u;
     CHECK(sjhe_mesh_validate(&mesh) == SJHE_MESH_INVALID_LAYOUT);
     attributes[1].offset_bytes = 12u;
