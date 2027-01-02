@@ -118,6 +118,20 @@ set_target_properties(sjhe_resource PROPERTIES
     VISIBILITY_INLINES_HIDDEN YES
 )
 
+# --------------------------------------------------
+# SJ Horizon Engine - Exact-version Compatibility Bridge
+# Resolves registered compatibility slots; no game patching or runtime hooks.
+# --------------------------------------------------
+add_library(sjhe_compat SHARED sjhe/compat/src/sjhe_compat.cpp)
+target_include_directories(sjhe_compat PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/compat/include)
+target_compile_features(sjhe_compat PRIVATE cxx_std_17)
+target_compile_options(sjhe_compat PRIVATE -Wall -Wextra -Werror)
+set_target_properties(sjhe_compat PROPERTIES
+    OUTPUT_NAME "sjhe_compat"
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+)
+
 # GLFW Android Surface backend + SJExec EGL/Vulkan provider.
 # GLFW remains a pinned upstream submodule; SJExec is ported in-tree.
 # --------------------------------------------------
