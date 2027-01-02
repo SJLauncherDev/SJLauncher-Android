@@ -19,7 +19,7 @@ implemented or that Minecraft gameplay is available.
 | 02 | Android Host | `libsjhe_host.so` | JNI boundary, Android process integration, native module coordination and safe lifecycle hand-off |
 | 03 | Runtime Integration | `libsjhe_runtime.so` | Exact-version profile selection, runtime lifecycle boundary and future version-adapter dispatch |
 | 04 | Renderer Integration | `libsjhe_renderer.so` | Renderer API boundary, backend capability selection and renderer lifecycle coordination |
-| 05 | Platform Services | `libsjhe_platform.so` | Android window/surface, EGL/Vulkan platform handles, input and platform capability probes |
+| 05 | Platform Services | `libsjhe_platform.so` | Validated platform capability snapshots and borrowed native-window lifecycle; real probes and graphics handles remain future work |
 | 06 | Execution Services | `libsjhe_exec.so` | Native execution helpers and controlled interaction with existing execution infrastructure |
 | 07 | Resource Integration | `libsjhe_resource.so` | Resource discovery, validated resource access, registry bridge and cache coordination |
 | 08 | Compatibility Bridge | `libsjhe_compat.so` | Exact-version compatibility adapters and translation between stable SJHE contracts and version-specific behavior |
@@ -169,8 +169,8 @@ A module is not launch-ready solely because CMake produced a shared object.
 ## Implementation order
 
 1. Module 01 — complete core ABI tests and all-ABI build verification.
-2. Module 04 — add tests for backend selection, then real platform capability probes.
-3. Module 05 — define platform handle ownership and Android surface lifecycle.
+2. Module 04 — add tests for backend selection and lifecycle.
+3. Module 05 — implement real platform probes and EGL/Vulkan/native-window adapters against the current platform ABI.
 4. Module 02 — complete the Java/JNI facade and integrate core/platform safely.
 5. Module 06 — define the execution interface around existing `sjexec`.
 6. Module 07 — define the native resource bridge without duplicating Java validation.
@@ -194,5 +194,6 @@ passed those gates.
 - Renderer: C ABI, deterministic selector and backend preparation/release lifecycle exist; real platform probes, context creation and rendering are pending.
 - Host: C ABI lifecycle and Java/JNI facade exist; device-level load validation is pending.
 - Runtime: C ABI, exact-version profile registry for 26.3/26.4/26.4.1, and lifecycle boundary exist; functional game adapters and process attachment are not implemented.
-- Platform, execution wrapper, resource native bridge and compatibility native bridge: architecture mapped; implementation is pending or remains in existing code.
+- Platform: C ABI for validated capability snapshots and borrowed-window lifecycle exists; real Android probing, EGL/Vulkan handles and input integration are pending.
+- Execution wrapper, resource native bridge and compatibility native bridge: architecture mapped; implementation is pending or remains in existing code.
 - No gameplay parity or launch readiness is claimed.
