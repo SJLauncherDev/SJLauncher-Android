@@ -17,6 +17,35 @@ if(ANDROID)
 endif()
 
 # --------------------------------------------------
+# SJ Horizon Engine - Unified Native Core
+# This is the first native SJHE module. It exposes a stable C ABI and
+# deliberately has no dependency on host, renderer, runtime, or platform
+# modules. Gradle/AGP builds it for each configured Android ABI.
+# --------------------------------------------------
+
+add_library(
+    sjhe_core
+    SHARED
+    sjhe/core/src/sjhe_core.cpp
+)
+
+target_include_directories(
+    sjhe_core
+    PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/core/include
+)
+
+target_compile_features(sjhe_core PRIVATE cxx_std_17)
+target_compile_options(sjhe_core PRIVATE -Wall -Wextra -Werror)
+set_target_properties(
+    sjhe_core
+    PROPERTIES
+    OUTPUT_NAME "sjhe_core"
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+)
+
+# --------------------------------------------------
 # GLFW Android Surface backend + SJExec EGL/Vulkan provider.
 # GLFW remains a pinned upstream submodule; SJExec is ported in-tree.
 # --------------------------------------------------
