@@ -109,22 +109,43 @@ public final class SJHEResourceInstallationManager {
             verifyRequired(staging);
 
             report(main, progress, "Publishing Horizon resources...");
-            if (!destination.exists() && !destination.mkdir()) {
-                throw new IOException("Cannot create Horizon resource destination.");
-            }
-            mergeWithoutOverwrite(staging, destination);
-            verifyRequired(destination);
-
-            File marker = new File(destination, MARKER);
-            if (!marker.isFile()) {
-                try (FileOutputStream output = new FileOutputStream(marker)) {
-                    output.write("installed".getBytes("UTF-8"));
-                    output.flush();
-                    output.getFD().sync();
+            boolean destinationCreated = false;
+            if (!destination.exists()) {
+                if (!destination.mkdir()) {
+                    throw new IOException("Cannot create Horizon resource destination.");
                 }
+                destinationCreated = true;
+            } else if (!destination.isDirectory()) {
+                throw new IOException("Horizon resource destination is not a directory.");
             }
-            if (!isInstalled(destination)) {
-                throw new IOException("Horizon resource marker verification failed.");
+
+            Set<File> created = new HashSet<>();
+            try {
+                mergeWithoutOverwrite(staging, destination, created);
+                verifyRequired(destination);
+
+                File marker = new File(destination, MARKER);
+                if (!marker.exists()) {
+                    created.add(marker);
+                    try (FileOutputStream output = new FileOutputStream(marker)) {
+                        output.write("installed".getBytes("UTF-8"));
+                        output.flush();
+                        output.getFD().sync();
+                    }
+                } else if (!marker.isFile()) {
+                    throw new IOException("Horizon resource marker path is not a file.");
+                }
+                if (!isInstalled(destination)) {
+                    throw new IOException("Horizon resource marker verification failed.");
+                }
+            } catch (IOException error) {
+                rollbackCreated(created);
+                if (destinationCreated) {
+                    // The directory is removed only when it is still empty.
+                    //noinspection ResultOfMethodCallIgnored
+                    destination.delete();
+                }
+                throw error;
             }
         } finally {
             deleteRecursively(staging);
@@ -204,27 +225,51 @@ public final class SJHEResourceInstallationManager {
         }
     }
 
-    private static void mergeWithoutOverwrite(File source, File destination)
-            throws IOException {
+    private static void mergeWithoutOverwrite(File source, File destination,
+                                              Set<File> created) throws IOException {
         File[] children = source.listFiles();
         if (children == null) throw new IOException("Cannot read staged Horizon resources.");
         for (File child : children) {
             File target = new File(destination, child.getName());
+            String expectedPath = new File(destination.getCanonicalFile(),
+                    child.getName()).getAbsolutePath();
+            if (!target.getCanonicalPath().equals(expectedPath)) {
+                throw new IOException("Horizon resource destination contains a symbolic link.");
+            }
             if (child.isDirectory()) {
                 if (target.exists() && !target.isDirectory()) {
                     throw new IOException("Resource path conflicts with an existing file: " + child.getName());
                 }
-                if (!target.exists() && !target.mkdir()) {
-                    throw new IOException("Cannot create resource directory: " + child.getName());
+                if (!target.exists()) {
+                    if (!target.mkdir()) {
+                        throw new IOException("Cannot create resource directory: " + child.getName());
+                    }
+                    created.add(target);
                 }
-                mergeWithoutOverwrite(child, target);
+                mergeWithoutOverwrite(child, target, created);
             } else if (target.exists()) {
                 if (!target.isFile() || !sameContent(child, target)) {
                     throw new IOException("Existing resource differs: " + child.getName());
                 }
             } else {
+                created.add(target);
                 copy(child, target);
             }
+        }
+    }
+
+    private static void rollbackCreated(Set<File> created) {
+        File[] paths = created.toArray(new File[0]);
+        // Delete files before their parent directories.
+        java.util.Arrays.sort(paths, (a, b) ->
+                Integer.compare(b.getAbsolutePath().length(), a.getAbsolutePath().length()));
+        for (File path : paths) {
+            if (path.isDirectory()) {
+                File[] children = path.listFiles();
+                if (children != null && children.length != 0) continue;
+            }
+            //noinspection ResultOfMethodCallIgnored
+            path.delete();
         }
     }
 
