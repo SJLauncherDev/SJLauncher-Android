@@ -43,6 +43,11 @@ public final class SJHESurfaceBridge {
         return nativeMakeEglCurrent();
     }
 
+    /** Unbinds EGL on the same thread that made it current; call before detach. */
+    public static synchronized int clearEglCurrent() {
+        return nativeClearEglCurrent();
+    }
+
     /** Swaps the EGL window buffers on the thread that made the context current. */
     public static synchronized int swapEglBuffers() {
         return nativeSwapEglBuffers();
@@ -54,6 +59,7 @@ public final class SJHESurfaceBridge {
 
     private static native int nativeMakeEglCurrent();
     private static native int nativeSwapEglBuffers();
+    private static native int nativeClearEglCurrent();
     private static native int nativeAttachSurface(Surface surface);
     private static native int nativeDetachSurface();
     private static native int nativeUpdateSurfaceSize(int width, int height);
