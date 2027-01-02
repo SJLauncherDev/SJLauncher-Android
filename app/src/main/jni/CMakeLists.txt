@@ -18,29 +18,30 @@ endif()
 
 # --------------------------------------------------
 # SJ Horizon Engine - Unified Native Core
-# This is the first native SJHE module. It exposes a stable C ABI and
-# deliberately has no dependency on host, renderer, runtime, or platform
-# modules. Gradle/AGP builds it for each configured Android ABI.
 # --------------------------------------------------
-
-add_library(
-    sjhe_core
-    SHARED
-    sjhe/core/src/sjhe_core.cpp
-)
-
-target_include_directories(
-    sjhe_core
-    PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/core/include
-)
-
+add_library(sjhe_core SHARED sjhe/core/src/sjhe_core.cpp)
+target_include_directories(sjhe_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/core/include)
 target_compile_features(sjhe_core PRIVATE cxx_std_17)
 target_compile_options(sjhe_core PRIVATE -Wall -Wextra -Werror)
-set_target_properties(
-    sjhe_core
-    PROPERTIES
+set_target_properties(sjhe_core PROPERTIES
     OUTPUT_NAME "sjhe_core"
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+)
+
+# --------------------------------------------------
+# SJ Horizon Engine - Renderer Interface / Backend Selector
+# This module selects from externally probed capabilities. It does not yet
+# create Vulkan/GLES contexts or render frames.
+# --------------------------------------------------
+add_library(sjhe_renderer SHARED sjhe/renderer/src/sjhe_renderer.cpp)
+target_include_directories(sjhe_renderer PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/renderer/include
+)
+target_compile_features(sjhe_renderer PRIVATE cxx_std_17)
+target_compile_options(sjhe_renderer PRIVATE -Wall -Wextra -Werror)
+set_target_properties(sjhe_renderer PROPERTIES
+    OUTPUT_NAME "sjhe_renderer"
     CXX_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN YES
 )
@@ -69,145 +70,48 @@ target_compile_options(glfw PRIVATE -Wno-nullability-completeness)
 # --------------------------------------------------
 # SJ Launcher Native Launch Engine
 # --------------------------------------------------
-
-add_library(
-    sjlaunch
-    SHARED
-    SJNativeLauncher.cpp
-    SJContractBridge.cpp
-    RendererBridge.cpp
-)
-
-target_compile_features(
-    sjlaunch
-    PRIVATE
-    cxx_std_17
-)
-
-target_compile_options(
-    sjlaunch
-    PRIVATE
-    -Wall
-    -Wextra
-)
+add_library(sjlaunch SHARED SJNativeLauncher.cpp SJContractBridge.cpp RendererBridge.cpp)
+target_compile_features(sjlaunch PRIVATE cxx_std_17)
+target_compile_options(sjlaunch PRIVATE -Wall -Wextra)
 
 # --------------------------------------------------
 # SJ Launcher Native Runtime
 # --------------------------------------------------
-
-add_library(
-    sjruntime
-    SHARED
-    SJNativeRuntime.cpp
-)
-
-target_compile_features(
-    sjruntime
-    PRIVATE
-    cxx_std_17
-)
-
-target_compile_options(
-    sjruntime
-    PRIVATE
-    -Wall
-    -Wextra
-)
+add_library(sjruntime SHARED SJNativeRuntime.cpp)
+target_compile_features(sjruntime PRIVATE cxx_std_17)
+target_compile_options(sjruntime PRIVATE -Wall -Wextra)
 
 # --------------------------------------------------
 # Android System Libraries
 # --------------------------------------------------
-
-find_library(
-    android_log_lib
-    log
-)
-
-find_library(
-    android_dl_lib
-    dl
-)
+find_library(android_log_lib log)
+find_library(android_dl_lib dl)
 
 # --------------------------------------------------
 # Link Existing Native Libraries
 # --------------------------------------------------
-
-target_link_libraries(
-    sjlaunch
-    PRIVATE
-    ${android_log_lib}
-    ${android_dl_lib}
-    sjexec
-)
-
-target_link_libraries(
-    sjruntime
-    PRIVATE
-    ${android_log_lib}
-    ${android_dl_lib}
-)
+target_link_libraries(sjlaunch PRIVATE ${android_log_lib} ${android_dl_lib} sjexec)
+target_link_libraries(sjruntime PRIVATE ${android_log_lib} ${android_dl_lib})
 
 # --------------------------------------------------
-# SJ Launcher Renderer Foundation
-# Builds libsjrenderer.so independently so the existing
-# launcher/runtime JNI libraries remain unchanged.
+# Existing SJ Launcher Renderer Foundation (unchanged)
 # --------------------------------------------------
-
-add_library(
-    sjrenderer
-    STATIC
+add_library(sjrenderer STATIC
     renderer/RendererManager.cpp
     renderer/RendererDetector.cpp
     renderer/RendererLoader.cpp
 )
-
-set_target_properties(
-    sjrenderer
-    PROPERTIES POSITION_INDEPENDENT_CODE ON
-)
-
-target_include_directories(
-    sjrenderer
-    PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/renderer
-)
-
-target_compile_features(
-    sjrenderer
-    PRIVATE
-    cxx_std_17
-)
-
-target_compile_options(
-    sjrenderer
-    PRIVATE
-    -Wall
-    -Wextra
-)
-
-target_link_libraries(
-    sjrenderer
-    PRIVATE
-    ${android_log_lib}
-    ${android_dl_lib}
-)
-
-# Link renderer metadata into libsjlaunch.so. This avoids requiring
-# a separately loaded libsjrenderer.so in the Java launch process.
-target_link_libraries(
-    sjlaunch
-    PRIVATE
-    sjrenderer
-)
-
+set_target_properties(sjrenderer PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(sjrenderer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/renderer)
+target_compile_features(sjrenderer PRIVATE cxx_std_17)
+target_compile_options(sjrenderer PRIVATE -Wall -Wextra)
+target_link_libraries(sjrenderer PRIVATE ${android_log_lib} ${android_dl_lib})
+target_link_libraries(sjlaunch PRIVATE sjrenderer)
 
 # --------------------------------------------------
 # Mojo-compatible AWT bridge for Forge/NeoForge/OptiFine installers
 # --------------------------------------------------
-
-add_library(
-    sjawt
-    SHARED
+add_library(sjawt SHARED
     awt/awt.c
     awt/awt_window.c
     awt/awt_util.c
