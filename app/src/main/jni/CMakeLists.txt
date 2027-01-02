@@ -20,6 +20,7 @@ add_library(sjhe_renderer SHARED
     sjhe/renderer/src/sjhe_egl.cpp
     sjhe/renderer/src/sjhe_transform.cpp
     sjhe/renderer/src/sjhe_scene.cpp
+    sjhe/renderer/src/sjhe_mesh.cpp
 )
 target_include_directories(sjhe_renderer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/renderer/include)
 target_compile_features(sjhe_renderer PRIVATE cxx_std_17)
