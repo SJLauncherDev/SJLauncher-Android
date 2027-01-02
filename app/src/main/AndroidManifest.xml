@@ -193,10 +193,6 @@
             android:name=".QuiltInstallActivity"
             android:exported="false" />
 
-        <activity
-            android:name=".RustInstanceActivity"
-            android:exported="false" />
-
         <!-- Instances -->
         <activity
             android:name=".CreateInstanceActivity"
