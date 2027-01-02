@@ -174,6 +174,40 @@ jint native_gles_release_all(JNIEnv*, jclass) {
     return static_cast<jint>(sjhe_gles_release_all_resources());
 }
 
+jint native_gles_use_program(JNIEnv*, jclass, jint id) {
+    return static_cast<jint>(sjhe_gles_use_program(static_cast<uint32_t>(id)));
+}
+jint native_gles_bind_array_buffer(JNIEnv*, jclass, jint id) {
+    return static_cast<jint>(sjhe_gles_bind_array_buffer(static_cast<uint32_t>(id)));
+}
+jint native_gles_bind_element_buffer(JNIEnv*, jclass, jint id) {
+    return static_cast<jint>(sjhe_gles_bind_element_buffer(static_cast<uint32_t>(id)));
+}
+jint native_gles_set_vertex_attribute(JNIEnv*, jclass, jint location, jint components,
+        jint type, jboolean normalized, jint stride, jlong offset) {
+    if (location < 0 || stride < 0 || offset < 0) return SJHE_EGL_INVALID_ARGUMENT;
+    return static_cast<jint>(sjhe_gles_set_vertex_attribute(
+            static_cast<uint32_t>(location), static_cast<uint32_t>(components),
+            static_cast<uint32_t>(type), normalized == JNI_TRUE ? 1u : 0u,
+            static_cast<uint32_t>(stride), static_cast<uintptr_t>(offset)));
+}
+jint native_gles_draw_arrays(JNIEnv*, jclass, jint mode, jint first, jint count) {
+    if (first < 0 || count < 0) return SJHE_EGL_INVALID_ARGUMENT;
+    return static_cast<jint>(sjhe_gles_draw_arrays(
+            static_cast<uint32_t>(mode), first, static_cast<uint32_t>(count)));
+}
+jint native_gles_draw_elements(JNIEnv*, jclass, jint mode, jint count, jint type, jlong offset) {
+    if (count < 0 || offset < 0) return SJHE_EGL_INVALID_ARGUMENT;
+    return static_cast<jint>(sjhe_gles_draw_elements(
+            static_cast<uint32_t>(mode), static_cast<uint32_t>(count),
+            static_cast<uint32_t>(type), static_cast<uintptr_t>(offset)));
+}
+jint native_gles_bind_texture(JNIEnv*, jclass, jint id, jint unit) {
+    if (unit < 0) return SJHE_EGL_INVALID_ARGUMENT;
+    return static_cast<jint>(sjhe_gles_bind_texture_2d(
+            static_cast<uint32_t>(id), static_cast<uint32_t>(unit)));
+}
+
 jint native_clear_egl_current(JNIEnv*, jclass) {
     std::lock_guard<std::mutex> lock(g_surface_mutex);
     if (!g_egl_created) return SJHE_EGL_INVALID_STATE;
@@ -303,6 +337,20 @@ JNINativeMethod kSurfaceMethods[] = {
      reinterpret_cast<void*>(native_gles_delete_resource)},
     {const_cast<char*>("nativeGlesReleaseAll"), const_cast<char*>("()I"),
      reinterpret_cast<void*>(native_gles_release_all)},
+    {const_cast<char*>("nativeGlesUseProgram"), const_cast<char*>("(I)I"),
+     reinterpret_cast<void*>(native_gles_use_program)},
+    {const_cast<char*>("nativeGlesBindArrayBuffer"), const_cast<char*>("(I)I"),
+     reinterpret_cast<void*>(native_gles_bind_array_buffer)},
+    {const_cast<char*>("nativeGlesBindElementBuffer"), const_cast<char*>("(I)I"),
+     reinterpret_cast<void*>(native_gles_bind_element_buffer)},
+    {const_cast<char*>("nativeGlesSetVertexAttribute"), const_cast<char*>("(IIIZIJ)I"),
+     reinterpret_cast<void*>(native_gles_set_vertex_attribute)},
+    {const_cast<char*>("nativeGlesDrawArrays"), const_cast<char*>("(III)I"),
+     reinterpret_cast<void*>(native_gles_draw_arrays)},
+    {const_cast<char*>("nativeGlesDrawElements"), const_cast<char*>("(IIIJ)I"),
+     reinterpret_cast<void*>(native_gles_draw_elements)},
+    {const_cast<char*>("nativeGlesBindTexture"), const_cast<char*>("(II)I"),
+     reinterpret_cast<void*>(native_gles_bind_texture)},
 };
 
 JNINativeMethod kCoordinatorMethods[] = {
