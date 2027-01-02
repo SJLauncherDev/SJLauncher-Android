@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#071A2B"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/horizonBackButton"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:text="←  Back"
+        android:textColor="#38C9FF"
+        android:textSize="16sp"
+        android:clickable="true"
+        android:focusable="true" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Create Horizon Instance"
+        android:textColor="#D9F4FF"
+        android:textSize="25sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Create an isolated game directory for SJ Horizon Engine."
+        android:textColor="#A9C5D5"
+        android:textSize="14sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:text="Instance name"
+        android:textColor="#38C9FF"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/horizonInstanceName"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_edit_instance_field"
+        android:hint="My Horizon Instance"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:singleLine="true"
+        android:textColor="#D9F4FF"
+        android:textColorHint="#7893A5"
+        android:inputType="textCapSentences" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:text="Minecraft version"
+        android:textColor="#38C9FF"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/horizonMinecraftVersion"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_edit_instance_field"
+        android:hint="26.3"
+        android:inputType="text"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:singleLine="true"
+        android:text="26.3"
+        android:textColor="#D9F4FF"
+        android:textColorHint="#7893A5" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:text="Loader: Vanilla"
+        android:textColor="#A9C5D5"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/horizonInstanceStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Note: creating an instance does not enable native launch. Horizon profile support is still under validation."
+        android:textColor="#FFC66D"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/horizonCreateButton"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="28dp"
+        android:background="@drawable/bg_instance_button"
+        android:backgroundTint="@null"
+        android:text="CREATE HORIZON INSTANCE"
+        android:textAllCaps="false"
+        android:textColor="#D8F3FF"
+        android:textSize="15sp" />
+
+</LinearLayout>
