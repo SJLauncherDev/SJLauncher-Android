@@ -176,6 +176,30 @@ public class SJHEResourceInstallationManagerTest {
         }
     }
 
+    @Test
+    public void rejectsSymbolicLinkDestinationRoot() throws Exception {
+        File source = tempDirectory();
+        File outside = tempDirectory();
+        File link = new File(outside.getParentFile(),
+                "sjhe-resource-root-link-" + System.nanoTime());
+        try {
+            write(new File(source, "resource.txt"), "data");
+            java.nio.file.Files.createSymbolicLink(link.toPath(), outside.toPath());
+            try {
+                SJHEResourceInstallationManager.mergeWithoutOverwrite(
+                        source, link, new java.util.HashSet<File>());
+                fail("A symbolic-link destination root must be rejected.");
+            } catch (IOException expected) {
+                assertTrue(expected.getMessage().contains("symbolic link"));
+            }
+            assertFalse(new File(outside, "resource.txt").exists());
+        } finally {
+            deleteRecursively(source);
+            deleteRecursively(outside);
+            if (link.exists()) link.delete();
+        }
+    }
+
     private static byte[] zip(String... pairs) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
