@@ -309,7 +309,7 @@ sjhe_egl_status sjhe_gles_create_texture_rgba(
             || width > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())
             || height > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())
             || static_cast<uint64_t>(width) * height
-                    > static_cast<uint64_t>(std::numeric_limits<GLsizei>::max()) / 4u)
+                    > static_cast<uint64_t>(std::numeric_limits<int32_t>::max()) / 4u)
         return SJHE_EGL_INVALID_ARGUMENT;
 #if !defined(__ANDROID__)
     (void) rgba_pixels;
@@ -473,7 +473,7 @@ sjhe_egl_status sjhe_gles_set_vertex_attribute(
 sjhe_egl_status sjhe_gles_draw_arrays(
         uint32_t mode, int32_t first_vertex, uint32_t vertex_count) {
     if (!sjhe_valid_draw_mode(mode) || first_vertex < 0 || vertex_count == 0u
-            || vertex_count > static_cast<uint32_t>(std::numeric_limits<GLsizei>::max()))
+            || vertex_count > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
         return SJHE_EGL_INVALID_ARGUMENT;
 #if !defined(__ANDROID__)
     return SJHE_EGL_UNSUPPORTED;
@@ -492,7 +492,7 @@ sjhe_egl_status sjhe_gles_draw_arrays(
 sjhe_egl_status sjhe_gles_draw_elements(
         uint32_t mode, uint32_t index_count, uint32_t index_type, uintptr_t index_offset) {
     if (!sjhe_valid_draw_mode(mode) || index_count == 0u
-            || index_count > static_cast<uint32_t>(std::numeric_limits<GLsizei>::max())
+            || index_count > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())
             || (index_type != 0x1401u && index_type != 0x1403u))
         return SJHE_EGL_INVALID_ARGUMENT;
 #if !defined(__ANDROID__)
