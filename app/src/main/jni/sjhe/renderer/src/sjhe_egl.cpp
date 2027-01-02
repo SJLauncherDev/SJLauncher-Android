@@ -3,6 +3,7 @@
 #include <mutex>
 #include <limits>
 #include <unordered_set>
+#include <unordered_map>
 
 #if defined(__ANDROID__)
 #include <EGL/egl.h>
@@ -25,7 +26,7 @@ bool g_current = false;
 bool g_frame_open = false;
 std::unordered_set<GLuint> g_shaders;
 std::unordered_set<GLuint> g_programs;
-std::unordered_set<GLuint> g_buffers;
+std::unordered_map<GLuint, uint32_t> g_buffers;
 std::unordered_set<GLuint> g_textures;
 #endif
 }
@@ -294,7 +295,7 @@ sjhe_egl_status sjhe_gles_create_buffer(
         glDeleteBuffers(1, &buffer);
         return SJHE_EGL_INITIALIZATION_FAILED;
     }
-    g_buffers.insert(buffer);
+    g_buffers.emplace(buffer, size_bytes);
     *buffer_id = buffer;
     return SJHE_EGL_OK;
 #endif
@@ -376,7 +377,7 @@ sjhe_egl_status sjhe_gles_release_all_resources(void) {
         return SJHE_EGL_INVALID_STATE;
     for (GLuint id : g_programs) glDeleteProgram(id);
     for (GLuint id : g_shaders) glDeleteShader(id);
-    for (GLuint id : g_buffers) glDeleteBuffers(1, &id);
+    for (const auto& entry : g_buffers) { GLuint id = entry.first; glDeleteBuffers(1, &id); }
     for (GLuint id : g_textures) glDeleteTextures(1, &id);
     g_programs.clear();
     g_shaders.clear();
@@ -450,7 +451,12 @@ sjhe_egl_status sjhe_gles_set_vertex_attribute(
     if (!g_frame_open || eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
     GLint bound = 0;
     glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &bound);
-    if (bound == 0 || g_buffers.count(static_cast<uint32_t>(bound)) == 0u)
+    const auto buffer = g_buffers.find(static_cast<uint32_t>(bound));
+    const uint32_t scalar_bytes = (data_type == 0x1400u || data_type == 0x1401u) ? 1u
+            : ((data_type == 0x1402u || data_type == 0x1403u) ? 2u : 4u);
+    if (bound == 0 || buffer == g_buffers.end()
+            || offset_bytes > buffer->second
+            || static_cast<uint64_t>(components) * scalar_bytes > buffer->second - offset_bytes)
         return SJHE_EGL_INVALID_STATE;
     glVertexAttribPointer(location, static_cast<GLint>(components), data_type,
             normalized ? GL_TRUE : GL_FALSE, static_cast<GLsizei>(stride_bytes),
@@ -494,9 +500,13 @@ sjhe_egl_status sjhe_gles_draw_elements(
     GLint program = 0, element_buffer = 0;
     glGetIntegerv(GL_CURRENT_PROGRAM, &program);
     glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &element_buffer);
+    const auto index_buffer = g_buffers.find(static_cast<uint32_t>(element_buffer));
+    const uint32_t index_bytes = index_type == GL_UNSIGNED_BYTE ? 1u : 2u;
     if (program == 0 || g_programs.count(static_cast<uint32_t>(program)) == 0u
-            || element_buffer == 0
-            || g_buffers.count(static_cast<uint32_t>(element_buffer)) == 0u)
+            || element_buffer == 0 || index_buffer == g_buffers.end()
+            || index_offset > index_buffer->second
+            || static_cast<uint64_t>(index_count) * index_bytes
+                    > index_buffer->second - index_offset)
         return SJHE_EGL_INVALID_STATE;
     glDrawElements(mode, static_cast<GLsizei>(index_count), index_type,
             reinterpret_cast<const void*>(index_offset));
