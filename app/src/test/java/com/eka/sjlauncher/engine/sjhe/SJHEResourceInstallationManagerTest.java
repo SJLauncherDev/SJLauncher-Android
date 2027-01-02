@@ -1,0 +1,132 @@
+package com.eka.sjlauncher.engine.sjhe;
+
+import org.junit.Test;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+import static org.junit.Assert.*;
+
+public class SJHEResourceInstallationManagerTest {
+
+    @Test
+    public void extractsRequiredHorizonResources() throws Exception {
+        File destination = tempDirectory();
+        try {
+            byte[] archive = zip(
+                    "attributes.json", "{}",
+                    "registries.json", "{}",
+                    "data/example.txt", "resource");
+            SJHEResourceInstallationManager.extractArchive(
+                    new ByteArrayInputStream(archive), destination);
+            SJHEResourceInstallationManager.verifyRequired(destination);
+            assertTrue(new File(destination, "attributes.json").isFile());
+            assertTrue(new File(destination, "registries.json").isFile());
+            assertEquals("resource", read(new File(destination, "data/example.txt")));
+        } finally {
+            deleteRecursively(destination);
+        }
+    }
+
+    @Test
+    public void rejectsArchiveMissingRequiredResource() throws Exception {
+        File destination = tempDirectory();
+        try {
+            byte[] archive = zip("attributes.json", "{}");
+            SJHEResourceInstallationManager.extractArchive(
+                    new ByteArrayInputStream(archive), destination);
+            try {
+                SJHEResourceInstallationManager.verifyRequired(destination);
+                fail("Archive without registries.json must be rejected.");
+            } catch (IOException expected) {
+                assertTrue(expected.getMessage().contains("registries.json"));
+            }
+        } finally {
+            deleteRecursively(destination);
+        }
+    }
+
+    @Test
+    public void rejectsParentTraversalEntry() throws Exception {
+        File destination = tempDirectory();
+        File escaped = new File(destination.getParentFile(), "sjhe-test-escape.txt");
+        try {
+            byte[] archive = zip("../sjhe-test-escape.txt", "blocked");
+            try {
+                SJHEResourceInstallationManager.extractArchive(
+                        new ByteArrayInputStream(archive), destination);
+                fail("Traversal entry must be rejected.");
+            } catch (IOException expected) {
+                assertTrue(expected.getMessage().contains("Unsafe")
+                        || expected.getMessage().contains("escapes"));
+            }
+            assertFalse(escaped.exists());
+        } finally {
+            deleteRecursively(destination);
+            if (escaped.exists()) escaped.delete();
+        }
+    }
+
+    @Test
+    public void rejectsAbsoluteArchiveEntry() throws Exception {
+        File destination = tempDirectory();
+        try {
+            byte[] archive = zip("/tmp/sjhe-test-absolute.txt", "blocked");
+            try {
+                SJHEResourceInstallationManager.extractArchive(
+                        new ByteArrayInputStream(archive), destination);
+                fail("Absolute entry must be rejected.");
+            } catch (IOException expected) {
+                assertTrue(expected.getMessage().contains("Invalid"));
+            }
+        } finally {
+            deleteRecursively(destination);
+        }
+    }
+
+    private static byte[] zip(String... pairs) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
+            for (int i = 0; i < pairs.length; i += 2) {
+                zip.putNextEntry(new ZipEntry(pairs[i]));
+                zip.write(pairs[i + 1].getBytes("UTF-8"));
+                zip.closeEntry();
+            }
+        }
+        return bytes.toByteArray();
+    }
+
+    private static File tempDirectory() {
+        File directory = new File(System.getProperty("java.io.tmpdir"),
+                "sjhe-resource-test-" + System.nanoTime());
+        assertTrue(directory.mkdirs());
+        return directory;
+    }
+
+    private static String read(File file) throws IOException {
+        byte[] bytes = new byte[(int) file.length()];
+        try (java.io.FileInputStream input = new java.io.FileInputStream(file)) {
+            int offset = 0;
+            while (offset < bytes.length) {
+                int count = input.read(bytes, offset, bytes.length - offset);
+                if (count < 0) break;
+                offset += count;
+            }
+            return new String(bytes, 0, offset, "UTF-8");
+        }
+    }
+
+    private static void deleteRecursively(File file) {
+        if (file == null || !file.exists()) return;
+        File[] children = file.listFiles();
+        if (children != null) {
+            for (File child : children) deleteRecursively(child);
+        }
+        //noinspection ResultOfMethodCallIgnored
+        file.delete();
+    }
+}
