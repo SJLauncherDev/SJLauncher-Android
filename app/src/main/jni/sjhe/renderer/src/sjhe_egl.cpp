@@ -57,6 +57,7 @@ sjhe_egl_status sjhe_egl_create(uintptr_t borrowed_window, uint32_t gles_major) 
         EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
         EGL_RENDERABLE_TYPE, renderable,
         EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
+        EGL_DEPTH_SIZE, 24, EGL_STENCIL_SIZE, 8,
         EGL_NONE
     };
     EGLConfig config = nullptr;
@@ -580,6 +581,156 @@ sjhe_egl_status sjhe_gles_bind_material(uint32_t id,int32_t color_loc,int32_t sa
 std::lock_guard<std::mutex> lock(g_mutex);GLint p=0,units=0;glGetIntegerv(GL_CURRENT_PROGRAM,&p);glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS,&units);if(!g_frame_open||eglGetCurrentContext()!=g_context||static_cast<uint32_t>(p)!=id)return SJHE_EGL_INVALID_STATE;if(!g_programs.count(id)||unit>=static_cast<uint32_t>(units)||(texture&&!g_textures.count(texture)))return SJHE_EGL_INVALID_ARGUMENT;if(color_loc>=0)glUniform4fv(color_loc,1,rgba);if(sampler_loc>=0){glActiveTexture(GL_TEXTURE0+unit);glBindTexture(GL_TEXTURE_2D,texture);glUniform1i(sampler_loc,static_cast<GLint>(unit));}return glGetError()==GL_NO_ERROR?SJHE_EGL_OK:SJHE_EGL_INITIALIZATION_FAILED;
 #endif
 }
+
+sjhe_egl_status sjhe_gles_update_buffer(
+        uint32_t buffer_id, uint32_t offset_bytes, const void* data, uint32_t size_bytes) {
+    if (buffer_id == 0u || data == nullptr || size_bytes == 0u)
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_frame_open || eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
+    const auto found = g_buffers.find(buffer_id);
+    if (found == g_buffers.end()) return SJHE_EGL_INVALID_ARGUMENT;
+    if (offset_bytes > found->second || size_bytes > found->second - offset_bytes)
+        return SJHE_EGL_INVALID_ARGUMENT;
+    GLint previous = 0;
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &previous);
+    glBindBuffer(GL_ARRAY_BUFFER, buffer_id);
+    glBufferSubData(GL_ARRAY_BUFFER, static_cast<GLintptr>(offset_bytes),
+            static_cast<GLsizeiptr>(size_bytes), data);
+    const GLenum error = glGetError();
+    glBindBuffer(GL_ARRAY_BUFFER, static_cast<GLuint>(previous));
+    return error == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_get_buffer_size(uint32_t buffer_id, uint32_t* size_bytes) {
+    if (buffer_id == 0u || size_bytes == nullptr) return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    const auto found = g_buffers.find(buffer_id);
+    if (found == g_buffers.end()) return SJHE_EGL_INVALID_ARGUMENT;
+    *size_bytes = found->second;
+    return SJHE_EGL_OK;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_get_memory_stats(
+        uint32_t* buffer_count, uint64_t* buffer_bytes, uint32_t* texture_count) {
+    if (buffer_count == nullptr || buffer_bytes == nullptr || texture_count == nullptr)
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    uint64_t total = 0u;
+    for (const auto& entry : g_buffers) total += entry.second;
+    *buffer_count = static_cast<uint32_t>(g_buffers.size());
+    *buffer_bytes = total;
+    *texture_count = static_cast<uint32_t>(g_textures.size());
+    return SJHE_EGL_OK;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_update_texture_rgba(
+        uint32_t texture_id, uint32_t width, uint32_t height, const void* rgba_pixels) {
+    if (texture_id == 0u || width == 0u || height == 0u || rgba_pixels == nullptr
+            || width > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())
+            || height > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())
+            || static_cast<uint64_t>(width) * height >
+                    static_cast<uint64_t>(std::numeric_limits<int32_t>::max()) / 4u)
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (eglGetCurrentContext() != g_context || g_context == EGL_NO_CONTEXT)
+        return SJHE_EGL_INVALID_STATE;
+    if (g_textures.count(texture_id) == 0u) return SJHE_EGL_INVALID_ARGUMENT;
+    GLint previous = 0;
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &previous);
+    glBindTexture(GL_TEXTURE_2D, texture_id);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, static_cast<GLsizei>(width),
+            static_cast<GLsizei>(height), 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba_pixels);
+    const GLenum error = glGetError();
+    glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(previous));
+    return error == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_set_depth_state(
+        uint32_t enabled, uint32_t write_enabled, uint32_t compare_function) {
+    if (enabled > 1u || write_enabled > 1u ||
+            (compare_function != 0x0200u && compare_function != 0x0201u &&
+             compare_function != 0x0202u && compare_function != 0x0203u &&
+             compare_function != 0x0204u && compare_function != 0x0205u &&
+             compare_function != 0x0206u && compare_function != 0x0207u))
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_frame_open || eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
+    if (enabled) glEnable(GL_DEPTH_TEST); else glDisable(GL_DEPTH_TEST);
+    glDepthMask(write_enabled ? GL_TRUE : GL_FALSE);
+    glDepthFunc(compare_function);
+    return glGetError() == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_set_stencil_state(
+        uint32_t enabled, uint32_t compare_function, int32_t reference,
+        uint32_t compare_mask, uint32_t write_mask,
+        uint32_t stencil_fail, uint32_t depth_fail, uint32_t depth_pass) {
+    const auto valid_compare = [](uint32_t v) {
+        return v >= 0x0200u && v <= 0x0207u;
+    };
+    const auto valid_operation = [](uint32_t v) {
+        return v == 0u || v == 0x1E00u || v == 0x1E01u || v == 0x1E02u ||
+               v == 0x1E03u || v == 0x1E04u || v == 0x1E05u || v == 0x1E06u ||
+               v == 0x1E07u;
+    };
+    if (enabled > 1u || !valid_compare(compare_function) ||
+            !valid_operation(stencil_fail) || !valid_operation(depth_fail) ||
+            !valid_operation(depth_pass))
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    (void)reference; (void)compare_mask; (void)write_mask;
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_frame_open || eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
+    if (enabled) glEnable(GL_STENCIL_TEST); else glDisable(GL_STENCIL_TEST);
+    glStencilFunc(compare_function, reference, compare_mask);
+    glStencilMask(write_mask);
+    glStencilOp(stencil_fail, depth_fail, depth_pass);
+    return glGetError() == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_clear_depth_stencil(
+        uint32_t clear_depth, float depth, uint32_t clear_stencil, int32_t stencil_value) {
+    if (clear_depth > 1u || clear_stencil > 1u || !std::isfinite(depth) ||
+            depth < 0.0f || depth > 1.0f || (!clear_depth && !clear_stencil))
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    (void)stencil_value;
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_frame_open || eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
+    GLbitfield mask = 0u;
+    if (clear_depth) { glClearDepthf(depth); mask |= GL_DEPTH_BUFFER_BIT; }
+    if (clear_stencil) { glClearStencil(stencil_value); mask |= GL_STENCIL_BUFFER_BIT; }
+    glClear(mask);
+    return glGetError() == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
 sjhe_egl_status sjhe_egl_get_info(sjhe_egl_info* info) {
     if (info == nullptr || info->struct_size < sizeof(sjhe_egl_info))
         return SJHE_EGL_INVALID_ARGUMENT;
