@@ -99,6 +99,14 @@ public final class SJHEJsonResourceRegistryService
      * The lookup is read-only and returns the matching JSON node as text.
      */
     private static Object findNode(Object node, String identifier) throws JSONException {
+        return findNode(node, identifier, 0, new int[]{0});
+    }
+
+    private static Object findNode(Object node, String identifier,
+                                   int depth, int[] visited) throws JSONException {
+        if (depth > 64 || ++visited[0] > 100000) {
+            throw new JSONException("Registry JSON structure exceeds lookup limits.");
+        }
         if (node instanceof JSONObject) {
             JSONObject object = (JSONObject) node;
             if (identifier.equals(object.optString("id", null))) return object;
@@ -106,13 +114,13 @@ public final class SJHEJsonResourceRegistryService
 
             java.util.Iterator<String> keys = object.keys();
             while (keys.hasNext()) {
-                Object found = findNode(object.get(keys.next()), identifier);
+                Object found = findNode(object.get(keys.next()), identifier, depth + 1, visited);
                 if (found != null) return found;
             }
         } else if (node instanceof JSONArray) {
             JSONArray array = (JSONArray) node;
             for (int i = 0; i < array.length(); i++) {
-                Object found = findNode(array.get(i), identifier);
+                Object found = findNode(array.get(i), identifier, depth + 1, visited);
                 if (found != null) return found;
             }
         }
