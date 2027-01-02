@@ -657,6 +657,13 @@ public class InstanceSelectorActivity extends Activity {
             return;
         }
 
+        if (id.equals(prefs.getString("selected_instance_id", ""))) {
+            Toast.makeText(this,
+                    "Select another instance before deleting this one.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
         try {
             File root = new File(getFilesDir(), "horizon-instances").getCanonicalFile();
             File target = HorizonInstanceStorage.getInstanceDirectory(this, id).getCanonicalFile();
