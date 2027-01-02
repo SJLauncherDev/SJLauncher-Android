@@ -1,6 +1,10 @@
 package com.eka.sjlauncher;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.widget.EditText;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -443,13 +447,16 @@ public class InstanceSelectorActivity extends Activity {
             );
 
             if ("native".equals(storageType)) {
-
-                Toast.makeText(
-                        this,
-                        "Rust/Horizon instance settings will be added separately.",
-                        Toast.LENGTH_SHORT
-                ).show();
-
+                if ("Horizon".equalsIgnoreCase(
+                        instance.optString("engine", ""))) {
+                    openHorizonInstanceSettings(instance);
+                } else {
+                    Toast.makeText(
+                            this,
+                            "Settings for this native instance are not available yet.",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
             } else {
                 openEditInstance(name, type);
             }
@@ -538,6 +545,96 @@ public class InstanceSelectorActivity extends Activity {
         ).show();
 
         refreshInstances();
+    }
+
+    private void openHorizonInstanceSettings(JSONObject instance) {
+        String id = instance.optString("id", "").trim();
+        if (id.isEmpty()) {
+            Toast.makeText(this, "Invalid Horizon instance ID.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        EditText nameInput = new EditText(this);
+        nameInput.setSingleLine(true);
+        nameInput.setText(instance.optString("name", ""));
+        nameInput.setHint("Instance name");
+
+        EditText versionInput = new EditText(this);
+        versionInput.setSingleLine(true);
+        versionInput.setText(getInstanceVersion(instance));
+        versionInput.setHint("Minecraft version");
+        versionInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        int horizontal = dp(24);
+        content.setPadding(horizontal, dp(8), horizontal, 0);
+        content.addView(nameInput);
+        content.addView(versionInput);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Horizon Instance Settings")
+                .setView(content)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save", null)
+                .create();
+
+        dialog.setOnShowListener(ignored -> dialog.getButton(
+                AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = nameInput.getText().toString().trim();
+            String version = versionInput.getText().toString().trim();
+
+            if (name.isEmpty() || name.length() > 48) {
+                nameInput.setError("Enter a name (maximum 48 characters)");
+                return;
+            }
+            if (!version.matches("[0-9]+\\\\.[0-9]+(?:\\\\.[0-9]+)?")) {
+                versionInput.setError("Enter a version such as 26.3");
+                return;
+            }
+
+            try {
+                File directory = HorizonInstanceStorage.getInstanceDirectory(this, id);
+                File metadataFile = new File(directory, "instance.json");
+                if (!metadataFile.isFile()) {
+                    throw new java.io.IOException("Instance metadata not found");
+                }
+
+                JSONObject updated = readJsonFile(metadataFile);
+                if (updated == null || !id.equals(updated.optString("id", ""))) {
+                    throw new java.io.IOException("Instance metadata is invalid");
+                }
+
+                updated.put("name", name);
+                updated.put("minecraft_version", version);
+                updated.put("minecraftVersion", version);
+                updated.put("version", version);
+
+                File temporary = new File(directory, "instance.json.tmp");
+                byte[] bytes = updated.toString(2).getBytes(StandardCharsets.UTF_8);
+                try (FileOutputStream output = new FileOutputStream(temporary)) {
+                    output.write(bytes);
+                    output.flush();
+                    output.getFD().sync();
+                }
+                if (!temporary.renameTo(metadataFile)) {
+                    if (metadataFile.delete() && temporary.renameTo(metadataFile)) {
+                        // Metadata replacement completed.
+                    } else {
+                        throw new java.io.IOException("Could not save instance metadata");
+                    }
+                }
+
+                Toast.makeText(this, "Horizon instance updated.", Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+                refreshInstances();
+            } catch (Exception error) {
+                Toast.makeText(this, "Save failed: " + error.getMessage(),
+                        Toast.LENGTH_LONG).show();
+            }
+        }));
+
+        dialog.show();
     }
 
     private void openEditInstance(String name, String type) {
