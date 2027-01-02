@@ -21,7 +21,8 @@ sjhe_scene_graph_status world(Node* n,float* out,unsigned depth) {
 }
 extern "C" {
 sjhe_scene_graph_status sjhe_scene_graph_create_node(const sjhe_scene_object* local,sjhe_scene_node_id* out) {
-    if(!local||!out||sjhe_scene_object_build_model(local,(float[16]){})!=SJHE_TRANSFORM_OK)
+    float validation[16];
+    if(!local||!out||sjhe_scene_object_build_model(local,validation)!=SJHE_TRANSFORM_OK)
         return SJHE_SCENE_GRAPH_INVALID_ARGUMENT;
     std::lock_guard<std::mutex> lock(graph_mutex);
     for(auto& n:nodes) if(!n.used) { n.used=true;n.id=next_id++;if(!next_id)next_id=1;
