@@ -71,7 +71,7 @@ target_include_directories(sjhe_host PRIVATE
 )
 target_compile_features(sjhe_host PRIVATE cxx_std_17)
 target_compile_options(sjhe_host PRIVATE -Wall -Wextra -Werror)
-target_link_libraries(sjhe_host PRIVATE sjhe_core)
+target_link_libraries(sjhe_host PRIVATE sjhe_core android)
 set_target_properties(sjhe_host PROPERTIES
     OUTPUT_NAME "sjhe_host"
     CXX_VISIBILITY_PRESET hidden
