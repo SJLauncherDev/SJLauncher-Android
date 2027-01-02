@@ -79,7 +79,6 @@ jobs:
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
           test -x "$SDKMANAGER"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          "$SDK_ROOT/ndk/29.0.14206865/README.md" >/dev/null 2>&1 || true
           mkdir -p "$HOME/.android"
           touch "$HOME/.android/repositories.cfg"
           set +o pipefail
