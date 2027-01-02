@@ -122,6 +122,60 @@ public class SJHEResourceInstallationManagerTest {
         }
     }
 
+    @Test
+    public void rollbackRemovesOnlyNewlyCreatedResources() throws Exception {
+        File root = tempDirectory();
+        File nested = new File(root, "new-directory");
+        File created = new File(nested, "new-resource.txt");
+        try {
+            assertTrue(nested.mkdir());
+            assertTrue(created.createNewFile());
+            java.util.Set<File> createdPaths = new java.util.HashSet<>();
+            createdPaths.add(nested);
+            createdPaths.add(created);
+
+            SJHEResourceInstallationManager.rollbackCreated(createdPaths);
+
+            assertFalse(created.exists());
+            assertFalse(nested.exists());
+        } finally {
+            deleteRecursively(root);
+        }
+    }
+
+    @Test
+    public void rejectsSymbolicLinkInExistingDestination() throws Exception {
+        File source = tempDirectory();
+        File destination = tempDirectory();
+        File outside = new File(destination.getParentFile(),
+                "sjhe-resource-outside-" + System.nanoTime() + ".txt");
+        File link = new File(destination, "linked-resource.txt");
+        try {
+            write(new File(source, "linked-resource.txt"), "new");
+            write(outside, "keep");
+            java.nio.file.Files.createSymbolicLink(link.toPath(), outside.toPath());
+
+            try {
+                SJHEResourceInstallationManager.mergeWithoutOverwrite(
+                        source, destination, new java.util.HashSet<File>());
+                fail("A symbolic-link destination must be rejected.");
+            } catch (IOException expected) {
+                assertTrue(expected.getMessage().contains("symbolic link"));
+            }
+            assertEquals("keep", read(outside));
+        } finally {
+            deleteRecursively(source);
+            deleteRecursively(destination);
+            if (outside.exists()) outside.delete();
+        }
+    }
+
+    private static void write(File file, String value) throws IOException {
+        try (java.io.FileOutputStream output = new java.io.FileOutputStream(file)) {
+            output.write(value.getBytes("UTF-8"));
+        }
+    }
+
     private static byte[] zip(String... pairs) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
