@@ -17,7 +17,7 @@ implemented or that Minecraft gameplay is available.
 | --- | --- | --- | --- |
 | 01 | Unified Core | `libsjhe_core.so` | Stable engine identity, ABI/version reporting, lifecycle and common status contract |
 | 02 | Android Host | `libsjhe_host.so` | JNI boundary, Android process integration, native module coordination and safe lifecycle hand-off |
-| 03 | Runtime Integration | `libsjhe_runtime.so` | Game-runtime attachment, version adapter dispatch and runtime-facing integration |
+| 03 | Runtime Integration | `libsjhe_runtime.so` | Exact-version profile selection, runtime lifecycle boundary and future version-adapter dispatch |
 | 04 | Renderer Integration | `libsjhe_renderer.so` | Renderer API boundary, backend capability selection and renderer lifecycle coordination |
 | 05 | Platform Services | `libsjhe_platform.so` | Android window/surface, EGL/Vulkan platform handles, input and platform capability probes |
 | 06 | Execution Services | `libsjhe_exec.so` | Native execution helpers and controlled interaction with existing execution infrastructure |
@@ -115,7 +115,10 @@ shader translation and frame submission remain unimplemented.
 
 ## Runtime and compatibility subcomponents
 
-Module 03 may internally contain:
+Module 03 currently contains an exact-version profile registry and runtime
+lifecycle boundary. Its initial registered profiles are 26.3, 26.4 and 26.4.1.
+The current module does not attach to a game process, load game classes, or
+implement gameplay. Future internal components may include:
 - Runtime attachment and lifecycle coordinator
 - Game/runtime integration interface
 - Version adapter dispatch
