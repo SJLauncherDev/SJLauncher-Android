@@ -106,22 +106,6 @@ set_target_properties(sjhe_platform PROPERTIES
 )
 
 # --------------------------------------------------
-# SJ Horizon Engine - Execution Services adapter
-# Narrow C ABI over the existing sjexec target.
-# --------------------------------------------------
-add_library(sjhe_exec SHARED sjhe/exec/src/sjhe_exec.cpp)
-target_include_directories(sjhe_exec PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/exec/include)
-target_include_directories(sjhe_exec PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/sjexec/include)
-target_compile_features(sjhe_exec PRIVATE cxx_std_17)
-target_compile_options(sjhe_exec PRIVATE -Wall -Wextra -Werror)
-target_link_libraries(sjhe_exec PRIVATE sjexec)
-set_target_properties(sjhe_exec PROPERTIES
-    OUTPUT_NAME "sjhe_exec"
-    CXX_VISIBILITY_PRESET hidden
-    VISIBILITY_INLINES_HIDDEN YES
-)
-
-# --------------------------------------------------
 # GLFW Android Surface backend + SJExec EGL/Vulkan provider.
 # GLFW remains a pinned upstream submodule; SJExec is ported in-tree.
 # --------------------------------------------------
@@ -139,6 +123,23 @@ add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/sjexec" "${CMAKE_CURRENT_BINARY_DI
 # Mojo GLFW Android backend expects the MojoExec target name/API.
 # SJExec provides the compatible implementation used by this launcher.
 add_library(mojoexec ALIAS sjexec)
+
+# --------------------------------------------------
+# SJ Horizon Engine - Execution Services adapter
+# Narrow C ABI over the existing sjexec target.
+# --------------------------------------------------
+add_library(sjhe_exec SHARED sjhe/exec/src/sjhe_exec.cpp)
+target_include_directories(sjhe_exec PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/exec/include)
+target_include_directories(sjhe_exec PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/sjexec/include)
+target_compile_features(sjhe_exec PRIVATE cxx_std_17)
+target_compile_options(sjhe_exec PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(sjhe_exec PRIVATE sjexec)
+set_target_properties(sjhe_exec PROPERTIES
+    OUTPUT_NAME "sjhe_exec"
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+)
+
 add_subdirectory("${SJ_UPSTREAM_ROOT}/glfw" "${CMAKE_CURRENT_BINARY_DIR}/glfw")
 target_compile_options(glfw PRIVATE -Wno-nullability-completeness)
 
