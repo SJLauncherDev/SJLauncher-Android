@@ -23,6 +23,8 @@ public final class SJHEJsonResourceRegistryService
 
     private final String gameVersion;
     private final File resourceRoot;
+    private Object registriesDocument;
+    private Object attributesDocument;
 
     public SJHEJsonResourceRegistryService(String gameVersion, File resourceRoot) {
         if (gameVersion == null || gameVersion.trim().isEmpty()) {
@@ -60,7 +62,7 @@ public final class SJHEJsonResourceRegistryService
                 return new LookupResult(LookupResult.Status.INVALID_DATA, null);
             }
 
-            Object document = readJson(registries);
+            Object document = loadDocument(registries, false);
             Object registry = findNode(document, registryId);
             if (registry == null) {
                 return new LookupResult(LookupResult.Status.NOT_FOUND, null);
@@ -96,13 +98,23 @@ public final class SJHEJsonResourceRegistryService
             if (attributes.length() <= 0 || attributes.length() > MAX_JSON_BYTES) {
                 return new LookupResult(LookupResult.Status.INVALID_DATA, null);
             }
-            Object value = findNode(readJson(attributes), attributeId);
+            Object value = findNode(loadDocument(attributes, true), attributeId);
             return value == null
                     ? new LookupResult(LookupResult.Status.NOT_FOUND, null)
                     : new LookupResult(LookupResult.Status.FOUND, toJson(value));
         } catch (IOException | JSONException error) {
             return new LookupResult(LookupResult.Status.INVALID_DATA, null);
         }
+    }
+
+    private synchronized Object loadDocument(File file, boolean attributes)
+            throws IOException, JSONException {
+        Object cached = attributes ? attributesDocument : registriesDocument;
+        if (cached != null) return cached;
+        Object parsed = readJson(file);
+        if (attributes) attributesDocument = parsed;
+        else registriesDocument = parsed;
+        return parsed;
     }
 
     private static Object readJson(File file) throws IOException, JSONException {
