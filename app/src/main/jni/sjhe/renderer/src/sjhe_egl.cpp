@@ -212,7 +212,7 @@ sjhe_egl_status sjhe_egl_swap_buffers(void) {
 sjhe_egl_status sjhe_gles_create_shader(
         uint32_t shader_type, const char* source, uint32_t source_length, uint32_t* shader_id) {
     if (source == nullptr || source_length == 0u || shader_id == nullptr
-            || source_length > static_cast<uint32_t>(std::numeric_limits<GLint>::max()))
+            || source_length > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
         return SJHE_EGL_INVALID_ARGUMENT;
 #if !defined(__ANDROID__)
     return SJHE_EGL_UNSUPPORTED;
@@ -272,7 +272,7 @@ sjhe_egl_status sjhe_gles_create_buffer(
         uint32_t target, const void* data, uint32_t size_bytes, uint32_t usage,
         uint32_t* buffer_id) {
     if (buffer_id == nullptr || size_bytes == 0u || data == nullptr
-            || size_bytes > static_cast<uint32_t>(std::numeric_limits<GLsizeiptr>::max()))
+            || size_bytes > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
         return SJHE_EGL_INVALID_ARGUMENT;
 #if !defined(__ANDROID__)
     return SJHE_EGL_UNSUPPORTED;
@@ -303,7 +303,7 @@ sjhe_egl_status sjhe_gles_create_buffer(
 sjhe_egl_status sjhe_gles_create_texture_rgba(
         uint32_t width, uint32_t height, const void* rgba_pixels, uint32_t* texture_id) {
     if (width == 0u || height == 0u || texture_id == nullptr
-            || width > static_cast<uint32_t>(std::numeric_limits<GLsizei>::max())
+            || width > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())
             || height > static_cast<uint32_t>(std::numeric_limits<GLsizei>::max())
             || static_cast<uint64_t>(width) * height
                     > static_cast<uint64_t>(std::numeric_limits<GLsizei>::max()) / 4u)
@@ -388,13 +388,13 @@ sjhe_egl_status sjhe_gles_release_all_resources(void) {
 
 namespace {
 bool sjhe_valid_draw_mode(uint32_t mode) {
-    return mode == GL_POINTS || mode == GL_LINES || mode == GL_LINE_STRIP
-            || mode == GL_LINE_LOOP || mode == GL_TRIANGLES
-            || mode == GL_TRIANGLE_STRIP || mode == GL_TRIANGLE_FAN;
+    return mode == 0x0000u || mode == 0x0001u || mode == 0x0003u
+            || mode == 0x0002u || mode == 0x0004u || mode == 0x0005u
+            || mode == 0x0006u;
 }
 bool sjhe_valid_vertex_type(uint32_t type) {
-    return type == GL_BYTE || type == GL_UNSIGNED_BYTE || type == GL_SHORT
-            || type == GL_UNSIGNED_SHORT || type == GL_FLOAT;
+    return type == 0x1400u || type == 0x1401u || type == 0x1402u
+            || type == 0x1403u || type == 0x1406u;
 }
 }
 
