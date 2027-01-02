@@ -1,5 +1,7 @@
 #include "sjhe/host/sjhe_host.h"
 #include "sjhe/coordinator/sjhe_coordinator.h"
+#include "sjhe/renderer/sjhe_egl.h"
+#include "sjhe/renderer/sjhe_renderer.h"
 
 #include <jni.h>
 #include <android/native_window.h>
@@ -10,9 +12,14 @@ namespace {
 
 std::mutex g_surface_mutex;
 ANativeWindow* g_attached_window = nullptr;
+bool g_egl_created = false;
 
 jint release_attached_window_locked() {
     if (g_attached_window == nullptr) return 0;
+    if (g_egl_created) {
+        if (sjhe_egl_destroy() != SJHE_EGL_OK) return SJHE_EGL_INVALID_STATE;
+        g_egl_created = false;
+    }
     const sjhe_platform_state state = sjhe_platform_get_state();
     if (state == SJHE_PLATFORM_STATE_SURFACE_ATTACHED) {
         const sjhe_platform_status status = sjhe_platform_detach_window();
@@ -38,16 +45,50 @@ jint native_attach_surface(JNIEnv* env, jclass, jobject surface) {
         ANativeWindow_release(window);
         return static_cast<jint>(status);
     }
+    if (sjhe_renderer_get_active_backend() == SJHE_RENDER_BACKEND_OPENGL_ES) {
+        sjhe_platform_info platform_info{};
+        platform_info.struct_size = sizeof(platform_info);
+        if (sjhe_platform_get_info(&platform_info) != SJHE_PLATFORM_STATUS_OK) {
+            sjhe_platform_detach_window();
+            ANativeWindow_release(window);
+            return SJHE_PLATFORM_STATUS_INVALID_STATE;
+        }
+        const uint32_t major = platform_info.opengles_major >= 3u ? 3u : 2u;
+        const sjhe_egl_status egl_status = sjhe_egl_create(
+                reinterpret_cast<uintptr_t>(window), major);
+        if (egl_status != SJHE_EGL_OK) {
+            sjhe_platform_detach_window();
+            ANativeWindow_release(window);
+            return static_cast<jint>(egl_status);
+        }
+        g_egl_created = true;
+    }
     g_attached_window = window;
     return SJHE_PLATFORM_STATUS_OK;
+}
+
+jint native_make_egl_current(JNIEnv*, jclass) {
+    std::lock_guard<std::mutex> lock(g_surface_mutex);
+    if (!g_egl_created) return SJHE_EGL_INVALID_STATE;
+    return static_cast<jint>(sjhe_egl_make_current());
+}
+
+jint native_swap_egl_buffers(JNIEnv*, jclass) {
+    std::lock_guard<std::mutex> lock(g_surface_mutex);
+    if (!g_egl_created) return SJHE_EGL_INVALID_STATE;
+    return static_cast<jint>(sjhe_egl_swap_buffers());
 }
 
 jint native_update_surface_size(JNIEnv*, jclass, jint width, jint height) {
     if (width <= 0 || height <= 0) return SJHE_PLATFORM_STATUS_INVALID_ARGUMENT;
     std::lock_guard<std::mutex> lock(g_surface_mutex);
     if (g_attached_window == nullptr) return SJHE_PLATFORM_STATUS_INVALID_STATE;
-    return static_cast<jint>(sjhe_platform_update_surface_size(
+    const sjhe_platform_status status = sjhe_platform_update_surface_size(
+            static_cast<uint32_t>(width), static_cast<uint32_t>(height));
+    if (status != SJHE_PLATFORM_STATUS_OK) return static_cast<jint>(status);
+    if (g_egl_created) return static_cast<jint>(sjhe_egl_resize(
             static_cast<uint32_t>(width), static_cast<uint32_t>(height)));
+    return SJHE_PLATFORM_STATUS_OK;
 }
 
 jint native_detach_surface(JNIEnv*, jclass) {
@@ -139,6 +180,10 @@ JNINativeMethod kSurfaceMethods[] = {
      reinterpret_cast<void*>(native_detach_surface)},
     {const_cast<char*>("nativeUpdateSurfaceSize"), const_cast<char*>("(II)I"),
      reinterpret_cast<void*>(native_update_surface_size)},
+    {const_cast<char*>("nativeMakeEglCurrent"), const_cast<char*>("()I"),
+     reinterpret_cast<void*>(native_make_egl_current)},
+    {const_cast<char*>("nativeSwapEglBuffers"), const_cast<char*>("()I"),
+     reinterpret_cast<void*>(native_swap_egl_buffers)},
 };
 
 JNINativeMethod kCoordinatorMethods[] = {
