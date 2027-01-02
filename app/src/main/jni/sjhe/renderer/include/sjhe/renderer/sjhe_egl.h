@@ -73,7 +73,12 @@ SJHE_RENDERER_API sjhe_egl_status sjhe_gles_draw_elements(
         uint32_t mode, uint32_t index_count, uint32_t index_type, uintptr_t index_offset);
 SJHE_RENDERER_API sjhe_egl_status sjhe_gles_bind_texture_2d(uint32_t texture_id, uint32_t texture_unit);
 
-
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_get_uniform_location(uint32_t program_id, const char* name, int32_t* location);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_set_uniform_int(int32_t location, int32_t value);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_set_uniform_float(int32_t location, float value);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_set_uniform_vec(int32_t location, uint32_t components, const float* values);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_set_uniform_mat4(int32_t location, const float* values, uint32_t count);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_bind_material(uint32_t program_id, int32_t color_location, int32_t sampler_location, const float* rgba, uint32_t texture_id, uint32_t texture_unit);
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_get_info(sjhe_egl_info* info);
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_destroy(void);
 SJHE_RENDERER_API const char* sjhe_egl_status_string(sjhe_egl_status status);
