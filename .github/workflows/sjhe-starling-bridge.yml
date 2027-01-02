@@ -49,6 +49,8 @@ jobs:
           key: sjhe-starling-bridge-${{ runner.os }}-${{ hashFiles('third_party/starling/sjhe-bridge/Cargo.toml', 'third_party/starling/crates/horizon-core/Cargo.toml', 'third_party/starling/crates/horizon-protocol/Cargo.toml') }}
       - name: Run bridge contract tests
         run: cargo test --manifest-path third_party/starling/sjhe-bridge/Cargo.toml --all-targets
+      - name: Build host shared library
+        run: cargo build --manifest-path third_party/starling/sjhe-bridge/Cargo.toml
       - name: Check exported C ABI symbols
         shell: bash
         run: |
