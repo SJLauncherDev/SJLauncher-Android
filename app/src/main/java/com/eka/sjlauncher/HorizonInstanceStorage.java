@@ -32,6 +32,22 @@ public final class HorizonInstanceStorage {
                 ".local/horizon-client"), gameVersion);
     }
 
+    /**
+     * Creates the SJHE service bundle bound to this exact version's installed
+     * resource directory. Non-resource services remain fail-closed contracts.
+     */
+    public static com.eka.sjlauncher.engine.sjhe.SJHESharedEngineServices
+            getSharedEngineServices(Context context, String gameVersion) {
+        File resources = getResourceDirectory(context, gameVersion);
+        if (!com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager
+                .isInstalled(resources)) {
+            throw new IllegalStateException(
+                    "Horizon resources are missing or failed structural validation.");
+        }
+        return com.eka.sjlauncher.engine.sjhe.SJHEUnavailableServiceFactory
+                .create(gameVersion, resources);
+    }
+
     // Horizon installer cache
     public static File getEngineCache(Context context) {
         return new File(
