@@ -34,12 +34,20 @@ set_target_properties(sjhe_core PROPERTIES
 # This module selects from externally probed capabilities. It does not yet
 # create Vulkan/GLES contexts or render frames.
 # --------------------------------------------------
-add_library(sjhe_renderer SHARED\n    sjhe/renderer/src/sjhe_renderer.cpp\n    sjhe/renderer/src/sjhe_egl.cpp\n)
+add_library(sjhe_renderer SHARED
+    sjhe/renderer/src/sjhe_renderer.cpp
+    sjhe/renderer/src/sjhe_egl.cpp
+)
 target_include_directories(sjhe_renderer PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/renderer/include
 )
 target_compile_features(sjhe_renderer PRIVATE cxx_std_17)
-target_compile_options(sjhe_renderer PRIVATE -Wall -Wextra -Werror)\nif(ANDROID)\n    find_library(SJHE_EGL_LIBRARY EGL REQUIRED)\n    find_library(SJHE_GLES_LIBRARY GLESv2 REQUIRED)\n    target_link_libraries(sjhe_renderer PRIVATE ${SJHE_EGL_LIBRARY} ${SJHE_GLES_LIBRARY} android)\nendif()
+target_compile_options(sjhe_renderer PRIVATE -Wall -Wextra -Werror)
+if(ANDROID)
+    find_library(SJHE_EGL_LIBRARY EGL REQUIRED)
+    find_library(SJHE_GLES_LIBRARY GLESv2 REQUIRED)
+    target_link_libraries(sjhe_renderer PRIVATE ${SJHE_EGL_LIBRARY} ${SJHE_GLES_LIBRARY} android)
+endif()
 set_target_properties(sjhe_renderer PROPERTIES
     OUTPUT_NAME "sjhe_renderer"
     CXX_VISIBILITY_PRESET hidden
