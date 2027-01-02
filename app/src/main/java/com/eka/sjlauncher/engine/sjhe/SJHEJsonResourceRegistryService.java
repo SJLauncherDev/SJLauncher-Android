@@ -106,7 +106,7 @@ public final class SJHEJsonResourceRegistryService
                 content.append(buffer, 0, read);
             }
         }
-        JsonElement parsed = JsonParser.parseString(content.toString());
+        JsonElement parsed = SJHEJsonDocumentParser.parse(content.toString());
         if (parsed == null || (!parsed.isJsonObject() && !parsed.isJsonArray())) {
             throw new IOException("Resource JSON root must be an object or array.");
         }
