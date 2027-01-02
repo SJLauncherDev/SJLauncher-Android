@@ -10,6 +10,7 @@ add_executable(sjhe_native_tests
     sjexec_test_stub.cpp
     "${SJHE_ROOT}/sjhe/core/src/sjhe_core.cpp"
     "${SJHE_ROOT}/sjhe/host/src/sjhe_host.cpp"
+    "${SJHE_ROOT}/sjhe/coordinator/src/sjhe_coordinator.cpp"
     "${SJHE_ROOT}/sjhe/renderer/src/sjhe_renderer.cpp"
     "${SJHE_ROOT}/sjhe/platform/src/sjhe_platform.cpp"
     "${SJHE_ROOT}/sjhe/exec/src/sjhe_exec.cpp"
@@ -21,6 +22,7 @@ add_executable(sjhe_native_tests
 target_include_directories(sjhe_native_tests PRIVATE
     "${SJHE_ROOT}/sjhe/core/include"
     "${SJHE_ROOT}/sjhe/host/include"
+    "${SJHE_ROOT}/sjhe/coordinator/include"
     "${SJHE_ROOT}/sjhe/renderer/include"
     "${SJHE_ROOT}/sjhe/platform/include"
     "${SJHE_ROOT}/sjhe/exec/include"
