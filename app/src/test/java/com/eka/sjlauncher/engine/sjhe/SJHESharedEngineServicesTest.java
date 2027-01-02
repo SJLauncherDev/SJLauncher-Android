@@ -43,7 +43,7 @@ public class SJHESharedEngineServicesTest {
                 services.getRendering().initialize());
         assertEquals(SJHENetworkCompatibilityService.CompatibilityResult.Status.NOT_IMPLEMENTED,
                 services.getNetwork().checkProtocol(777).getStatus());
-        assertEquals(SJHEResourceRegistryService.LookupResult.Status.NOT_IMPLEMENTED,
+        assertEquals(SJHEResourceRegistryService.LookupResult.Status.RESOURCE_UNAVAILABLE,
                 services.getResources().lookup("minecraft:block", "minecraft:stone")
                         .getStatus());
     }
