@@ -217,11 +217,11 @@ public final class SJHEResourceInstallationManager {
     }
 
     static void verifyRequired(File directory) throws IOException {
-        for (String required : new String[]{"attributes.json", "registries.json"}) {
-            File file = new File(directory, required);
-            if (!file.isFile() || file.length() == 0) {
-                throw new IOException("Horizon archive is incomplete: " + required + " is missing.");
-            }
+        SJHEResourceSchemaValidator.Result result =
+                SJHEResourceSchemaValidator.validateDirectory(directory);
+        if (!result.isValid()) {
+            throw new IOException("Horizon resource validation failed: "
+                    + result.getDetail());
         }
     }
 
