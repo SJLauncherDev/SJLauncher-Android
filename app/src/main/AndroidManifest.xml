@@ -218,25 +218,6 @@
             android:name=".InstanceSettingsActivity"
             android:exported="false" />
 
-        <!-- Legacy Horizon Native Activity -->
-        <activity
-            android:name="dev.horizon.android.HorizonActivity"
-            android:exported="false"
-            android:launchMode="standard"
-            android:screenOrientation="sensorLandscape"
-            android:resizeableActivity="false"
-            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
-            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|density|screenSize|smallestScreenSize|layoutDirection|colorMode">
-
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="horizon_android" />
-
-            <meta-data
-                android:name="android.app.func_name"
-                android:value="starling_on_create" />
-        </activity>
-
         <!-- SJ Horizon / Starling Game Activity -->
         <activity
             android:name=".HorizonGameActivity"
