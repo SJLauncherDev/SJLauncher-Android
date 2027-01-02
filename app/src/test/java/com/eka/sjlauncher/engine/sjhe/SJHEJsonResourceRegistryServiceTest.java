@@ -55,7 +55,7 @@ public class SJHEJsonResourceRegistryServiceTest {
         File root = createDirectory();
         try {
             write(new File(root, "attributes.json"),
-                    "{\\"version\\":\\"26.3\\",\\"resource_format\\":7}");
+                    "{\"version\":\"26.3\",\"resource_format\":7}");
             SJHEJsonResourceRegistryService service =
                     new SJHEJsonResourceRegistryService("26.3", root);
 
