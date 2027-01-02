@@ -4,6 +4,7 @@ package com.eka.sjlauncher.engine.sjhe;
 public interface SJHEResourceRegistryService {
     String getGameVersion();
     LookupResult lookup(String registryId, String entryId);
+    LookupResult lookupAttribute(String attributeId);
 
     final class LookupResult {
         public enum Status {
