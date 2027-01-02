@@ -35,8 +35,19 @@ add_executable(sjhe_scene_tests
     "${SJHE_ROOT}/sjhe/renderer/src/sjhe_egl.cpp"
     "${SJHE_ROOT}/sjhe/renderer/src/sjhe_transform.cpp"
     "${SJHE_ROOT}/sjhe/renderer/src/sjhe_scene.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_mesh.cpp"
 )
 target_include_directories(sjhe_scene_tests PRIVATE "${SJHE_ROOT}/sjhe/renderer/include")
 target_compile_features(sjhe_scene_tests PRIVATE cxx_std_17)
 target_compile_options(sjhe_scene_tests PRIVATE -Wall -Wextra -Werror)
 add_test(NAME sjhe_scene_tests COMMAND sjhe_scene_tests)
+
+add_executable(sjhe_mesh_tests
+    sjhe_mesh_tests.cpp
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_egl.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_mesh.cpp"
+)
+target_include_directories(sjhe_mesh_tests PRIVATE "${SJHE_ROOT}/sjhe/renderer/include")
+target_compile_features(sjhe_mesh_tests PRIVATE cxx_std_17)
+target_compile_options(sjhe_mesh_tests PRIVATE -Wall -Wextra -Werror)
+add_test(NAME sjhe_mesh_tests COMMAND sjhe_mesh_tests)
