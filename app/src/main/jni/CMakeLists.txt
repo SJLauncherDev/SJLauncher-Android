@@ -53,9 +53,18 @@ set_target_properties(sjhe_renderer PROPERTIES
 add_library(sjhe_host SHARED
     sjhe/host/src/sjhe_host.cpp
     sjhe/host/src/sjhe_host_jni.cpp
+    sjhe/coordinator/src/sjhe_coordinator.cpp
 )
 target_include_directories(sjhe_host PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/host/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/coordinator/include
+)
+target_include_directories(sjhe_host PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/runtime/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/renderer/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/platform/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/exec/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/resource/include
 )
 target_include_directories(sjhe_host PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/core/include
@@ -210,6 +219,16 @@ target_compile_features(sjrenderer PRIVATE cxx_std_17)
 target_compile_options(sjrenderer PRIVATE -Wall -Wextra)
 target_link_libraries(sjrenderer PRIVATE ${android_log_lib} ${android_dl_lib})
 target_link_libraries(sjlaunch PRIVATE sjrenderer)
+
+# The host JNI boundary contains the runtime coordinator and therefore owns
+# the native dependency closure for the explicitly requested SJHE startup.
+target_link_libraries(sjhe_host PRIVATE
+    sjhe_runtime
+    sjhe_renderer
+    sjhe_platform
+    sjhe_exec
+    sjhe_resource
+)
 
 # --------------------------------------------------
 # Mojo-compatible AWT bridge for Forge/NeoForge/OptiFine installers
