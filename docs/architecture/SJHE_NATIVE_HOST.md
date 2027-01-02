@@ -81,7 +81,8 @@ Still required:
 - Inspect its dynamic dependency closure, including `libsjhe_core.so`.
 - Verify APK packaging and load order.
 - Add native lifecycle tests.
-- Add the Java/JNI facade and device-level load test.
+- Run the four-ABI CI workflow and inspect its result.
+- Verify APK packaging and load the JNI facade on an Android device.
 
 No Android build, native test, APK packaging test, or device load test is
 claimed by this source change. Native launch remains disabled.
