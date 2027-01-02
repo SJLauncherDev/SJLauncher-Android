@@ -9,6 +9,7 @@ on:
       - "app/src/main/jni/sjhe/renderer/**"
       - "app/src/main/jni/sjhe/host/**"
       - "app/src/main/jni/sjhe/runtime/**"
+      - "app/src/main/jni/sjhe/platform/**"
       - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/host/SJHEHost.java"
       - "app/proguard-rules.pro"
       - ".github/workflows/sjhe-native-core.yml"
@@ -67,11 +68,12 @@ jobs:
           SJHE_ABI: ${{ matrix.abi }}
         run: |
           set -euo pipefail
-          cmake --build "build/sjhe-core/${SJHE_ABI}" --target sjhe_core sjhe_renderer sjhe_host sjhe_runtime --parallel 2
+          cmake --build "build/sjhe-core/${SJHE_ABI}" --target sjhe_core sjhe_renderer sjhe_host sjhe_runtime sjhe_platform --parallel 2
           install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_core.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_core.so"
           install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_renderer.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_renderer.so"
           install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_host.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_host.so"
           install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_runtime.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_runtime.so"
+          install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_platform.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_platform.so"
 
       - name: Audit ELF architecture, SONAME, exports, and dependencies
         env:
@@ -98,13 +100,18 @@ jobs:
           "$readelf" -h "$runtime" > "build/sjhe-core/output/$abi/runtime-elf-header.txt"
           "$readelf" -d "$runtime" > "build/sjhe-core/output/$abi/runtime-dynamic.txt"
           "$nm" -D --defined-only "$runtime" > "build/sjhe-core/output/$abi/runtime-exports.txt"
+          platform="build/sjhe-core/output/$abi/libsjhe_platform.so"
+          test -s "$platform"
+          "$readelf" -h "$platform" > "build/sjhe-core/output/$abi/platform-elf-header.txt"
+          "$readelf" -d "$platform" > "build/sjhe-core/output/$abi/platform-dynamic.txt"
+          "$nm" -D --defined-only "$platform" > "build/sjhe-core/output/$abi/platform-exports.txt"
           renderer="build/sjhe-core/output/$abi/libsjhe_renderer.so"
           test -s "$renderer"
           "$readelf" -h "$renderer" > "build/sjhe-core/output/$abi/renderer-elf-header.txt"
           "$readelf" -d "$renderer" > "build/sjhe-core/output/$abi/renderer-dynamic.txt"
           "$nm" -D --defined-only "$renderer" > "build/sjhe-core/output/$abi/renderer-exports.txt"
 
-          for module in host renderer runtime; do
+          for module in host renderer runtime platform; do
             header="build/sjhe-core/output/$abi/${module}-elf-header.txt"
             case "$abi" in
               arm64-v8a)
@@ -149,7 +156,11 @@ jobs:
           grep -F 'Library soname: [libsjhe_renderer.so]' "build/sjhe-core/output/$abi/renderer-dynamic.txt"
           grep -F 'Library soname: [libsjhe_host.so]' "build/sjhe-core/output/$abi/host-dynamic.txt"
           grep -F 'Library soname: [libsjhe_runtime.so]' "build/sjhe-core/output/$abi/runtime-dynamic.txt"
+          grep -F 'Library soname: [libsjhe_platform.so]' "build/sjhe-core/output/$abi/platform-dynamic.txt"
           grep -F 'Shared library: [libsjhe_core.so]' "build/sjhe-core/output/$abi/runtime-dynamic.txt"
+          for symbol in sjhe_platform_get_abi_version sjhe_platform_initialize sjhe_platform_update_info sjhe_platform_get_info sjhe_platform_attach_window sjhe_platform_detach_window sjhe_platform_shutdown sjhe_platform_get_state sjhe_platform_status_string; do
+            grep -F "$symbol" "build/sjhe-core/output/$abi/platform-exports.txt"
+          done
           for symbol in sjhe_runtime_get_abi_version sjhe_runtime_select_profile sjhe_runtime_get_selected_profile sjhe_runtime_initialize sjhe_runtime_shutdown sjhe_runtime_get_state sjhe_runtime_status_string; do
             grep -F "$symbol" "build/sjhe-core/output/$abi/runtime-exports.txt"
           done
