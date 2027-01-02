@@ -7,9 +7,9 @@ import java.util.List;
 /**
  * Creates an explicitly unavailable service bundle for an exact version.
  *
- * This is integration scaffolding, not a gameplay, world, renderer, protocol,
- * or registry implementation. Every operation fails closed until a real
- * subsystem is implemented and validated.
+ * Gameplay, world, rendering, and network remain fail-closed contracts.
+ * Registry and attribute lookups use the supplied installed resource directory;
+ * without that directory they report RESOURCE_UNAVAILABLE.
  */
 public final class SJHEUnavailableServiceFactory {
     private SJHEUnavailableServiceFactory() { }
