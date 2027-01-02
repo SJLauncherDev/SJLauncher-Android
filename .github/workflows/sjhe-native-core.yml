@@ -1,4 +1,4 @@
-name: SJHE Native Core and Renderer CI
+name: SJHE Native Modules CI
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
       - "app/src/main/jni/CMakeLists.txt"
       - "app/src/main/jni/sjhe/core/**"
       - "app/src/main/jni/sjhe/renderer/**"
+      - "app/src/main/jni/sjhe/host/**"
       - ".github/workflows/sjhe-native-core.yml"
   pull_request:
     branches: [sjhe-native-host-migration]
@@ -55,14 +56,15 @@ jobs:
           set -euo pipefail
           cmake -S app/src/main/jni -B "build/sjhe-core/${SJHE_ABI}" -G Ninja             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"             -DANDROID_ABI="$SJHE_ABI"             -DANDROID_PLATFORM=android-26             -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build core and renderer modules
+      - name: Build core, renderer, and host modules
         env:
           SJHE_ABI: ${{ matrix.abi }}
         run: |
           set -euo pipefail
-          cmake --build "build/sjhe-core/${SJHE_ABI}" --target sjhe_core sjhe_renderer --parallel 2
+          cmake --build "build/sjhe-core/${SJHE_ABI}" --target sjhe_core sjhe_renderer sjhe_host --parallel 2
           install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_core.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_core.so"
           install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_renderer.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_renderer.so"
+          install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_host.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_host.so"
 
       - name: Audit ELF architecture, SONAME, exports, and dependencies
         env:
@@ -79,6 +81,11 @@ jobs:
           "$readelf" -h "$library" > "build/sjhe-core/output/$abi/elf-header.txt"
           "$readelf" -d "$library" > "build/sjhe-core/output/$abi/dynamic.txt"
           "$nm" -D --defined-only "$library" > "build/sjhe-core/output/$abi/exports.txt"
+          host="build/sjhe-core/output/$abi/libsjhe_host.so"
+          test -s "$host"
+          "$readelf" -h "$host" > "build/sjhe-core/output/$abi/host-elf-header.txt"
+          "$readelf" -d "$host" > "build/sjhe-core/output/$abi/host-dynamic.txt"
+          "$nm" -D --defined-only "$host" > "build/sjhe-core/output/$abi/host-exports.txt"
           renderer="build/sjhe-core/output/$abi/libsjhe_renderer.so"
           test -s "$renderer"
           "$readelf" -h "$renderer" > "build/sjhe-core/output/$abi/renderer-elf-header.txt"
@@ -106,6 +113,10 @@ jobs:
 
           grep -F 'Library soname: [libsjhe_core.so]' "build/sjhe-core/output/$abi/dynamic.txt"
           grep -F 'Library soname: [libsjhe_renderer.so]' "build/sjhe-core/output/$abi/renderer-dynamic.txt"
+          grep -F 'Library soname: [libsjhe_host.so]' "build/sjhe-core/output/$abi/host-dynamic.txt"
+          for symbol in sjhe_host_get_abi_version sjhe_host_get_info sjhe_host_initialize sjhe_host_shutdown sjhe_host_get_state sjhe_host_status_string; do
+            grep -F "$symbol" "build/sjhe-core/output/$abi/host-exports.txt"
+          done
           for symbol in sjhe_renderer_get_abi_version sjhe_renderer_select_backend sjhe_renderer_backend_name sjhe_renderer_status_string; do
             grep -F "$symbol" "build/sjhe-core/output/$abi/renderer-exports.txt"
           done
