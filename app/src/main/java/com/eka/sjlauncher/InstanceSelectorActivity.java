@@ -576,11 +576,22 @@ public class InstanceSelectorActivity extends Activity {
                 .setTitle("Horizon Instance Settings")
                 .setView(content)
                 .setNegativeButton("Cancel", null)
+                .setNeutralButton("Delete", null)
                 .setPositiveButton("Save", null)
                 .create();
 
-        dialog.setOnShowListener(ignored -> dialog.getButton(
-                AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+        dialog.setOnShowListener(ignored -> {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                new AlertDialog.Builder(this)
+                        .setTitle("Delete Horizon instance?")
+                        .setMessage("This permanently deletes this instance and its local worlds, saves, logs, and resource packs. This cannot be undone.")
+                        .setNegativeButton("Cancel", null)
+                        .setPositiveButton("Delete", (confirm, which) ->
+                                deleteHorizonInstance(instance))
+                        .show();
+            });
+
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String name = nameInput.getText().toString().trim();
             String version = versionInput.getText().toString().trim();
 
@@ -632,9 +643,77 @@ public class InstanceSelectorActivity extends Activity {
                 Toast.makeText(this, "Save failed: " + error.getMessage(),
                         Toast.LENGTH_LONG).show();
             }
-        }));
+            });
+        });
 
         dialog.show();
+    }
+
+    private void deleteHorizonInstance(JSONObject instance) {
+        String id = instance.optString("id", "").trim();
+        String name = instance.optString("name", "");
+        if (id.isEmpty()) {
+            Toast.makeText(this, "Invalid Horizon instance ID.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            File root = new File(getFilesDir(), "horizon-instances").getCanonicalFile();
+            File target = HorizonInstanceStorage.getInstanceDirectory(this, id).getCanonicalFile();
+            String rootPath = root.getPath() + File.separator;
+            if (!target.getPath().startsWith(rootPath)
+                    || !target.getName().equals(id)
+                    || !target.isDirectory()) {
+                throw new java.io.IOException("Instance folder validation failed");
+            }
+
+            if (!deleteTreeSafely(target, root)) {
+                throw new java.io.IOException("Could not completely delete instance data");
+            }
+
+            SharedPreferences.Editor editor = prefs.edit();
+            if (id.equals(prefs.getString("selected_instance_id", ""))
+                    || name.equals(prefs.getString("selected_instance", ""))) {
+                editor.remove("selected_instance");
+                editor.remove("selected_instance_id");
+                editor.remove("instance_version");
+                editor.remove("instance_type");
+                editor.remove("selected_engine");
+                editor.remove("selected_game_directory");
+                editor.remove("instance_java");
+                editor.remove("instance_renderer");
+                editor.remove("instance_shared_data");
+                editor.remove("jvm_arguments");
+                editor.remove("instance_control_layout");
+            }
+            editor.apply();
+
+            Toast.makeText(this, "Horizon instance deleted.", Toast.LENGTH_SHORT).show();
+            refreshInstances();
+        } catch (Exception error) {
+            Toast.makeText(this, "Delete failed: " + error.getMessage(),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private boolean deleteTreeSafely(File target, File allowedRoot) throws java.io.IOException {
+        File canonical = target.getCanonicalFile();
+        File root = allowedRoot.getCanonicalFile();
+        String rootPath = root.getPath() + File.separator;
+        if (!canonical.getPath().startsWith(rootPath)) {
+            throw new java.io.IOException("Refusing to delete outside Horizon instances");
+        }
+
+        if (canonical.isDirectory()) {
+            File[] children = canonical.listFiles();
+            if (children == null) {
+                throw new java.io.IOException("Cannot read instance directory");
+            }
+            for (File child : children) {
+                if (!deleteTreeSafely(child, root)) return false;
+            }
+        }
+        return canonical.delete();
     }
 
     private void openEditInstance(String name, String type) {
