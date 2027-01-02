@@ -1,7 +1,5 @@
 package com.eka.sjlauncher.engine.sjhe;
 
-import java.util.Locale;
-
 /**
  * Central backend-selection policy for SJ Horizon Engine.
  *
@@ -30,8 +28,6 @@ public final class SJHEBackendPolicy {
      */
     public static boolean supportsNativeProfile(String minecraftVersion, String loader) {
         if (minecraftVersion == null || minecraftVersion.trim().isEmpty()) return false;
-        String normalizedLoader = loader == null ? "vanilla"
-                : loader.trim().toLowerCase(Locale.ROOT);
         return false;
     }
 }
