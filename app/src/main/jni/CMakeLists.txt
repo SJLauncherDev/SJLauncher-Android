@@ -30,6 +30,9 @@ add_library(sjhe_renderer SHARED
     sjhe/renderer/src/sjhe_render_executor.cpp
     sjhe/renderer/src/sjhe_frustum.cpp
     sjhe/renderer/src/sjhe_chunk_renderer.cpp
+    sjhe/renderer/src/sjhe_chunk_mesh.cpp
+    sjhe/renderer/src/sjhe_chunk_mesh_cache.cpp
+    sjhe/renderer/src/sjhe_world_render_pipeline.cpp
 )
 target_include_directories(sjhe_renderer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/renderer/include)
 target_compile_features(sjhe_renderer PRIVATE cxx_std_17)
