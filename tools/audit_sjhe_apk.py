@@ -27,7 +27,7 @@ SJHE_LIBRARIES = (
     "libsjhe_compat.so",
 )
 # sjhe_exec is a thin adapter over the existing execution implementation.
-REQUIRED_SUPPORT_LIBRARIES = ("libsjexec.so",)
+REQUIRED_SUPPORT_LIBRARIES = ("libsjexec.so", "libc++_shared.so")
 ANDROID_SYSTEM_LIBRARIES = frozenset((
     "libc.so", "libm.so", "libdl.so", "liblog.so", "libandroid.so",
     "libEGL.so", "libGLESv1_CM.so", "libGLESv2.so", "libvulkan.so",
