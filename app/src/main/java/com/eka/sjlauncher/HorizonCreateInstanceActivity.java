@@ -109,13 +109,15 @@ public final class HorizonCreateInstanceActivity extends Activity {
             try {
                 HorizonInstanceStorage.prepareEngineDirectories(this);
                 File engineHome = HorizonInstanceStorage.getEngineHome(this);
+                File resourceDirectory = new File(
+                        engineHome, ".local/horizon-client/26.3");
                 com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager.install(
-                        this, engineHome,
+                        this, resourceDirectory,
                         message -> runOnUiThread(() ->
                                 statusText.setText(message)));
 
                 if (!com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager
-                        .isInstalled(engineHome)) {
+                        .isInstalled(resourceDirectory)) {
                     throw new java.io.IOException(
                             "Horizon resources failed verification.");
                 }
