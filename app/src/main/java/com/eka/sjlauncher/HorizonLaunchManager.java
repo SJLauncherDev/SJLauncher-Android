@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 
 import com.eka.sjlauncher.engine.sjhe.host.SJHELaunchContract;
+import com.eka.sjlauncher.engine.sjhe.host.SJHorizonNativeActivity;
 
 import java.io.File;
 import java.io.IOException;
@@ -50,7 +51,7 @@ public final class HorizonLaunchManager {
                 xuid
         );
 
-        Intent intent = new Intent(context, HorizonGameActivity.class);
+        Intent intent = new Intent(context, SJHorizonNativeActivity.class);
 
         try {
             SJHELaunchContract.applyRequiredPaths(
@@ -75,7 +76,7 @@ public final class HorizonLaunchManager {
             sessionFile.delete();
 
             throw new IOException(
-                    "Could not start the SJHE Horizon compatibility host.",
+                    "Could not start the SJHE native host.",
                     error
             );
         }
