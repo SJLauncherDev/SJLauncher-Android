@@ -166,6 +166,43 @@ void test_resource() {
     CHECK(sjhe_resource_remove("test.asset") == SJHE_RESOURCE_NOT_FOUND);
     CHECK(sjhe_resource_registry_count() == 0u);
 }
+
+void test_coordinator() {
+    CHECK(sjhe_coordinator_get_abi_version() == SJHE_COORDINATOR_ABI_VERSION);
+    sjhe_coordinator_config config{};
+    config.struct_size = sizeof(config);
+    config.game_version = "26.4.1";
+    config.platform.struct_size = sizeof(config.platform);
+    config.platform.android_api_level = 35;
+    config.platform.opengles_available = 1;
+    config.platform.opengles_major = 3;
+    config.platform.egl_available = 1;
+    config.platform.native_window_available = 1;
+    config.requested_backend = SJHE_RENDER_BACKEND_OPENGL_ES;
+    config.compatibility_available = 1;
+    config.execution.struct_size = sizeof(config.execution);
+    config.execution.force_gles_context = 1;
+    config.execution.override_major_version = 3;
+    config.execution.display_width = 1920;
+    config.execution.display_height = 1080;
+    config.execution.display_refresh_rate = 60.0f;
+
+    CHECK(sjhe_coordinator_start(&config) == SJHE_COORDINATOR_OK);
+    CHECK(sjhe_coordinator_get_state() == SJHE_COORDINATOR_RUNNING);
+    CHECK(sjhe_host_get_state() == SJHE_HOST_STATE_INITIALIZED);
+    CHECK(sjhe_runtime_get_state() == SJHE_RUNTIME_STATE_INITIALIZED);
+    CHECK(sjhe_platform_get_state() == SJHE_PLATFORM_STATE_READY);
+    CHECK(sjhe_renderer_get_state() == SJHE_RENDERER_STATE_PREPARED);
+    CHECK(sjhe_renderer_get_active_backend() == SJHE_RENDER_BACKEND_OPENGL_ES);
+
+    CHECK(sjhe_coordinator_shutdown() == SJHE_COORDINATOR_OK);
+    CHECK(sjhe_coordinator_get_state() == SJHE_COORDINATOR_STOPPED);
+    CHECK(sjhe_renderer_get_state() == SJHE_RENDERER_STATE_RELEASED);
+    CHECK(sjhe_platform_get_state() == SJHE_PLATFORM_STATE_SHUTDOWN);
+    CHECK(sjhe_runtime_get_state() == SJHE_RUNTIME_STATE_SHUTDOWN);
+    CHECK(sjhe_host_get_state() == SJHE_HOST_STATE_SHUTDOWN);
+}
+
 }
 
 int main() {
