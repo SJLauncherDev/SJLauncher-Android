@@ -92,7 +92,7 @@ public class SJHEResourceInstallationManagerTest {
     public void rejectsDuplicateArchiveEntry() throws Exception {
         File destination = tempDirectory();
         try {
-            byte[] archive = zip("attributes.json", "{}", "attributes.json", "{\"duplicate\":true}");
+            byte[] archive = duplicateEntryZip();
             try {
                 SJHEResourceInstallationManager.extractArchive(
                         new ByteArrayInputStream(archive), destination);
@@ -198,6 +198,20 @@ public class SJHEResourceInstallationManagerTest {
             deleteRecursively(outside);
             if (link.exists()) link.delete();
         }
+    }
+
+    private static byte[] duplicateEntryZip() throws IOException {
+        byte[] archive = zip("first.txt", "one", "other.txt", "two");
+        byte[] from = "other.txt".getBytes("UTF-8");
+        byte[] to = "first.txt".getBytes("UTF-8");
+        for (int i = 0; i <= archive.length - from.length; i++) {
+            boolean match = true;
+            for (int j = 0; j < from.length; j++) {
+                if (archive[i + j] != from[j]) { match = false; break; }
+            }
+            if (match) System.arraycopy(to, 0, archive, i, to.length);
+        }
+        return archive;
     }
 
     private static byte[] zip(String... pairs) throws IOException {
