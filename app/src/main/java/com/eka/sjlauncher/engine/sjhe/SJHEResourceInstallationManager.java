@@ -132,14 +132,23 @@ public final class SJHEResourceInstallationManager {
     }
 
     private static void extract(Context context, File destination) throws IOException {
+        try (InputStream raw = context.getAssets().open(ARCHIVE)) {
+            extractArchive(raw, destination);
+        }
+    }
+
+    // Package-private so archive safety rules can be exercised by local JVM tests.
+    static void extractArchive(InputStream archive, File destination) throws IOException {
+        if (archive == null || destination == null) {
+            throw new IOException("Horizon resource archive input is unavailable.");
+        }
         String root = destination.getCanonicalPath() + File.separator;
         Set<String> names = new HashSet<>();
         long unpacked = 0;
         int entries = 0;
         byte[] buffer = new byte[BUFFER_SIZE];
 
-        try (InputStream raw = context.getAssets().open(ARCHIVE);
-             ZipInputStream zip = new ZipInputStream(new BufferedInputStream(raw))) {
+        try (ZipInputStream zip = new ZipInputStream(new BufferedInputStream(archive))) {
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
                 if (++entries > MAX_ENTRIES) throw new IOException("Too many archive entries.");
