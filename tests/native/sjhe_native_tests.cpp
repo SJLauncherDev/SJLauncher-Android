@@ -79,6 +79,10 @@ void test_egl_contract() {
     CHECK(sjhe_egl_make_current() == SJHE_EGL_UNSUPPORTED);
     CHECK(sjhe_egl_clear_current() == SJHE_EGL_UNSUPPORTED);
     CHECK(sjhe_egl_resize(1280u, 720u) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_egl_begin_frame(0.1f, 0.2f, 0.3f, 1.0f) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_egl_end_frame() == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_egl_begin_frame(-0.1f, 0.2f, 0.3f, 1.0f) == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_egl_begin_frame(0.1f, 0.2f, 0.3f, 1.1f) == SJHE_EGL_INVALID_ARGUMENT);
     CHECK(sjhe_egl_swap_buffers() == SJHE_EGL_UNSUPPORTED);
     CHECK(sjhe_egl_get_info(&info) == SJHE_EGL_UNSUPPORTED);
     CHECK(sjhe_egl_destroy() == SJHE_EGL_UNSUPPORTED);
