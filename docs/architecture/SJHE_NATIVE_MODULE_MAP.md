@@ -164,7 +164,7 @@ A module is not launch-ready solely because CMake produced a shared object.
 1. Module 01 — complete core ABI tests and all-ABI build verification.
 2. Module 04 — add tests for backend selection, then real platform capability probes.
 3. Module 05 — define platform handle ownership and Android surface lifecycle.
-4. Module 02 — introduce the JNI host boundary and integrate core/platform safely.
+4. Module 02 — complete the Java/JNI facade and integrate core/platform safely.
 5. Module 06 — define the execution interface around existing `sjexec`.
 6. Module 07 — define the native resource bridge without duplicating Java validation.
 7. Module 08 — implement and test exact-version adapters against real resource/runtime fixtures.
@@ -185,5 +185,5 @@ passed those gates.
 
 - Core: source and CMake target exist; full ABI/build/runtime verification is pending.
 - Renderer: C ABI and deterministic selector exist; real probing and rendering are pending.
-- Host, runtime, platform, execution wrapper, resource native bridge and compatibility native bridge: architecture mapped; implementation is pending or remains in existing code.
+- Host: C ABI lifecycle coordinator implemented and linked to core; Java/JNI facade and device validation remain pending.\n- Runtime, platform, execution wrapper, resource native bridge and compatibility native bridge: architecture mapped; implementation is pending or remains in existing code.
 - No gameplay parity or launch readiness is claimed.
