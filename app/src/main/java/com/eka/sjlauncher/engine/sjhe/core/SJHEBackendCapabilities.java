@@ -2,9 +2,10 @@ package com.eka.sjlauncher.engine.sjhe.core;
 
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
-/** Explicit capability declaration; unknown profiles are never assumed supported. */
+/** Immutable, explicit capability declaration; unknown profiles are never assumed supported. */
 public final class SJHEBackendCapabilities {
     private final boolean available;
     private final Set<String> profiles;
@@ -14,8 +15,8 @@ public final class SJHEBackendCapabilities {
     public SJHEBackendCapabilities(boolean available, Set<String> profiles,
                                    Set<String> graphicsApis, String unavailableReason) {
         this.available = available;
-        this.profiles = immutableCopy(profiles);
-        this.graphicsApis = immutableCopy(graphicsApis);
+        this.profiles = normalizeProfiles(profiles);
+        this.graphicsApis = normalizeNames(graphicsApis);
         this.unavailableReason = clean(unavailableReason);
     }
 
@@ -25,16 +26,47 @@ public final class SJHEBackendCapabilities {
     public String getUnavailableReason() { return unavailableReason; }
 
     public boolean supports(String minecraftVersion, String loader) {
-        if (!available || minecraftVersion == null) return false;
-        String profile = minecraftVersion.trim() + ":" +
-                (loader == null || loader.trim().isEmpty()
-                        ? "vanilla" : loader.trim().toLowerCase(java.util.Locale.ROOT));
-        return profiles.contains(profile);
+        if (!available || minecraftVersion == null || minecraftVersion.trim().isEmpty()) {
+            return false;
+        }
+        String normalizedLoader = loader == null || loader.trim().isEmpty()
+                ? "vanilla" : loader.trim().toLowerCase(Locale.ROOT);
+        return profiles.contains(minecraftVersion.trim() + ":" + normalizedLoader);
     }
 
-    private static Set<String> immutableCopy(Set<String> source) {
-        return source == null ? Collections.<String>emptySet()
-                : Collections.unmodifiableSet(new HashSet<>(source));
+    public boolean supportsGraphicsApi(String graphicsApi) {
+        return available && graphicsApi != null
+                && graphicsApis.contains(graphicsApi.trim().toLowerCase(Locale.ROOT));
+    }
+
+    private static Set<String> normalizeProfiles(Set<String> source) {
+        Set<String> result = new HashSet<>();
+        if (source != null) {
+            for (String profile : source) {
+                if (profile == null) continue;
+                String value = profile.trim();
+                int separator = value.indexOf(':');
+                if (separator <= 0 || separator == value.length() - 1) continue;
+                String version = value.substring(0, separator).trim();
+                String loader = value.substring(separator + 1).trim().toLowerCase(Locale.ROOT);
+                if (!version.isEmpty() && !loader.isEmpty()) {
+                    result.add(version + ":" + loader);
+                }
+            }
+        }
+        return Collections.unmodifiableSet(result);
+    }
+
+    private static Set<String> normalizeNames(Set<String> source) {
+        Set<String> result = new HashSet<>();
+        if (source != null) {
+            for (String name : source) {
+                if (name != null && !name.trim().isEmpty()) {
+                    result.add(name.trim().toLowerCase(Locale.ROOT));
+                }
+            }
+        }
+        return Collections.unmodifiableSet(result);
     }
 
     private static String clean(String value) {
