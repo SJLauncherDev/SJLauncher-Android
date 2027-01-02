@@ -41,6 +41,13 @@ SJHE_RENDERER_API sjhe_egl_status sjhe_egl_begin_frame(float red, float green, f
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_end_frame(void);
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_swap_buffers(void);
 
+typedef enum sjhe_gles_resource_type {
+    SJHE_GLES_RESOURCE_SHADER = 1,
+    SJHE_GLES_RESOURCE_PROGRAM = 2,
+    SJHE_GLES_RESOURCE_BUFFER = 3,
+    SJHE_GLES_RESOURCE_TEXTURE = 4
+} sjhe_gles_resource_type;
+
 /* GLES resources are valid only for the current EGL context. */
 SJHE_RENDERER_API sjhe_egl_status sjhe_gles_create_shader(
         uint32_t shader_type, const char* source, uint32_t source_length, uint32_t* shader_id);
