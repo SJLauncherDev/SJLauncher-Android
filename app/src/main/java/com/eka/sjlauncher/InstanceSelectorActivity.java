@@ -194,56 +194,31 @@ public class InstanceSelectorActivity extends Activity {
         } catch (Exception ignored) {
         }
 
-        // Existing Rust/Horizon metadata folders
-        File root = new File(
-                getFilesDir(),
-                "rust-instances"
-        );
+        // Horizon and retained legacy native instance metadata folders.
+        File[] nativeRoots = {
+                new File(getFilesDir(), "horizon-instances"),
+                new File(getFilesDir(), "rust-instances")
+        };
 
-        File[] folders = root.listFiles();
-
-        if (folders != null) {
+        for (File root : nativeRoots) {
+            File[] folders = root.listFiles();
+            if (folders == null) continue;
 
             for (File folder : folders) {
-
-                if (!folder.isDirectory()) {
-                    continue;
-                }
-
-                File config = new File(
-                        folder,
-                        "instance.json"
-                );
-
-                if (!config.isFile()) {
-                    continue;
-                }
+                if (!folder.isDirectory()) continue;
+                File config = new File(folder, "instance.json");
+                if (!config.isFile()) continue;
 
                 try {
-
                     JSONObject item = readJsonFile(config);
-
-                    if (item == null) {
-                        continue;
-                    }
-
+                    if (item == null) continue;
                     String id = item.optString("id", folder.getName());
+                    if (containsInstanceId(result, id)) continue;
 
-                    // Prevent duplicate entries
-                    if (containsInstanceId(result, id)) {
-                        continue;
-                    }
-
-                    String engine = item.optString(
-                            "engine",
-                            "Rust Craft"
-                    );
-
-                    item.put("type", engine);
+                    String engine = item.optString("engine", "Rust Craft");
+                    item.put("type", item.optString("type", engine));
                     item.put("storageType", "native");
-
                     result.put(item);
-
                 } catch (Exception ignored) {
                 }
             }
