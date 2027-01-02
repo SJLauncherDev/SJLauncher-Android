@@ -77,3 +77,15 @@ target_include_directories(sjhe_lighting_shader_queue_tests PRIVATE "${SJHE_ROOT
 target_compile_features(sjhe_lighting_shader_queue_tests PRIVATE cxx_std_17)
 target_compile_options(sjhe_lighting_shader_queue_tests PRIVATE -Wall -Wextra -Werror)
 add_test(NAME sjhe_lighting_shader_queue_tests COMMAND sjhe_lighting_shader_queue_tests)
+
+add_executable(sjhe_render_executor_frustum_chunk_tests
+    sjhe_render_executor_frustum_chunk_tests.cpp
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_render_queue.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_render_executor.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_frustum.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_chunk_renderer.cpp"
+)
+target_include_directories(sjhe_render_executor_frustum_chunk_tests PRIVATE "${SJHE_ROOT}/sjhe/renderer/include")
+target_compile_features(sjhe_render_executor_frustum_chunk_tests PRIVATE cxx_std_17)
+target_compile_options(sjhe_render_executor_frustum_chunk_tests PRIVATE -Wall -Wextra -Werror)
+add_test(NAME sjhe_render_executor_frustum_chunk_tests COMMAND sjhe_render_executor_frustum_chunk_tests)
