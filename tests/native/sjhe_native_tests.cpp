@@ -99,6 +99,20 @@ void test_egl_contract() {
     CHECK(sjhe_gles_create_texture_rgba(0u, 1u, nullptr, &resource_id) == SJHE_EGL_INVALID_ARGUMENT);
     CHECK(sjhe_gles_delete_resource(SJHE_GLES_RESOURCE_BUFFER, 1u) == SJHE_EGL_UNSUPPORTED);
     CHECK(sjhe_gles_release_all_resources() == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_use_program(1u) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_bind_array_buffer(1u) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_bind_element_buffer(1u) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_set_vertex_attribute(0u, 5u, 0x1406u, 0u, 0u, 0u)
+            == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_set_vertex_attribute(0u, 3u, 0x1406u, 0u, 0u, 0u)
+            == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_draw_arrays(0x0004u, 0, 0u) == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_draw_arrays(0x0004u, 0, 3u) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_draw_elements(0x0004u, 3u, 0x1405u, 0u)
+            == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_draw_elements(0x0004u, 3u, 0x1403u, 0u)
+            == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_bind_texture_2d(1u, 0u) == SJHE_EGL_UNSUPPORTED);
     CHECK(sjhe_egl_create(0u, 3u) == SJHE_EGL_INVALID_ARGUMENT);
     CHECK(sjhe_egl_create(static_cast<uintptr_t>(1), 4u) == SJHE_EGL_INVALID_ARGUMENT);
 }
