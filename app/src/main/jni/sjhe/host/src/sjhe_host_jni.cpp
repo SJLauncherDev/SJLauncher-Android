@@ -79,6 +79,19 @@ jint native_swap_egl_buffers(JNIEnv*, jclass) {
     return static_cast<jint>(sjhe_egl_swap_buffers());
 }
 
+jint native_begin_egl_frame(JNIEnv*, jclass, jfloat red, jfloat green,
+                            jfloat blue, jfloat alpha) {
+    std::lock_guard<std::mutex> lock(g_surface_mutex);
+    if (!g_egl_created) return SJHE_EGL_INVALID_STATE;
+    return static_cast<jint>(sjhe_egl_begin_frame(red, green, blue, alpha));
+}
+
+jint native_end_egl_frame(JNIEnv*, jclass) {
+    std::lock_guard<std::mutex> lock(g_surface_mutex);
+    if (!g_egl_created) return SJHE_EGL_INVALID_STATE;
+    return static_cast<jint>(sjhe_egl_end_frame());
+}
+
 jint native_clear_egl_current(JNIEnv*, jclass) {
     std::lock_guard<std::mutex> lock(g_surface_mutex);
     if (!g_egl_created) return SJHE_EGL_INVALID_STATE;
@@ -190,6 +203,10 @@ JNINativeMethod kSurfaceMethods[] = {
      reinterpret_cast<void*>(native_make_egl_current)},
     {const_cast<char*>("nativeSwapEglBuffers"), const_cast<char*>("()I"),
      reinterpret_cast<void*>(native_swap_egl_buffers)},
+    {const_cast<char*>("nativeBeginEglFrame"), const_cast<char*>("(FFFF)I"),
+     reinterpret_cast<void*>(native_begin_egl_frame)},
+    {const_cast<char*>("nativeEndEglFrame"), const_cast<char*>("()I"),
+     reinterpret_cast<void*>(native_end_egl_frame)},
     {const_cast<char*>("nativeClearEglCurrent"), const_cast<char*>("()I"),
      reinterpret_cast<void*>(native_clear_egl_current)},
 };
