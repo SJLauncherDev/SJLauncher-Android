@@ -2,6 +2,8 @@ package com.eka.sjlauncher.engine.sjhe;
 
 import org.junit.Test;
 import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import static org.junit.Assert.*;
 
 public class SJHERuntimeCompatibilityResolverTest {
@@ -17,6 +19,34 @@ public class SJHERuntimeCompatibilityResolverTest {
     @Test public void requiresReadableRuntimeRoot() {
         assertEquals(SJHERuntimeCompatibilityResolver.Status.INVALID_RUNTIME_ROOT,
                 SJHERuntimeCompatibilityResolver.resolve(null, "26.3", "arm64-v8a").getStatus());
+    }
+
+    @Test public void allFourAbiProfilesRemainMetadataOnlyUntilPayloadIsVerified()
+            throws IOException {
+        String[] abis = {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"};
+        File root = new File(System.getProperty("java.io.tmpdir"),
+                "sjhe-runtime-abi-profile-test-" + System.nanoTime());
+        assertTrue(root.mkdirs());
+        try {
+            for (String abi : abis) {
+                File directory = new File(new File(new File(root, "horizon"), "26.3"), abi);
+                assertTrue(directory.mkdirs());
+                FileWriter writer = new FileWriter(new File(directory, "profile.properties"));
+                try {
+                    writer.write("schema=1\\nversion=26.3\\nabi=" + abi
+                            + "\\nfiles.count=0\\nprofile.state=metadata-only\\n");
+                } finally {
+                    writer.close();
+                }
+                SJHERuntimeCompatibilityResolver.Resolution resolution =
+                        SJHERuntimeCompatibilityResolver.resolve(root, "26.3", abi);
+                assertEquals(SJHERuntimeCompatibilityResolver.Status.PROFILE_METADATA_ONLY,
+                        resolution.getStatus());
+                assertFalse(resolution.isRuntimePresent());
+            }
+        } finally {
+            deleteRecursively(root);
+        }
     }
 
     @Test public void missingPayloadDoesNotBecomeReady() {
