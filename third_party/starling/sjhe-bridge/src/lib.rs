@@ -7,7 +7,7 @@ use std::ffi::c_char;
 
 // C requires a NUL-terminated string. The test below verifies this pinned value
 // against horizon_protocol::GAME_VERSION so a source-version drift is detected.
-const GAME_VERSION_C: &[u8] = b"26.3\\0";
+const GAME_VERSION_C: &[u8] = b"26.3\0";
 
 /// ABI revision for SJHE's Starling bridge.
 #[unsafe(no_mangle)]
