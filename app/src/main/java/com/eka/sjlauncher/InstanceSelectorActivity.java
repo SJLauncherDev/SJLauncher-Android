@@ -588,7 +588,7 @@ public class InstanceSelectorActivity extends Activity {
                 nameInput.setError("Enter a name (maximum 48 characters)");
                 return;
             }
-            if (!version.matches("[0-9]+\\\\.[0-9]+(?:\\\\.[0-9]+)?")) {
+            if (!version.matches("[0-9]+\\.[0-9]+(?:\\.[0-9]+)?")) {
                 versionInput.setError("Enter a version such as 26.3");
                 return;
             }
