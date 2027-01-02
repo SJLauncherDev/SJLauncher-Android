@@ -130,9 +130,6 @@ public final class SJHELibraryLoader {
         return null;
     }
 
-    private static boolean isSupportedDeviceAbi() {
-        return selectSupportedAbi() != null;
-    }
 
     private static Result snapshot(int status) {
         return new Result(status, selectedAbi, failedLibrary, lastError,
