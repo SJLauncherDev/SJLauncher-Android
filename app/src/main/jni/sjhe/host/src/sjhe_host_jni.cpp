@@ -208,6 +208,13 @@ jint native_gles_bind_texture(JNIEnv*, jclass, jint id, jint unit) {
             static_cast<uint32_t>(id), static_cast<uint32_t>(unit)));
 }
 
+
+jint native_gles_uniform_location(JNIEnv* e,jclass,jint p,jstring n,jintArray out){if(!e||!n||!out||e->GetArrayLength(out)<1)return SJHE_EGL_INVALID_ARGUMENT;const char* s=e->GetStringUTFChars(n,nullptr);if(!s)return SJHE_EGL_INVALID_ARGUMENT;int32_t loc=-1;auto st=sjhe_gles_get_uniform_location(static_cast<uint32_t>(p),s,&loc);e->ReleaseStringUTFChars(n,s);if(st==SJHE_EGL_OK){jint v=loc;e->SetIntArrayRegion(out,0,1,&v);}return static_cast<jint>(st);}
+jint native_gles_uniform_int(JNIEnv*,jclass,jint l,jint v){return sjhe_gles_set_uniform_int(l,v);}
+jint native_gles_uniform_float(JNIEnv*,jclass,jint l,jfloat v){return sjhe_gles_set_uniform_float(l,v);}
+jint native_gles_uniform_vec(JNIEnv* e,jclass,jint l,jfloatArray a){if(!e||!a)return SJHE_EGL_INVALID_ARGUMENT;jsize n=e->GetArrayLength(a);if(n<2||n>4)return SJHE_EGL_INVALID_ARGUMENT;jfloat v[4]={};e->GetFloatArrayRegion(a,0,n,v);if(e->ExceptionCheck())return SJHE_EGL_INVALID_ARGUMENT;return sjhe_gles_set_uniform_vec(l,static_cast<uint32_t>(n),v);}
+jint native_gles_uniform_mat4(JNIEnv* e,jclass,jint l,jfloatArray a){if(!e||!a||e->GetArrayLength(a)!=16)return SJHE_EGL_INVALID_ARGUMENT;jfloat v[16]={};e->GetFloatArrayRegion(a,0,16,v);if(e->ExceptionCheck())return SJHE_EGL_INVALID_ARGUMENT;return sjhe_gles_set_uniform_mat4(l,v,1u);}
+jint native_gles_material(JNIEnv* e,jclass,jint p,jint cl,jint sl,jfloatArray a,jint t,jint u){if(!e||!a||e->GetArrayLength(a)!=4||t<0||u<0)return SJHE_EGL_INVALID_ARGUMENT;jfloat v[4]={};e->GetFloatArrayRegion(a,0,4,v);if(e->ExceptionCheck())return SJHE_EGL_INVALID_ARGUMENT;return sjhe_gles_bind_material(static_cast<uint32_t>(p),cl,sl,v,static_cast<uint32_t>(t),static_cast<uint32_t>(u));}
 jint native_clear_egl_current(JNIEnv*, jclass) {
     std::lock_guard<std::mutex> lock(g_surface_mutex);
     if (!g_egl_created) return SJHE_EGL_INVALID_STATE;
@@ -349,8 +356,13 @@ JNINativeMethod kSurfaceMethods[] = {
      reinterpret_cast<void*>(native_gles_draw_arrays)},
     {const_cast<char*>("nativeGlesDrawElements"), const_cast<char*>("(IIIJ)I"),
      reinterpret_cast<void*>(native_gles_draw_elements)},
-    {const_cast<char*>("nativeGlesBindTexture"), const_cast<char*>("(II)I"),
-     reinterpret_cast<void*>(native_gles_bind_texture)},
+    {const_cast<char*>("nativeGlesBindTexture"), const_cast<char*>("(II)I"), reinterpret_cast<void*>(native_gles_bind_texture)},
+    {const_cast<char*>("nativeGlesUniformLocation"), const_cast<char*>("(ILjava/lang/String;[I)I"), reinterpret_cast<void*>(native_gles_uniform_location)},
+    {const_cast<char*>("nativeGlesUniformInt"), const_cast<char*>("(II)I"), reinterpret_cast<void*>(native_gles_uniform_int)},
+    {const_cast<char*>("nativeGlesUniformFloat"), const_cast<char*>("(IF)I"), reinterpret_cast<void*>(native_gles_uniform_float)},
+    {const_cast<char*>("nativeGlesUniformVec"), const_cast<char*>("(I[F)I"), reinterpret_cast<void*>(native_gles_uniform_vec)},
+    {const_cast<char*>("nativeGlesUniformMat4"), const_cast<char*>("(I[F)I"), reinterpret_cast<void*>(native_gles_uniform_mat4)},
+    {const_cast<char*>("nativeGlesMaterial"), const_cast<char*>("(III[FII)I"), reinterpret_cast<void*>(native_gles_material)},
 };
 
 JNINativeMethod kCoordinatorMethods[] = {
