@@ -188,5 +188,7 @@ passed those gates.
 
 - Core: source and CMake target exist; full ABI/build/runtime verification is pending.
 - Renderer: C ABI and deterministic selector exist; real probing and rendering are pending.
-- Host: C ABI lifecycle coordinator implemented and linked to core; Java/JNI facade and device validation remain pending.\n- Runtime, platform, execution wrapper, resource native bridge and compatibility native bridge: architecture mapped; implementation is pending or remains in existing code.
+- Host: C ABI lifecycle and Java/JNI facade exist; device-level load validation is pending.
+- Runtime: C ABI, exact-version profile registry for 26.3/26.4/26.4.1, and lifecycle boundary exist; functional game adapters and process attachment are not implemented.
+- Platform, execution wrapper, resource native bridge and compatibility native bridge: architecture mapped; implementation is pending or remains in existing code.
 - No gameplay parity or launch readiness is claimed.
