@@ -95,7 +95,7 @@ public final class SJHEResourceSchemaValidator {
                     json.append(buffer, 0, read);
                 }
             }
-            JsonElement value = JsonParser.parseString(json.toString());
+            JsonElement value = SJHEJsonDocumentParser.parse(json.toString());
             if (value == null || (!value.isJsonObject() && !value.isJsonArray())) {
                 return result(Status.UNSUPPORTED_JSON_ROOT, name,
                         name + " must contain a JSON object or array at its root.");
