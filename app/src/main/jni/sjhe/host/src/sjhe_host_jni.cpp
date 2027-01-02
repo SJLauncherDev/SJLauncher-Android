@@ -75,7 +75,7 @@ jint coordinator_get_state(JNIEnv*, jclass) {
 
 JNINativeMethod kCoordinatorMethods[] = {
     {const_cast<char*>("nativeStart"),
-     const_cast<char*>("(Ljava/lang/String;IIIIIIIIIIIIIIIF)I"),
+     const_cast<char*>("(Ljava/lang/String;IIIIIIIIIIIIIIF)I"),
      reinterpret_cast<void*>(coordinator_start)},
     {const_cast<char*>("nativeShutdown"), const_cast<char*>("()I"),
      reinterpret_cast<void*>(coordinator_shutdown)},
