@@ -2,6 +2,7 @@
 #include "sjhe/host/sjhe_host.h"
 #include "sjhe/renderer/sjhe_renderer.h"
 #include "sjhe/renderer/sjhe_egl.h"
+#include "sjhe/renderer/sjhe_transform.h"
 #include "sjhe/platform/sjhe_platform.h"
 #include "sjhe/exec/sjhe_exec.h"
 #include "sjhe/resource/sjhe_resource.h"
@@ -156,6 +157,34 @@ void test_renderer() {
             == SJHE_RENDER_STATUS_INVALID_ARGUMENT);
 }
 
+
+void test_transform_and_lighting() {
+    float identity[16]={};
+    CHECK(sjhe_mat4_identity(identity)==SJHE_TRANSFORM_OK);
+    CHECK(identity[0]==1.0f && identity[5]==1.0f && identity[10]==1.0f && identity[15]==1.0f);
+    float translation[16]={}, scale[16]={}, combined[16]={};
+    CHECK(sjhe_mat4_translation(2.0f,3.0f,4.0f,translation)==SJHE_TRANSFORM_OK);
+    CHECK(sjhe_mat4_scale(2.0f,2.0f,2.0f,scale)==SJHE_TRANSFORM_OK);
+    CHECK(sjhe_mat4_multiply(translation,scale,combined)==SJHE_TRANSFORM_OK);
+    CHECK(combined[12]==2.0f && combined[13]==3.0f && combined[14]==4.0f);
+    float rotation[16]={};
+    CHECK(sjhe_mat4_rotation_axis(1.0f,0.0f,1.0f,0.0f,rotation)==SJHE_TRANSFORM_OK);
+    CHECK(sjhe_mat4_rotation_axis(1.0f,0.0f,0.0f,0.0f,rotation)==SJHE_TRANSFORM_DEGENERATE);
+    CHECK(sjhe_mat4_perspective(1.0f,16.0f/9.0f,0.1f,100.0f,combined)==SJHE_TRANSFORM_OK);
+    CHECK(sjhe_mat4_perspective(1.0f,0.0f,0.1f,100.0f,combined)==SJHE_TRANSFORM_INVALID_ARGUMENT);
+    const float eye[3]={0.0f,0.0f,3.0f}, center[3]={0.0f,0.0f,0.0f}, up[3]={0.0f,1.0f,0.0f};
+    CHECK(sjhe_mat4_look_at(eye,center,up,combined)==SJHE_TRANSFORM_OK);
+    CHECK(sjhe_mat4_look_at(eye,eye,up,combined)==SJHE_TRANSFORM_DEGENERATE);
+    const float normal[3]={0.0f,0.0f,1.0f}, light[3]={0.0f,0.0f,1.0f};
+    const float ambient[4]={0.1f,0.1f,0.1f,1.0f}, diffuse[4]={0.7f,0.5f,0.3f,0.0f};
+    float color[4]={};
+    CHECK(sjhe_lighting_directional(normal,light,ambient,diffuse,color)==SJHE_TRANSFORM_OK);
+    CHECK(color[0]>0.79f && color[0]<0.81f && color[3]==1.0f);
+    const float zero[3]={0.0f,0.0f,0.0f};
+    CHECK(sjhe_lighting_directional(zero,light,ambient,diffuse,color)==SJHE_TRANSFORM_DEGENERATE);
+    CHECK(sjhe_mat4_identity(nullptr)==SJHE_TRANSFORM_INVALID_ARGUMENT);
+}
+
 void test_platform() {
     CHECK(sjhe_platform_get_abi_version() == SJHE_PLATFORM_ABI_VERSION);
     sjhe_platform_info info{};
@@ -274,6 +303,7 @@ int main() {
     test_compat_and_runtime();
     test_renderer();
     test_egl_contract();
+    test_transform_and_lighting();
     test_platform();
     test_exec();
     test_resource();
