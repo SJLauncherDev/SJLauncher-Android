@@ -20,7 +20,7 @@ implemented or that Minecraft gameplay is available.
 | 03 | Runtime Integration | `libsjhe_runtime.so` | Exact-version profile selection, runtime lifecycle boundary and future version-adapter dispatch |
 | 04 | Renderer Integration | `libsjhe_renderer.so` | Renderer API boundary, backend capability selection and renderer lifecycle coordination |
 | 05 | Platform Services | `libsjhe_platform.so` | Validated platform capability snapshots and borrowed native-window lifecycle; real probes and graphics handles remain future work |
-| 06 | Execution Services | `libsjhe_exec.so` | Native execution helpers and controlled interaction with existing execution infrastructure |
+| 06 | Execution Services | `libsjhe_exec.so` | Narrow C-ABI adapter over existing `sjexec` for render-spec configuration and explicit affinity requests; no duplicate execution engine |
 | 07 | Resource Integration | `libsjhe_resource.so` | Resource discovery, validated resource access, registry bridge and cache coordination |
 | 08 | Compatibility Bridge | `libsjhe_compat.so` | Exact-version compatibility adapters and translation between stable SJHE contracts and version-specific behavior |
 
@@ -195,5 +195,6 @@ passed those gates.
 - Host: C ABI lifecycle and Java/JNI facade exist; device-level load validation is pending.
 - Runtime: C ABI, exact-version profile registry for 26.3/26.4/26.4.1, and lifecycle boundary exist; functional game adapters and process attachment are not implemented.
 - Platform: C ABI for validated capability snapshots and borrowed-window lifecycle exists; real Android probing, EGL/Vulkan handles and input integration are pending.
-- Execution wrapper, resource native bridge and compatibility native bridge: architecture mapped; implementation is pending or remains in existing code.
+- Execution: `libsjhe_exec.so` C-ABI adapter over existing `sjexec` exists for render-spec configuration and explicit affinity forwarding; raw graphics-handle ownership and full runtime integration remain pending.
+- Resource native bridge and compatibility native bridge: architecture mapped; implementation is pending or remains in existing code.
 - No gameplay parity or launch readiness is claimed.
