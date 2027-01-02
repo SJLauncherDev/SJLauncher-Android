@@ -104,54 +104,74 @@ public final class HorizonCreateInstanceActivity extends Activity {
         }
 
         createButton.setEnabled(false);
-        try {
-            String id = "horizon_" + UUID.randomUUID()
-                    .toString().replace("-", "").toLowerCase(Locale.ROOT);
-            File directory = HorizonInstanceStorage.createInstanceDirectory(this, id);
+        statusText.setText("Preparing Horizon resources...");
+        Thread worker = new Thread(() -> {
+            try {
+                HorizonInstanceStorage.prepareEngineDirectories(this);
+                File engineHome = HorizonInstanceStorage.getEngineHome(this);
+                com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager.install(
+                        this, engineHome,
+                        message -> runOnUiThread(() ->
+                                statusText.setText(message)));
 
-            JSONObject metadata = new JSONObject();
-            metadata.put("schema_version", 1);
-            metadata.put("id", id);
-            metadata.put("name", name);
-            metadata.put("minecraft_version", version);
-            metadata.put("minecraftVersion", version);
-            metadata.put("version", version);
-            metadata.put("loader", "vanilla");
-            metadata.put("engine", "Horizon");
-            metadata.put("type", "Horizon");
-            HorizonInstanceStorage.prepareEngineDirectories(this);
-            metadata.put("engineHome", HorizonInstanceStorage.getEngineHome(this).getAbsolutePath());
-            metadata.put("gameDirectory", directory.getAbsolutePath());
-            metadata.put("game_directory_path", directory.getAbsolutePath());
-            metadata.put("backend", "native_horizon");
-            metadata.put("launch_state", "not_enabled");
-            metadata.put("created_at", System.currentTimeMillis());
+                if (!com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager
+                        .isInstalled(engineHome)) {
+                    throw new java.io.IOException(
+                            "Horizon resources failed verification.");
+                }
 
-            File metadataFile = new File(directory, "instance.json");
-            File temporary = new File(directory, "instance.json.tmp");
-            byte[] bytes = metadata.toString(2).getBytes(StandardCharsets.UTF_8);
-            try (FileOutputStream output = new FileOutputStream(temporary)) {
-                output.write(bytes);
-                output.flush();
-                output.getFD().sync();
-            }
-            if (metadataFile.exists() && !metadataFile.delete()) {
-                throw new java.io.IOException("Cannot replace instance metadata");
-            }
-            if (!temporary.renameTo(metadataFile)) {
-                throw new java.io.IOException("Cannot publish instance metadata");
-            }
+                String id = "horizon_" + UUID.randomUUID()
+                        .toString().replace("-", "").toLowerCase(Locale.ROOT);
+                File directory = HorizonInstanceStorage.createInstanceDirectory(this, id);
 
-            statusText.setText(
-                    "Instance created. Native launch is currently disabled " +
-                    "until the Horizon runtime and profile are validated.");
-            Toast.makeText(this, "Horizon instance created: " + name,
-                    Toast.LENGTH_LONG).show();
-            finish();
-        } catch (Exception error) {
-            statusText.setText("Could not create instance: "
-                    + (error.getMessage() == null ? "Unknown error" : error.getMessage()));
-            createButton.setEnabled(true);
-        }
+                JSONObject metadata = new JSONObject();
+                metadata.put("schema_version", 1);
+                metadata.put("id", id);
+                metadata.put("name", name);
+                metadata.put("minecraft_version", version);
+                metadata.put("minecraftVersion", version);
+                metadata.put("version", version);
+                metadata.put("loader", "vanilla");
+                metadata.put("engine", "Horizon");
+                metadata.put("type", "Horizon");
+                metadata.put("engineHome", engineHome.getAbsolutePath());
+                metadata.put("gameDirectory", directory.getAbsolutePath());
+                metadata.put("game_directory_path", directory.getAbsolutePath());
+                metadata.put("backend", "native_horizon");
+                metadata.put("launch_state", "not_enabled");
+                metadata.put("native_launch_allowed", false);
+                metadata.put("resource_state", "installed_verified");
+                metadata.put("created_at", System.currentTimeMillis());
+
+                File metadataFile = new File(directory, "instance.json");
+                File temporary = new File(directory, "instance.json.tmp");
+                byte[] bytes = metadata.toString(2).getBytes(StandardCharsets.UTF_8);
+                try (FileOutputStream output = new FileOutputStream(temporary)) {
+                    output.write(bytes);
+                    output.flush();
+                    output.getFD().sync();
+                }
+                if (!temporary.renameTo(metadataFile)) {
+                    throw new java.io.IOException("Cannot publish instance metadata");
+                }
+
+                runOnUiThread(() -> {
+                    statusText.setText(
+                            "Instance created. Horizon resources are installed. " +
+                            "Native launch remains disabled until the runtime is validated.");
+                    Toast.makeText(this, "Horizon instance created: " + name,
+                            Toast.LENGTH_LONG).show();
+                    finish();
+                });
+            } catch (Exception error) {
+                String message = error.getMessage() == null
+                        ? "Unknown error" : error.getMessage();
+                runOnUiThread(() -> {
+                    statusText.setText("Could not create instance: " + message);
+                    createButton.setEnabled(true);
+                });
+            }
+        }, "sjhe-create-instance");
+        worker.start();
     }
 }
