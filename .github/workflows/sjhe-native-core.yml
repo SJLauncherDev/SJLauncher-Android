@@ -6,6 +6,7 @@ on:
     paths:
       - 'app/src/main/jni/sjhe/renderer/include/sjhe/renderer/sjhe_egl.h'
       - 'app/src/main/jni/sjhe/renderer/src/sjhe_egl.cpp'
+      - 'docs/architecture/SJHE_GLES_GEOMETRY_DRAW_PIPELINE.md'
       - 'app/src/main/jni/sjhe/host/src/sjhe_host_jni.cpp'
       - 'app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHESurfaceBridge.java'
       - 'tests/native/sjhe_native_tests.cpp'
