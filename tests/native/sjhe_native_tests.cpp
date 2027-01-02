@@ -6,6 +6,7 @@
 #include "sjhe/resource/sjhe_resource.h"
 #include "sjhe/compat/sjhe_compat.h"
 #include "sjhe/runtime/sjhe_runtime.h"
+#include "sjhe/coordinator/sjhe_coordinator.h"
 
 #include <cstdio>
 #include <cstring>
@@ -174,6 +175,7 @@ int main() {
     test_platform();
     test_exec();
     test_resource();
+    test_coordinator();
     if (failures != 0) {
         std::fprintf(stderr, "SJHE native tests: %d failure(s)\\n", failures);
         return 1;
