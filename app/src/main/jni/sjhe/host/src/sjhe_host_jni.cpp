@@ -42,6 +42,14 @@ jint native_attach_surface(JNIEnv* env, jclass, jobject surface) {
     return SJHE_PLATFORM_STATUS_OK;
 }
 
+jint native_update_surface_size(JNIEnv*, jclass, jint width, jint height) {
+    if (width <= 0 || height <= 0) return SJHE_PLATFORM_STATUS_INVALID_ARGUMENT;
+    std::lock_guard<std::mutex> lock(g_surface_mutex);
+    if (g_attached_window == nullptr) return SJHE_PLATFORM_STATUS_INVALID_STATE;
+    return static_cast<jint>(sjhe_platform_update_surface_size(
+            static_cast<uint32_t>(width), static_cast<uint32_t>(height)));
+}
+
 jint native_detach_surface(JNIEnv*, jclass) {
     std::lock_guard<std::mutex> lock(g_surface_mutex);
     if (g_attached_window == nullptr) return SJHE_PLATFORM_STATUS_INVALID_STATE;
@@ -129,6 +137,8 @@ JNINativeMethod kSurfaceMethods[] = {
      const_cast<char*>("(Landroid/view/Surface;)I"), reinterpret_cast<void*>(native_attach_surface)},
     {const_cast<char*>("nativeDetachSurface"), const_cast<char*>("()I"),
      reinterpret_cast<void*>(native_detach_surface)},
+    {const_cast<char*>("nativeUpdateSurfaceSize"), const_cast<char*>("(II)I"),
+     reinterpret_cast<void*>(native_update_surface_size)},
 };
 
 JNINativeMethod kCoordinatorMethods[] = {
