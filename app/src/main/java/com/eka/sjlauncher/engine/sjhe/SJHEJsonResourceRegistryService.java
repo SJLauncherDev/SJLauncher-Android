@@ -130,7 +130,11 @@ public final class SJHEJsonResourceRegistryService
                 content.append(buffer, 0, read);
             }
         }
-        Object value = new JSONTokener(content.toString()).nextValue();
+        JSONTokener tokener = new JSONTokener(content.toString());
+        Object value = tokener.nextValue();
+        if (tokener.nextClean() != 0) {
+            throw new JSONException("Unexpected trailing registry JSON content.");
+        }
         if (!(value instanceof JSONObject) && !(value instanceof JSONArray)) {
             throw new JSONException("Registry root must be an object or array.");
         }
