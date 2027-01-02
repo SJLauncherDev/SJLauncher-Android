@@ -123,25 +123,84 @@ public final class JavaRuntimeManager {
         );
     }
 
+    public static int resolveRequiredJavaMajor(
+            int metadataMajor, String minecraftVersion) {
+        if (metadataMajor > 0) {
+            return metadataMajor;
+        }
+
+        return inferRequiredJavaMajor(minecraftVersion);
+    }
+
+    private static int inferRequiredJavaMajor(String minecraftVersion) {
+        if (minecraftVersion == null || minecraftVersion.trim().isEmpty()) {
+            return -1;
+        }
+
+        String[] parts = minecraftVersion.trim().split("\\.");
+        try {
+            if (parts.length >= 2 && "1".equals(parts[0])) {
+                int minor = Integer.parseInt(parts[1]);
+                int patch = parts.length >= 3
+                        ? Integer.parseInt(parts[2].replaceAll("[^0-9].*$", ""))
+                        : 0;
+
+                if (minor <= 16) return 8;
+                if (minor == 17) return 16;
+                if (minor < 20) return 17;
+                if (minor == 20 && patch < 5) return 17;
+                if (minor == 20 || minor == 21) return 21;
+                return -1;
+            }
+
+            int major = Integer.parseInt(parts[0]);
+            if (major == 21) return 21;
+        } catch (NumberFormatException ignored) {
+            return -1;
+        }
+
+        return -1;
+    }
+
     /*
-     * Pick a Java runtime compatible with Mojang's javaVersion.majorVersion.
-     * Java 16 Minecraft profiles can run on Java 17; newer supported majors
-     * map to the next bundled runtime when an exact major is unavailable.
+     * Pick a Java runtime compatible with Mojang's javaVersion.majorVersion
+     * and available for the current Android ABI. Java 16 profiles can use
+     * Java 17; Java 25 is not available for x86.
      */
-    public static String recommendedVersion(int requiredMajor) {
+    public static String recommendedVersion(int requiredMajor, String abi) {
+        if (abi == null) {
+            throw new IllegalArgumentException("Android ABI cannot be null.");
+        }
+        switch (abi) {
+            case "arm64-v8a":
+            case "armeabi-v7a":
+            case "x86":
+            case "x86_64":
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported Android ABI: " + abi);
+        }
+
+        String recommended;
         if (requiredMajor <= 0) {
             return null;
         }
         if (requiredMajor <= 8) {
-            return "8";
+            recommended = "8";
+        } else if (requiredMajor <= 17) {
+            recommended = "17";
+        } else if (requiredMajor <= 21) {
+            recommended = "21";
+        } else if (requiredMajor <= 25) {
+            recommended = "25";
+        } else {
+            return null;
         }
-        if (requiredMajor <= 17) {
-            return "17";
+
+        if ("25".equals(recommended) && "x86".equals(abi)) {
+            return null;
         }
-        if (requiredMajor <= 21) {
-            return "21";
-        }
-        return "25";
+        return recommended;
     }
 
     public static File findRuntimeHome(

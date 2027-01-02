@@ -40,8 +40,8 @@ public final class SJHybridCore {
         // No instances.
     }
 
-    public static String recommendedRuntimeVersion(int requiredJavaMajor) {
-        return JavaRuntimeManager.recommendedVersion(requiredJavaMajor);
+    public static String recommendedRuntimeVersion(int requiredJavaMajor, String abi) {
+        return JavaRuntimeManager.recommendedVersion(requiredJavaMajor, abi);
     }
 
     public static int getRuntimeMajorVersion(String selection) {

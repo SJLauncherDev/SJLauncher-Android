@@ -3,6 +3,7 @@ package com.eka.sjlauncher;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 public class JavaRuntimeManagerTest {
 
@@ -71,12 +72,41 @@ public class JavaRuntimeManagerTest {
 
     @Test
     public void recommendsCompatibleBundledRuntime() {
-        assertEquals("8", JavaRuntimeManager.recommendedVersion(8));
-        assertEquals("17", JavaRuntimeManager.recommendedVersion(16));
-        assertEquals("17", JavaRuntimeManager.recommendedVersion(17));
-        assertEquals("21", JavaRuntimeManager.recommendedVersion(18));
-        assertEquals("21", JavaRuntimeManager.recommendedVersion(21));
-        assertEquals("25", JavaRuntimeManager.recommendedVersion(22));
-        assertEquals("25", JavaRuntimeManager.recommendedVersion(25));
+        assertEquals("8", JavaRuntimeManager.recommendedVersion(8, "arm64-v8a"));
+        assertEquals("17", JavaRuntimeManager.recommendedVersion(16, "arm64-v8a"));
+        assertEquals("17", JavaRuntimeManager.recommendedVersion(17, "x86"));
+        assertEquals("21", JavaRuntimeManager.recommendedVersion(18, "armeabi-v7a"));
+        assertEquals("21", JavaRuntimeManager.recommendedVersion(21, "x86"));
+        assertEquals("25", JavaRuntimeManager.recommendedVersion(22, "arm64-v8a"));
+        assertEquals("25", JavaRuntimeManager.recommendedVersion(25, "x86_64"));
+        assertNull(JavaRuntimeManager.recommendedVersion(22, "x86"));
+        assertNull(JavaRuntimeManager.recommendedVersion(25, "x86"));
+        assertNull(JavaRuntimeManager.recommendedVersion(26, "arm64-v8a"));
+        assertNull(JavaRuntimeManager.recommendedVersion(27, "arm64-v8a"));
+    }
+
+    @Test
+    public void resolvesDeclaredJavaMetadataBeforeVersionInference() {
+        assertEquals(25, JavaRuntimeManager.resolveRequiredJavaMajor(25, "26.1"));
+        assertEquals(26, JavaRuntimeManager.resolveRequiredJavaMajor(26, "26.1"));
+    }
+
+    @Test
+    public void infersKnownMinecraftVersionRequirementsWithoutGuessingFutureVersions() {
+        assertEquals(8, JavaRuntimeManager.resolveRequiredJavaMajor(0, "1.16.5"));
+        assertEquals(16, JavaRuntimeManager.resolveRequiredJavaMajor(0, "1.17"));
+        assertEquals(17, JavaRuntimeManager.resolveRequiredJavaMajor(0, "1.18.2"));
+        assertEquals(17, JavaRuntimeManager.resolveRequiredJavaMajor(0, "1.20.4"));
+        assertEquals(21, JavaRuntimeManager.resolveRequiredJavaMajor(0, "1.20.5"));
+        assertEquals(21, JavaRuntimeManager.resolveRequiredJavaMajor(0, "1.21.1"));
+        assertEquals(-1, JavaRuntimeManager.resolveRequiredJavaMajor(0, "1.22.1"));
+        assertEquals(-1, JavaRuntimeManager.resolveRequiredJavaMajor(0, "22.1"));
+        assertEquals(-1, JavaRuntimeManager.resolveRequiredJavaMajor(0, "26.1"));
+        assertEquals(-1, JavaRuntimeManager.resolveRequiredJavaMajor(0, "unknown-version"));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsUnsupportedAbiForRuntimeRecommendation() {
+        JavaRuntimeManager.recommendedVersion(21, "mips");
     }
 }

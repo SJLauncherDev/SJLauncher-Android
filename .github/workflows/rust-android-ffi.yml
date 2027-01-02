@@ -157,6 +157,12 @@ jobs:
       - name: Test OSMesa ELF export parser
         run: python3 -m unittest tools/test_audit_osmesa_payload.py
 
+      - name: Test JNI packaging audit
+        run: python3 -m unittest tools/test_audit_jni_packaging.py
+
+      - name: Run Android unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+
       - name: Build and run SJExec ELF SONAME native C tests
         shell: bash
         run: |

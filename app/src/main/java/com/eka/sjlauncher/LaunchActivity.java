@@ -844,6 +844,66 @@ if (baseVersion.isEmpty()) {
             );
         }
 
+        JSONObject javaVersionMetadata =
+                vanillaMetadata.optJSONObject("javaVersion");
+        int requiredJavaMajor = JavaRuntimeManager.resolveRequiredJavaMajor(
+                javaVersionMetadata == null
+                        ? 0
+                        : javaVersionMetadata.optInt("majorVersion", 0),
+                baseVersionId
+        );
+        if (requiredJavaMajor < 0) {
+            throw new Exception(
+                    "Could not determine the Java requirement for Minecraft "
+                            + baseVersionId + "; Java metadata is unavailable."
+            );
+        }
+        if (requiredJavaMajor > 25) {
+            throw new Exception(
+                    "Minecraft " + baseVersionId
+                            + " requires Java " + requiredJavaMajor
+                            + ", but this launcher only bundles runtimes through Java 25."
+            );
+        }
+
+        String selectedJava = prefs.getString("instance_java", "Auto");
+        boolean useAutoRuntime = selectedJava == null
+                || selectedJava.trim().isEmpty()
+                || "Auto".equalsIgnoreCase(selectedJava.trim())
+                || "Default".equalsIgnoreCase(selectedJava.trim());
+        String androidAbi = JavaRuntimeManager.getAndroidAbi();
+        String recommendedRuntime = JavaRuntimeManager.recommendedVersion(
+                requiredJavaMajor, androidAbi);
+        if (useAutoRuntime && recommendedRuntime == null) {
+            throw new Exception(
+                    "No bundled Java runtime satisfies Minecraft " + baseVersionId
+                            + " on Android ABI " + androidAbi + "."
+            );
+        }
+        if (!useAutoRuntime) {
+            int selectedJavaMajor =
+                    com.eka.sjlauncher.core.SJHybridCore.getRuntimeMajorVersion(selectedJava);
+            if (selectedJavaMajor <= 0) {
+                throw new Exception("Unsupported Java runtime selection: " + selectedJava);
+            }
+            if (selectedJavaMajor < requiredJavaMajor) {
+                throw new Exception(
+                        "Minecraft " + baseVersionId + " requires Java "
+                                + requiredJavaMajor + " or newer, but Java "
+                                + selectedJavaMajor + " was selected."
+                );
+            }
+            try {
+                JavaRuntimeManager.getRuntimeArchiveForAbi(selectedJavaMajor, androidAbi);
+            } catch (IllegalArgumentException unsupportedRuntime) {
+                throw new Exception(
+                        "Java " + selectedJavaMajor + " is unavailable on Android ABI "
+                                + androidAbi + ".",
+                        unsupportedRuntime
+                );
+            }
+        }
+
         JSONObject launchMetadata = vanillaMetadata;
 
         String launchVersionId = baseVersionId;
@@ -1298,62 +1358,29 @@ if (baseVersion.isEmpty()) {
                 "Checking Java runtime..."
         );
 
-        String selectedJava = prefs.getString(
-                "instance_java",
-                "Auto"
-        );
-
-        JSONObject javaVersionMetadata =
-                vanillaMetadata.optJSONObject("javaVersion");
-
-        int requiredJavaMajor = javaVersionMetadata == null
-                ? 0
-                : javaVersionMetadata.optInt("majorVersion", 0);
-
-        if (requiredJavaMajor <= 0) {
-            requiredJavaMajor = inferJavaMajor(baseVersionId);
-        }
-
         File runtimeHome;
 
-        if (selectedJava == null
-                || selectedJava.trim().isEmpty()
-                || "Auto".equalsIgnoreCase(selectedJava.trim())
-                || "Default".equalsIgnoreCase(selectedJava.trim())) {
+        if (useAutoRuntime) {
+            runtimeHome = com.eka.sjlauncher.core.SJHybridCore.resolveRuntime(
+                    getApplicationContext(),
+                    recommendedRuntime
+            );
 
-            String recommendedRuntime =
-                    com.eka.sjlauncher.core.SJHybridCore.recommendedRuntimeVersion(
-                            requiredJavaMajor
-                    );
-
-            if (recommendedRuntime != null) {
-                runtimeHome = com.eka.sjlauncher.core.SJHybridCore.resolveRuntime(
-                        getApplicationContext(),
-                        recommendedRuntime
+            if (runtimeHome == null) {
+                updateProgress(
+                        "Runtime",
+                        "Installing Java " + recommendedRuntime
+                                + " for Minecraft..."
                 );
 
-                if (runtimeHome == null) {
-                    updateProgress(
-                            "Runtime",
-                            "Installing Java " + recommendedRuntime
-                                    + " for Minecraft..."
-                    );
-
-                    runtimeHome = com.eka.sjlauncher.core.SJHybridCore.installRuntime(
-                            getApplicationContext(),
-                            recommendedRuntime
-                    );
-                }
-            } else {
-                runtimeHome = com.eka.sjlauncher.core.SJHybridCore.resolveRuntime(
+                runtimeHome = com.eka.sjlauncher.core.SJHybridCore.installRuntime(
                         getApplicationContext(),
-                        "Auto"
+                        recommendedRuntime
                 );
             }
 
             Log.i(TAG, "Minecraft requires Java major "
-                    + requiredJavaMajor + "; selected runtime "
-                    + (recommendedRuntime == null ? "Auto" : recommendedRuntime));
+                    + requiredJavaMajor + "; selected runtime " + recommendedRuntime);
 
         } else {
             int selectedJavaMajor =

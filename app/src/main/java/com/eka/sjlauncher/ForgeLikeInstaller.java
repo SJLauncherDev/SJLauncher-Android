@@ -167,26 +167,47 @@ public final class ForgeLikeInstaller {
         report(listener, "Minecraft", "Preparing base Minecraft " + mc);
         ensureBaseMinecraftInstalled(app, mc, listener);
 
-        if (loader == Loader.OPTIFINE) {
-            installerUrl = resolveOptiFineDownloadUrl(installerUrl);
+        File baseVersionJson = new File(
+                new File(new File(gameDirectory, "versions"), mc),
+                mc + ".json");
+        JSONObject baseMetadata = MinecraftVersionManager.readVersionMetadata(
+                baseVersionJson);
+        JSONObject javaVersionMetadata = baseMetadata.optJSONObject("javaVersion");
+        int requiredJava = JavaRuntimeManager.resolveRequiredJavaMajor(
+                javaVersionMetadata == null
+                        ? 0
+                        : javaVersionMetadata.optInt("majorVersion", 0),
+                mc);
+        if (requiredJava < 0) {
+            throw new IOException(
+                    "Could not determine the Java requirement for Minecraft " + mc + ".");
         }
-
-        report(listener, "Download", "Downloading " + loader + " installer " + fullVersion);
-        downloadInstaller(installerUrl, installerJar, listener);
-
-        int requiredJava = inferJavaMajor(mc);
-        String runtimeVersion = JavaRuntimeManager.recommendedVersion(requiredJava);
-
+        if (requiredJava > 25) {
+            throw new IOException(
+                    "Minecraft " + mc + " requires Java " + requiredJava
+                            + ", but this launcher only bundles runtimes through Java 25.");
+        }
+        String androidAbi = JavaRuntimeManager.getAndroidAbi();
+        String runtimeVersion = JavaRuntimeManager.recommendedVersion(
+                requiredJava, androidAbi);
         if (runtimeVersion == null) {
-            throw new IOException("Could not determine a compatible Java runtime for " + mc);
+            throw new IOException(
+                    "No bundled Java runtime satisfies Minecraft " + mc
+                            + " on Android ABI " + androidAbi + ".");
         }
-
         report(listener, "Runtime", "Preparing Java " + runtimeVersion + " for installer");
         File runtimeHome = JavaRuntimeManager.findRuntimeHome(app, runtimeVersion);
 
         if (runtimeHome == null) {
             runtimeHome = JavaRuntimeManager.installRuntime(app, runtimeVersion);
         }
+
+        if (loader == Loader.OPTIFINE) {
+            installerUrl = resolveOptiFineDownloadUrl(installerUrl);
+        }
+
+        report(listener, "Download", "Downloading " + loader + " installer " + fullVersion);
+        downloadInstaller(installerUrl, installerJar, listener);
 
         report(listener, "Installation", "Running official " + loader + " client installer");
         runInstallerProcess(
@@ -1043,27 +1064,6 @@ public final class ForgeLikeInstaller {
             }
         }
         return ids;
-    }
-
-    private static int inferJavaMajor(String version) {
-        try {
-            String[] parts = version.split("\\.");
-            int major = Integer.parseInt(parts[0]);
-            if (major >= 26) return 25;
-            if (major >= 21) return 21;
-            if (major == 1 && parts.length > 1) {
-                int minor = Integer.parseInt(parts[1]);
-                if (minor <= 16) return 8;
-                if (minor == 20 && parts.length > 2
-                        && Integer.parseInt(parts[2].replaceAll("[^0-9].*$", "")) >= 5) {
-                    return 21;
-                }
-                if (minor >= 21) return 21;
-                return 17;
-            }
-        } catch (Exception ignored) {
-        }
-        return 17;
     }
 
     private static String readText(File file) throws Exception {

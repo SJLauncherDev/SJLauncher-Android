@@ -91,8 +91,24 @@ class JniPackagingAuditTest(unittest.TestCase):
             self.assertTrue(blocked)
             self.assertIn("lib/x86/libforeign.so", "\n".join(report))
 
-    def test_renderer_payload_matrix_matches_sjlibraries_abi_coverage(self):
-        self.assertEqual(len(MODULE.REQUIRED_RENDERER_LIBRARIES_BY_ABI["arm64-v8a"]), 17)
+    def test_renderer_payload_matrix_matches_pinned_zalith_allowlist(self):
+        self.assertEqual(
+            set(MODULE.REQUIRED_RENDERER_LIBRARIES_BY_ABI["arm64-v8a"]),
+            {
+                "libEGL_angle.so",
+                "libGLESv2_angle.so",
+                "libOSMesa_2121.so",
+                "libOSMesa_2300d.so",
+                "libOSMesa_8.so",
+                "libgl4es_114.so",
+                "libshaderconv.so",
+                "libvulkan_freedreno.so",
+                "libvirgl_test_server.so",
+                "libVkLayer_khronos_timeline_semaphore.so",
+                "libjnidispatch.so",
+                "libunpack200.so",
+            },
+        )
         for abi in ("armeabi-v7a", "x86", "x86_64"):
             self.assertEqual(
                 set(MODULE.REQUIRED_RENDERER_LIBRARIES_BY_ABI[abi]),
