@@ -106,6 +106,18 @@ set_target_properties(sjhe_platform PROPERTIES
 )
 
 # --------------------------------------------------
+# SJ Horizon Engine - Resource metadata and registry bridge
+# No file I/O or archive extraction is performed by this module.
+add_library(sjhe_resource SHARED sjhe/resource/src/sjhe_resource.cpp)
+target_include_directories(sjhe_resource PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/resource/include)
+target_compile_features(sjhe_resource PRIVATE cxx_std_17)
+target_compile_options(sjhe_resource PRIVATE -Wall -Wextra -Werror)
+set_target_properties(sjhe_resource PROPERTIES
+    OUTPUT_NAME "sjhe_resource"
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+)
+
 # GLFW Android Surface backend + SJExec EGL/Vulkan provider.
 # GLFW remains a pinned upstream submodule; SJExec is ported in-tree.
 # --------------------------------------------------
