@@ -1,0 +1,156 @@
+name: SJHE Starling Bridge CI
+
+on:
+  push:
+    branches: [sjhe-native-host-migration]
+    paths:
+      - "third_party/starling/sjhe-bridge/**"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHEStarlingNativeBridge.java"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHE_26_3_Adapter.java"
+      - "third_party/starling/crates/horizon-core/**"
+      - "third_party/starling/crates/horizon-protocol/**"
+      - "third_party/starling/Cargo.toml"
+      - "third_party/starling/Cargo.lock"
+      - ".github/workflows/sjhe-starling-bridge.yml"
+  pull_request:
+    branches: [sjhe-native-host-migration]
+    paths:
+      - "third_party/starling/sjhe-bridge/**"
+      - "third_party/starling/crates/horizon-core/**"
+      - "third_party/starling/crates/horizon-protocol/**"
+      - "third_party/starling/Cargo.toml"
+      - "third_party/starling/Cargo.lock"
+      - ".github/workflows/sjhe-starling-bridge.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sjhe-starling-bridge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-contract:
+    name: Starling 26.3 bridge host contract
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pinned source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable action snapshot
+        with:
+          toolchain: stable
+      - name: Cache bridge Cargo artifacts
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            third_party/starling/sjhe-bridge/target
+          key: sjhe-starling-bridge-${{ runner.os }}-${{ hashFiles('third_party/starling/sjhe-bridge/Cargo.toml', 'third_party/starling/crates/horizon-core/Cargo.toml', 'third_party/starling/crates/horizon-protocol/Cargo.toml') }}
+      - name: Run bridge contract tests
+        run: cargo test --manifest-path third_party/starling/sjhe-bridge/Cargo.toml --all-targets
+      - name: Build host shared library
+        run: cargo build --manifest-path third_party/starling/sjhe-bridge/Cargo.toml
+      - name: Check exported C ABI symbols
+        shell: bash
+        run: |
+          set -euo pipefail
+          LIB="third_party/starling/sjhe-bridge/target/debug/libsjhe_starling_bridge.so"
+          test -s "$LIB"
+          nm -D --defined-only "$LIB" | tee "$RUNNER_TEMP/starling-bridge-exports.txt"
+          for symbol in sjhe_starling_bridge_abi_version sjhe_starling_protocol_version sjhe_starling_data_version sjhe_starling_game_version Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeAbiVersion Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeProtocolVersion Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeDataVersion; do
+            grep -F "$symbol" "$RUNNER_TEMP/starling-bridge-exports.txt"
+          done
+      - name: Compile and run public C ABI consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/starling-bridge-consumer.c" <<'EOF'
+          #include <stdio.h>
+          #include <string.h>
+          #include "sjhe_starling_bridge.h"
+
+          int main(void) {
+            const char *version = sjhe_starling_game_version();
+            if (sjhe_starling_bridge_abi_version() != SJHE_STARLING_BRIDGE_ABI_VERSION) return 1;
+            if (sjhe_starling_protocol_version() != 777) return 2;
+            if (sjhe_starling_data_version() != 5023) return 3;
+            if (version == NULL || strcmp(version, "26.3") != 0) return 4;
+            puts("Starling 26.3 public C ABI consumer: PASS");
+            return 0;
+          }
+          EOF
+          cc -Wall -Wextra -Werror \
+            -I third_party/starling/sjhe-bridge/include \
+            "$RUNNER_TEMP/starling-bridge-consumer.c" \
+            -L third_party/starling/sjhe-bridge/target/debug \
+            -Wl,-rpath,"$PWD/third_party/starling/sjhe-bridge/target/debug" \
+            -lsjhe_starling_bridge \
+            -o "$RUNNER_TEMP/starling-bridge-consumer"
+          "$RUNNER_TEMP/starling-bridge-consumer"
+
+  android-arm64:
+    name: Build Starling bridge for Android ARM64
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pinned source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install Rust ARM64 Android target
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable action snapshot
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android
+      - name: Install Android NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/.android"
+          touch "$HOME/.android/repositories.cfg"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" "ndk;29.0.14206865"
+          TOOLCHAIN="$SDK_ROOT/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          test -x "$TOOLCHAIN/aarch64-linux-android26-clang"
+          echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$TOOLCHAIN/aarch64-linux-android26-clang" >> "$GITHUB_ENV"
+          # cc-rs expects an unsuffixed target compiler variable; point it at the NDK API-level wrapper.
+          echo "CC_aarch64_linux_android=$TOOLCHAIN/aarch64-linux-android26-clang" >> "$GITHUB_ENV"
+          echo "AR_aarch64_linux_android=$TOOLCHAIN/llvm-ar" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/29.0.14206865" >> "$GITHUB_ENV"
+      - name: Cache Android bridge artifacts
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            third_party/starling/sjhe-bridge/target
+          key: sjhe-starling-bridge-android-arm64-${{ runner.os }}-${{ hashFiles('third_party/starling/sjhe-bridge/Cargo.toml', 'third_party/starling/crates/horizon-core/Cargo.toml', 'third_party/starling/crates/horizon-protocol/Cargo.toml') }}
+      - name: Build Android ARM64 shared library
+        run: cargo build --manifest-path third_party/starling/sjhe-bridge/Cargo.toml --release --target aarch64-linux-android
+      - name: Audit Android ARM64 ELF and C ABI
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          LIB="third_party/starling/sjhe-bridge/target/aarch64-linux-android/release/libsjhe_starling_bridge.so"
+          test -s "$LIB"
+          "$TOOLCHAIN/llvm-readelf" -h "$LIB" | tee "$RUNNER_TEMP/starling-bridge-elf.txt"
+          grep -Eq 'Class:[[:space:]]+ELF64' "$RUNNER_TEMP/starling-bridge-elf.txt"
+          grep -Eq 'Machine:[[:space:]]+AArch64' "$RUNNER_TEMP/starling-bridge-elf.txt"
+          "$TOOLCHAIN/llvm-nm" -D --defined-only "$LIB" | tee "$RUNNER_TEMP/starling-bridge-exports.txt"
+          for symbol in sjhe_starling_bridge_abi_version sjhe_starling_protocol_version sjhe_starling_data_version sjhe_starling_game_version Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeAbiVersion Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeProtocolVersion Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeDataVersion; do
+            grep -F "$symbol" "$RUNNER_TEMP/starling-bridge-exports.txt"
+          done
+      - name: Upload Android ARM64 bridge artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sjhe-starling-bridge-android-arm64
+          path: third_party/starling/sjhe-bridge/target/aarch64-linux-android/release/libsjhe_starling_bridge.so
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,293 @@
+name: SJHE Native Modules CI
+
+on:
+  push:
+    branches: [sjhe-native-host-migration]
+    paths:
+      - 'app/src/main/jni/sjhe/renderer/include/sjhe/renderer/sjhe_egl.h'
+      - 'app/src/main/jni/sjhe/renderer/src/sjhe_egl.cpp'
+      - 'app/src/main/jni/sjhe/renderer/include/sjhe/renderer/sjhe_transform.h'
+      - 'app/src/main/jni/sjhe/renderer/src/sjhe_transform.cpp'
+      - 'docs/architecture/SJHE_GLES_GEOMETRY_DRAW_PIPELINE.md'
+      - 'docs/architecture/SJHE_GLES_UNIFORM_MATERIAL_SYSTEM.md'
+      - 'app/src/main/jni/sjhe/host/src/sjhe_host_jni.cpp'
+      - 'app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHESurfaceBridge.java'
+      - 'tests/native/sjhe_native_tests.cpp'
+      - "app/src/main/jni/CMakeLists.txt"
+      - "tests/native/**"
+      - "app/src/main/jni/sjhe/core/**"
+      - "app/src/main/jni/sjhe/renderer/**"
+      - "app/src/main/jni/sjhe/host/**"
+      - "app/src/main/jni/sjhe/coordinator/**"
+      - "app/src/main/jni/sjhe/runtime/**"
+      - "app/src/main/jni/sjhe/platform/**"
+      - "app/src/main/jni/sjhe/exec/**"
+      - "app/src/main/jni/sjhe/resource/**"
+      - "app/src/main/jni/sjhe/compat/**"
+      - "app/src/main/jni/sjhe/runtime/**"
+      - "app/src/main/jni/sjhe/platform/**"
+      - "app/src/main/jni/sjhe/exec/**"
+      - "app/src/main/jni/sjhe/resource/**"
+      - "app/src/main/jni/sjhe/compat/**"
+      - "app/src/main/jni/sjexec/**"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/host/SJHEHost.java"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHELibraryLoader.java"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHERuntimeCoordinator.java"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHEPlatformProbe.java"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHESurfaceBridge.java"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHESurfaceHolderCallback.java"
+      - "app/src/main/jni/sjhe/host/src/sjhe_host_jni.cpp"
+      - "app/src/main/jni/sjhe/platform/**"
+      - "app/src/androidTest/java/com/eka/sjlauncher/engine/sjhe/SJHEPlatformProbeInstrumentedTest.java"
+      - "app/src/androidTest/java/com/eka/sjlauncher/engine/sjhe/SJHESurfaceBridgeInstrumentedTest.java"
+      - "app/src/androidTest/java/com/eka/sjlauncher/engine/sjhe/host/SJHEHostInstrumentedTest.java"
+      - "app/proguard-rules.pro"
+      - ".github/workflows/sjhe-native-core.yml"
+  pull_request:
+    branches: [sjhe-native-host-migration]
+    paths:
+      - "app/src/main/jni/CMakeLists.txt"
+      - "tests/native/**"
+      - "app/src/main/jni/sjhe/core/**"
+      - "app/src/main/jni/sjhe/renderer/**"
+      - "app/src/main/jni/sjhe/host/**"
+      - "app/src/main/jni/sjhe/compat/**"
+      - "app/src/main/jni/sjhe/resource/**"
+      - "app/src/main/jni/sjhe/exec/**"
+      - "app/src/main/jni/sjhe/platform/**"
+      - "app/src/main/jni/sjhe/runtime/**"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/host/SJHEHost.java"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHELibraryLoader.java"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHERuntimeCoordinator.java"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHEPlatformProbe.java"
+      - "app/src/androidTest/java/com/eka/sjlauncher/engine/sjhe/host/SJHEHostInstrumentedTest.java"
+      - "app/src/androidTest/java/com/eka/sjlauncher/engine/sjhe/SJHEPlatformProbeInstrumentedTest.java"
+      - "app/proguard-rules.pro"
+      - ".github/workflows/sjhe-native-core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sjhe-native-core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-core:
+    name: Build and audit SJHE native modules (${{ matrix.abi }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a, x86, x86_64]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install pinned NDK and CMake
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ANDROID_HOME:?ANDROID_HOME is not configured on the GitHub runner}"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "Android SDK command-line tools were not found under ANDROID_HOME" >&2
+            exit 1
+          fi
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" --install "ndk;29.0.14206865" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/cmake/3.22.1/bin" >> "$GITHUB_PATH"
+
+      - name: Configure SJHE modules for selected ABI
+        env:
+          SJHE_ABI: ${{ matrix.abi }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S app/src/main/jni -B "build/sjhe-core/${SJHE_ABI}" -G Ninja             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"             -DANDROID_ABI="$SJHE_ABI"             -DANDROID_PLATFORM=android-26             -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build core, renderer, and host modules
+        env:
+          SJHE_ABI: ${{ matrix.abi }}
+        run: |
+          set -euo pipefail
+          cmake --build "build/sjhe-core/${SJHE_ABI}" --target sjhe_core sjhe_renderer sjhe_host sjhe_runtime sjhe_platform sjhe_exec sjhe_resource sjhe_compat --parallel 2
+          install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_core.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_core.so"
+          install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_renderer.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_renderer.so"
+          install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_host.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_host.so"
+          install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_runtime.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_runtime.so"
+          install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_platform.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_platform.so"
+          install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_exec.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_exec.so"
+          install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_resource.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_resource.so"
+          install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_compat.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_compat.so"
+
+      - name: Audit ELF architecture, SONAME, exports, and dependencies
+        env:
+          SJHE_ABI: ${{ matrix.abi }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          abi="$SJHE_ABI"
+          library="build/sjhe-core/output/$abi/libsjhe_core.so"
+          llvm="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          readelf="$llvm/llvm-readelf"
+          nm="$llvm/llvm-nm"
+          test -s "$library"
+          "$readelf" -h "$library" > "build/sjhe-core/output/$abi/elf-header.txt"
+          "$readelf" -d "$library" > "build/sjhe-core/output/$abi/dynamic.txt"
+          "$nm" -D --defined-only "$library" > "build/sjhe-core/output/$abi/exports.txt"
+          host="build/sjhe-core/output/$abi/libsjhe_host.so"
+          test -s "$host"
+          "$readelf" -h "$host" > "build/sjhe-core/output/$abi/host-elf-header.txt"
+          "$readelf" -d "$host" > "build/sjhe-core/output/$abi/host-dynamic.txt"
+          "$nm" -D --defined-only "$host" > "build/sjhe-core/output/$abi/host-exports.txt"
+          runtime="build/sjhe-core/output/$abi/libsjhe_runtime.so"
+          test -s "$runtime"
+          "$readelf" -h "$runtime" > "build/sjhe-core/output/$abi/runtime-elf-header.txt"
+          "$readelf" -d "$runtime" > "build/sjhe-core/output/$abi/runtime-dynamic.txt"
+          "$nm" -D --defined-only "$runtime" > "build/sjhe-core/output/$abi/runtime-exports.txt"
+          platform="build/sjhe-core/output/$abi/libsjhe_platform.so"
+          test -s "$platform"
+          "$readelf" -h "$platform" > "build/sjhe-core/output/$abi/platform-elf-header.txt"
+          "$readelf" -d "$platform" > "build/sjhe-core/output/$abi/platform-dynamic.txt"
+          "$nm" -D --defined-only "$platform" > "build/sjhe-core/output/$abi/platform-exports.txt"
+          execmod="build/sjhe-core/output/$abi/libsjhe_exec.so"
+          test -s "$execmod"
+          "$readelf" -h "$execmod" > "build/sjhe-core/output/$abi/exec-elf-header.txt"
+          "$readelf" -d "$execmod" > "build/sjhe-core/output/$abi/exec-dynamic.txt"
+          "$nm" -D --defined-only "$execmod" > "build/sjhe-core/output/$abi/exec-exports.txt"
+          resource="build/sjhe-core/output/$abi/libsjhe_resource.so"
+          test -s "$resource"
+          "$readelf" -h "$resource" > "build/sjhe-core/output/$abi/resource-elf-header.txt"
+          "$readelf" -d "$resource" > "build/sjhe-core/output/$abi/resource-dynamic.txt"
+          "$nm" -D --defined-only "$resource" > "build/sjhe-core/output/$abi/resource-exports.txt"
+          compat="build/sjhe-core/output/$abi/libsjhe_compat.so"
+          test -s "$compat"
+          "$readelf" -h "$compat" > "build/sjhe-core/output/$abi/compat-elf-header.txt"
+          "$readelf" -d "$compat" > "build/sjhe-core/output/$abi/compat-dynamic.txt"
+          "$nm" -D --defined-only "$compat" > "build/sjhe-core/output/$abi/compat-exports.txt"
+          renderer="build/sjhe-core/output/$abi/libsjhe_renderer.so"
+          test -s "$renderer"
+          "$readelf" -h "$renderer" > "build/sjhe-core/output/$abi/renderer-elf-header.txt"
+          "$readelf" -d "$renderer" > "build/sjhe-core/output/$abi/renderer-dynamic.txt"
+          "$nm" -D --defined-only "$renderer" > "build/sjhe-core/output/$abi/renderer-exports.txt"
+
+          for module in host renderer runtime platform exec resource compat; do
+            header="build/sjhe-core/output/$abi/${module}-elf-header.txt"
+            case "$abi" in
+              arm64-v8a)
+                grep -Eq 'Class:[[:space:]]+ELF64' "$header"
+                grep -Eq 'Machine:[[:space:]]+AArch64' "$header"
+                ;;
+              armeabi-v7a)
+                grep -Eq 'Class:[[:space:]]+ELF32' "$header"
+                grep -Eq 'Machine:[[:space:]]+ARM' "$header"
+                ;;
+              x86)
+                grep -Eq 'Class:[[:space:]]+ELF32' "$header"
+                grep -Eq 'Machine:[[:space:]]+Intel 80386' "$header"
+                ;;
+              x86_64)
+                grep -Eq 'Class:[[:space:]]+ELF64' "$header"
+                grep -Eq 'Machine:[[:space:]]+Advanced Micro Devices X86-64' "$header"
+                ;;
+            esac
+          done
+
+          case "$abi" in
+            arm64-v8a)
+              grep -Eq 'Class:[[:space:]]+ELF64' "build/sjhe-core/output/$abi/elf-header.txt"
+              grep -Eq 'Machine:[[:space:]]+AArch64' "build/sjhe-core/output/$abi/elf-header.txt"
+              ;;
+            armeabi-v7a)
+              grep -Eq 'Class:[[:space:]]+ELF32' "build/sjhe-core/output/$abi/elf-header.txt"
+              grep -Eq 'Machine:[[:space:]]+ARM' "build/sjhe-core/output/$abi/elf-header.txt"
+              ;;
+            x86)
+              grep -Eq 'Class:[[:space:]]+ELF32' "build/sjhe-core/output/$abi/elf-header.txt"
+              grep -Eq 'Machine:[[:space:]]+Intel 80386' "build/sjhe-core/output/$abi/elf-header.txt"
+              ;;
+            x86_64)
+              grep -Eq 'Class:[[:space:]]+ELF64' "build/sjhe-core/output/$abi/elf-header.txt"
+              grep -Eq 'Machine:[[:space:]]+Advanced Micro Devices X86-64' "build/sjhe-core/output/$abi/elf-header.txt"
+              ;;
+          esac
+
+          grep -F 'Library soname: [libsjhe_core.so]' "build/sjhe-core/output/$abi/dynamic.txt"
+          grep -F 'Library soname: [libsjhe_renderer.so]' "build/sjhe-core/output/$abi/renderer-dynamic.txt"
+          grep -F 'Library soname: [libsjhe_host.so]' "build/sjhe-core/output/$abi/host-dynamic.txt"
+          grep -F 'Library soname: [libsjhe_runtime.so]' "build/sjhe-core/output/$abi/runtime-dynamic.txt"
+          grep -F 'Library soname: [libsjhe_platform.so]' "build/sjhe-core/output/$abi/platform-dynamic.txt"
+          grep -F 'Library soname: [libsjhe_exec.so]' "build/sjhe-core/output/$abi/exec-dynamic.txt"
+          grep -F 'Library soname: [libsjhe_resource.so]' "build/sjhe-core/output/$abi/resource-dynamic.txt"
+          grep -F 'Library soname: [libsjhe_compat.so]' "build/sjhe-core/output/$abi/compat-dynamic.txt"
+          for symbol in sjhe_compat_get_abi_version sjhe_compat_resolve sjhe_compat_profile_count sjhe_compat_status_string; do
+            grep -F "$symbol" "build/sjhe-core/output/$abi/compat-exports.txt"
+          done
+          for symbol in sjhe_resource_get_abi_version sjhe_resource_validate_id sjhe_resource_validate_relative_path sjhe_resource_validate_descriptor sjhe_resource_register sjhe_resource_get sjhe_resource_remove sjhe_resource_registry_count sjhe_resource_registry_clear sjhe_resource_status_string; do
+            grep -F "$symbol" "build/sjhe-core/output/$abi/resource-exports.txt"
+          done
+          grep -F 'Shared library: [libsjexec.so]' "build/sjhe-core/output/$abi/exec-dynamic.txt"
+          grep -F 'Shared library: [libsjhe_core.so]' "build/sjhe-core/output/$abi/runtime-dynamic.txt"
+          grep -F 'Shared library: [libsjhe_compat.so]' "build/sjhe-core/output/$abi/runtime-dynamic.txt"
+          for symbol in sjhe_exec_get_abi_version sjhe_exec_configure_render_spec sjhe_exec_get_render_spec sjhe_exec_apply_bigcore_affinity sjhe_exec_status_string; do
+            grep -F "$symbol" "build/sjhe-core/output/$abi/exec-exports.txt"
+          done
+          for symbol in sjhe_platform_get_abi_version sjhe_platform_initialize sjhe_platform_update_info sjhe_platform_get_info sjhe_platform_attach_window sjhe_platform_detach_window sjhe_platform_update_surface_size sjhe_platform_get_surface_size sjhe_platform_shutdown sjhe_platform_get_state sjhe_platform_status_string; do
+            grep -F "$symbol" "build/sjhe-core/output/$abi/platform-exports.txt"
+          done
+          for symbol in sjhe_runtime_get_abi_version sjhe_runtime_select_profile sjhe_runtime_get_selected_profile sjhe_runtime_initialize sjhe_runtime_shutdown sjhe_runtime_get_state sjhe_runtime_status_string; do
+            grep -F "$symbol" "build/sjhe-core/output/$abi/runtime-exports.txt"
+          done
+          for symbol in sjhe_host_get_abi_version sjhe_host_get_info sjhe_host_initialize sjhe_host_shutdown sjhe_host_get_state sjhe_host_status_string; do
+            grep -F "$symbol" "build/sjhe-core/output/$abi/host-exports.txt"
+          done
+          for symbol in sjhe_renderer_get_abi_version sjhe_renderer_select_backend sjhe_renderer_prepare_backend sjhe_renderer_release_backend sjhe_renderer_get_state sjhe_renderer_get_active_backend sjhe_renderer_backend_name sjhe_renderer_status_string sjhe_egl_create sjhe_egl_make_current sjhe_egl_clear_current sjhe_egl_resize sjhe_egl_begin_frame sjhe_egl_end_frame sjhe_egl_swap_buffers sjhe_egl_get_info sjhe_egl_destroy sjhe_egl_status_string sjhe_gles_create_shader sjhe_gles_create_program sjhe_gles_create_buffer sjhe_gles_create_texture_rgba sjhe_gles_delete_resource sjhe_gles_release_all_resources sjhe_gles_use_program sjhe_gles_bind_array_buffer sjhe_gles_bind_element_buffer sjhe_gles_set_vertex_attribute sjhe_gles_draw_arrays sjhe_gles_draw_elements sjhe_gles_bind_texture_2d sjhe_gles_get_uniform_location sjhe_gles_set_uniform_int sjhe_gles_set_uniform_float sjhe_gles_set_uniform_vec sjhe_gles_set_uniform_mat4 sjhe_gles_bind_material sjhe_mat4_identity sjhe_mat4_multiply sjhe_mat4_translation sjhe_mat4_scale sjhe_mat4_rotation_axis sjhe_mat4_perspective sjhe_mat4_look_at sjhe_lighting_directional sjhe_mesh_validate sjhe_mesh_bind_vertex_layout sjhe_mesh_draw_indexed sjhe_gles_update_buffer sjhe_gles_get_buffer_size sjhe_gles_get_memory_stats sjhe_gles_update_texture_rgba sjhe_gles_set_depth_state sjhe_gles_set_stencil_state sjhe_gles_clear_depth_stencil sjhe_camera_controller_init sjhe_camera_controller_orbit sjhe_camera_controller_zoom sjhe_camera_controller_build_camera sjhe_scene_graph_create_node sjhe_scene_graph_set_local sjhe_scene_graph_set_parent sjhe_scene_graph_get_world_matrix sjhe_scene_graph_remove_node sjhe_scene_graph_clear sjhe_scene_graph_count sjhe_material_validate sjhe_material_bind sjhe_lighting_point sjhe_shader_pipeline_build sjhe_render_queue_clear sjhe_render_queue_count sjhe_render_queue_submit sjhe_render_queue_pop sjhe_render_executor_drain sjhe_frustum_build sjhe_frustum_intersects_aabb sjhe_chunk_renderer_clear sjhe_chunk_renderer_count sjhe_chunk_renderer_register sjhe_chunk_renderer_remove sjhe_chunk_renderer_submit_visible sjhe_chunk_mesh_build sjhe_chunk_mesh_build_greedy sjhe_chunk_mesh_build_greedy_with_neighbors sjhe_chunk_mesh_cache_clear sjhe_chunk_mesh_cache_count sjhe_chunk_mesh_cache_store sjhe_chunk_mesh_cache_copy sjhe_chunk_mesh_cache_invalidate sjhe_world_render_pipeline_run; do
+            grep -F "$symbol" "build/sjhe-core/output/$abi/renderer-exports.txt"
+          done
+          for symbol in sjhe_core_get_abi_version sjhe_core_get_info sjhe_core_initialize sjhe_core_shutdown sjhe_core_get_state sjhe_core_status_string; do
+            grep -F "$symbol" "build/sjhe-core/output/$abi/exports.txt"
+          done
+
+          {
+            echo "# SJHE Core ELF Audit — $abi"
+            echo
+            echo "Binary size: $(stat -c%s "$library") bytes"
+            echo
+            echo "## ELF header"
+            cat "build/sjhe-core/output/$abi/elf-header.txt"
+            echo
+            echo "## Dynamic section"
+            cat "build/sjhe-core/output/$abi/dynamic.txt"
+            echo
+            echo "## Exported symbols"
+            cat "build/sjhe-core/output/$abi/exports.txt"
+          } > "build/sjhe-core/output/$abi/audit-report.txt"
+
+      - name: Upload ABI build and audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sjhe-core-${{ matrix.abi }}
+          path: build/sjhe-core/output/${{ matrix.abi }}/
+          if-no-files-found: error
+          retention-days: 14
+
+  test-native:
+    name: Run SJHE native contract tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configure host-native test harness
+        run: cmake -S tests/native -B build/sjhe-native-tests -G Ninja -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build SJHE native test harness
+        run: cmake --build build/sjhe-native-tests --parallel 2
+
+      - name: Run SJHE native contract tests
+        run: ctest --test-dir build/sjhe-native-tests --output-on-failure

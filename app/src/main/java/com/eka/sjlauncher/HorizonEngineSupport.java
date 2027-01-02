@@ -99,7 +99,7 @@ public final class HorizonEngineSupport {
         }
 
         try {
-            Class.forName("dev.horizon.android.HorizonActivity");
+            Class.forName("com.eka.sjlauncher.engine.sjhe.host.SJHorizonNativeActivity");
         } catch (ClassNotFoundException missingHost) {
             return SJHEBackendPolicy.NativeStatus.HOST_UNAVAILABLE;
         }

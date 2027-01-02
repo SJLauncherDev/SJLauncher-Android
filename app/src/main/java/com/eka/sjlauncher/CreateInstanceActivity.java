@@ -16,7 +16,7 @@ public class CreateInstanceActivity extends Activity {
     private Button btnCreateQuilt;
     private Button btnCreateNeoForge;
     private Button btnCreateLegacyFabric;
-    private Button btnRustInstance;
+    private Button btnHorizonInstance;
 
     private TextView btnHome;
     private Button btnAddAccount;
@@ -62,7 +62,7 @@ public class CreateInstanceActivity extends Activity {
         btnCreateLegacyFabric = findViewById(R.id.btnLegacyFabric);
         btnCreateForge = findViewById(R.id.btnForge);
         btnCreateNeoForge = findViewById(R.id.btnNeoForge);
-        btnRustInstance = findViewById(R.id.btnRustInstance);
+        btnHorizonInstance = findViewById(R.id.btnHorizonInstance);
 
         // Button design
         styleInstanceButton(btnCreateVanilla);
@@ -72,7 +72,7 @@ public class CreateInstanceActivity extends Activity {
         styleInstanceButton(btnCreateLegacyFabric);
         styleInstanceButton(btnCreateForge);
         styleInstanceButton(btnCreateNeoForge);
-        styleInstanceButton(btnRustInstance);
+        styleInstanceButton(btnHorizonInstance);
 
         // Vanilla
         btnCreateVanilla.setOnClickListener(v ->
@@ -133,14 +133,13 @@ public class CreateInstanceActivity extends Activity {
             startActivity(intent);
         });
 
-        // Rust Craft - Separate instance screen
-        btnRustInstance.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    CreateInstanceActivity.this,
-                    RustInstanceActivity.class
-            );
-            startActivity(intent);
-        });
+        // SJ Horizon Engine - dedicated native instance setup.
+        btnHorizonInstance.setOnClickListener(v ->
+                startActivity(new Intent(
+                        CreateInstanceActivity.this,
+                        HorizonCreateInstanceActivity.class
+                ))
+        );
     }
 
     @Override

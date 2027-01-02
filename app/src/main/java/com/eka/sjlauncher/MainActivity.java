@@ -533,6 +533,16 @@ protected void onResume() {
 
     private void launchHorizonInstance(JSONObject instance) {
 
+    // Instance metadata is not runtime approval. Keep the native path closed
+    // until SJHE's runtime, JNI and renderer validation gates are completed.
+    if (instance == null
+            || !instance.optBoolean("native_launch_allowed", false)
+            || !"enabled".equalsIgnoreCase(
+                    instance.optString("launch_state", "not_enabled"))) {
+        toast("Horizon native launch is not enabled: runtime validation is pending.");
+        return;
+    }
+
     String deviceProblem = HorizonEngineSupport.deviceProblem(this);
     if (deviceProblem != null) {
         toast(deviceProblem);
@@ -643,8 +653,6 @@ protected void onResume() {
                 ".local/horizon-client/26.3"
         ).getAbsolutePath();
 
-        final String installerCache =
-                getCacheDir().getAbsolutePath();
 
         btnPlay.setEnabled(false);
 
@@ -663,95 +671,31 @@ protected void onResume() {
 
             try {
 
-                boolean ready =
-                        dev.horizon.android.HorizonInstaller.isReady(
-                                installerHome
-                        );
+                File resourceDirectory = new File(installerHome);
+                if (!com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager
+                        .isInstalled(resourceDirectory)) {
+                    runOnUiThread(() -> dialog.update(
+                            "Preparing Horizon resources...",
+                            true,
+                            0f
+                    ));
 
-                if (!ready) {
-
-                    File installerDirectory = new File(installerHome);
-                    if (!installerDirectory.isDirectory()
-                            && !installerDirectory.mkdirs()) {
-                        throw new java.io.IOException(
-                                "Cannot create Horizon installer directory: "
-                                        + installerHome
-                        );
-                    }
-
-                    copyHorizonEngineData(installerDirectory, (copied, total) -> {
-                        boolean indeterminate = total <= 0;
-                        float progress = total > 0
-                                ? (float) copied / (float) total
-                                : 0f;
-                        runOnUiThread(() -> dialog.update(
-                                "Copying Horizon engine data...",
-                                indeterminate,
-                                progress
-                        ));
-                    });
-
-                    runOnUiThread(() ->
-                            dialog.update(
-                                    "Preparing Horizon Engine...",
+                    com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager.install(
+                            MainActivity.this,
+                            resourceDirectory,
+                            status -> runOnUiThread(() -> dialog.update(
+                                    status,
                                     true,
                                     0f
-                            )
+                            ))
                     );
+                }
 
-                    error =
-                            dev.horizon.android.HorizonInstaller.install(
-                                    installerHome,
-                                    installerCache,
-                                    (stageIndex, label, done, total) -> {
-
-                                        String status = label != null
-                                                ? label
-                                                : "Preparing Horizon Engine...";
-
-                                        boolean indeterminate =
-                                                total <= 0;
-
-                                        float progress = total > 0
-                                                ? (float) done / (float) total
-                                                : 0f;
-
-                                        runOnUiThread(() ->
-                                                dialog.update(
-                                                        status,
-                                                        indeterminate,
-                                                        progress
-                                                )
-                                        );
-                                    }
-                            );
-                   
-				   android.util.Log.e("SJHorizon",
-        "Native install error: " + error);
-
-boolean readyAfterInstall =
-        dev.horizon.android.HorizonInstaller.isReady(installerHome);
-
-android.util.Log.e("SJHorizon",
-        "Ready after install: " + readyAfterInstall);
-
-android.util.Log.e("SJHorizon",
-        "Installer home: " + installerHome);
-
-android.util.Log.e("SJHorizon",
-        "Installer cache: " + installerCache);
-                    
-                    if (error == null || error.trim().isEmpty()) {
-
-                        boolean installed =
-                                dev.horizon.android.HorizonInstaller.isReady(
-                                        installerHome
-                                );
-
-                        if (!installed) {
-                            error = "Horizon installation did not complete.";
-                        }
-                    }
+                if (!com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager
+                        .isInstalled(resourceDirectory)) {
+                    throw new java.io.IOException(
+                            "Horizon resource installation did not complete."
+                    );
                 }
 
             } catch (Throwable e) {
@@ -822,87 +766,8 @@ android.util.Log.e("SJHorizon",
                 : e.getMessage()));
     }
 }
-	
-    private interface HorizonCopyProgress {
-        void onProgress(long copiedBytes, long totalBytes);
-    }
 
-    private void copyHorizonEngineData(
-            File installerDirectory,
-            HorizonCopyProgress progress
-    ) throws java.io.IOException {
-
-        if (installerDirectory == null) {
-            throw new java.io.IOException(
-                    "Horizon installer directory is unavailable."
-            );
-        }
-
-        File archive = new File(installerDirectory, "engine-data.zip");
-
-        File partial = new File(
-                installerDirectory,
-                "engine-data.zip.host-partial"
-        );
-
-        try (
-                java.io.InputStream input =
-                        getAssets().open("engine-data.zip");
-                java.io.FileOutputStream output =
-                        new java.io.FileOutputStream(partial)
-        ) {
-            byte[] buffer = new byte[64 * 1024];
-            int count;
-            long copiedBytes = 0L;
-            long totalBytes = input.available();
-
-            if (progress != null) {
-                progress.onProgress(copiedBytes, totalBytes);
-            }
-
-            while ((count = input.read(buffer)) != -1) {
-                output.write(buffer, 0, count);
-                copiedBytes += count;
-                if (progress != null) {
-                    progress.onProgress(copiedBytes, totalBytes);
-                }
-            }
-
-            output.flush();
-            output.getFD().sync();
-
-        } catch (java.io.IOException error) {
-            //noinspection ResultOfMethodCallIgnored
-            partial.delete();
-            throw new java.io.IOException(
-                    "Could not copy Horizon engine-data.zip.",
-                    error
-            );
-        }
-
-        if (archive.exists() && !archive.delete()) {
-            //noinspection ResultOfMethodCallIgnored
-            partial.delete();
-            throw new java.io.IOException(
-                    "Could not replace the existing Horizon data archive."
-            );
-        }
-
-        if (!partial.renameTo(archive)) {
-            //noinspection ResultOfMethodCallIgnored
-            partial.delete();
-            throw new java.io.IOException(
-                    "Could not finalize Horizon engine-data.zip."
-            );
-        }
-
-        android.util.Log.i(
-                "SJHorizon",
-                "Horizon engine data copied to "
-                        + archive.getAbsolutePath()
-        );
-    }
-
+    
 private void startHorizonGame(
         File engineHome,
         File gameDirectory,
@@ -1044,130 +909,73 @@ private void startHorizonGame(
             String instanceId,
             String instanceName,
             String selectedEngine) {
-        try {
-            File root = new File(
-                    getFilesDir(),
-                    "rust-instances"
-            );
+        boolean allowNameFallback =
+                "Horizon".equalsIgnoreCase(selectedEngine)
+                        && (instanceId == null || instanceId.trim().isEmpty());
 
-            if (!root.isDirectory()) {
-                return null;
-            }
+        File[] roots = {
+                new File(getFilesDir(), "horizon-instances"),
+                new File(getFilesDir(), "rust-instances")
+        };
 
+        for (File root : roots) {
+            if (!root.isDirectory()) continue;
             File[] directories = root.listFiles();
-
-            if (directories == null) {
-                return null;
-            }
-
-            boolean allowNameFallback =
-                    "Horizon".equalsIgnoreCase(selectedEngine)
-                            && (instanceId == null || instanceId.trim().isEmpty());
+            if (directories == null) continue;
 
             for (File directory : directories) {
-                if (!directory.isDirectory()) {
-                    continue;
-                }
-
-                File metadataFile = new File(
-                        directory,
-                        "instance.json"
-                );
-
-                if (!metadataFile.isFile()) {
-                    continue;
-                }
+                if (!directory.isDirectory()) continue;
+                File metadataFile = new File(directory, "instance.json");
+                if (!metadataFile.isFile()) continue;
 
                 try {
-                    JSONObject item = new JSONObject(
-                            readTextFile(metadataFile));
-
+                    JSONObject item = new JSONObject(readTextFile(metadataFile));
                     String id = item.optString("id", "");
                     String name = item.optString("name", "");
-
-                    boolean idMatches =
-                            instanceId != null
-                                    && !instanceId.trim().isEmpty()
-                                    && instanceId.equals(id);
-
-                    boolean nameMatches =
-                            allowNameFallback
-                                    && instanceName != null
-                                    && !instanceName.trim().isEmpty()
-                                    && instanceName.equals(name)
-                                    && "Horizon".equalsIgnoreCase(
-                                    item.optString("engine", ""));
-
-                    if (idMatches || nameMatches) {
-                        return item;
-                    }
-
-                } catch (Exception e) {
-                    android.util.Log.e(
-                            "SJLauncher",
-                            "Invalid native instance metadata",
-                            e
-                    );
+                    boolean idMatches = instanceId != null
+                            && !instanceId.trim().isEmpty()
+                            && instanceId.equals(id);
+                    boolean nameMatches = allowNameFallback
+                            && instanceName != null
+                            && instanceName.equals(name)
+                            && "Horizon".equalsIgnoreCase(item.optString("engine", ""));
+                    if (idMatches || nameMatches) return item;
+                } catch (Exception error) {
+                    android.util.Log.e("SJLauncher",
+                            "Invalid native instance metadata", error);
                 }
             }
-
-        } catch (Exception e) {
-            android.util.Log.e(
-                    "SJLauncher",
-                    "Could not scan native instances",
-                    e
-            );
         }
-
         return null;
     }
 
     private JSONArray getNativeInstances() {
         JSONArray result = new JSONArray();
+        File[] roots = {
+                new File(getFilesDir(), "horizon-instances"),
+                new File(getFilesDir(), "rust-instances")
+        };
 
-        File root = new File(
-                getFilesDir(),
-                "rust-instances"
-        );
+        for (File root : roots) {
+            if (!root.isDirectory()) continue;
+            File[] directories = root.listFiles();
+            if (directories == null) continue;
 
-        File[] directories = root.listFiles();
+            for (File directory : directories) {
+                if (!directory.isDirectory()) continue;
+                File metadataFile = new File(directory, "instance.json");
+                if (!metadataFile.isFile()) continue;
 
-        if (directories == null) {
-            return result;
-        }
-
-        for (File directory : directories) {
-            if (!directory.isDirectory()) {
-                continue;
-            }
-
-            File metadataFile = new File(
-                    directory,
-                    "instance.json"
-            );
-
-            if (!metadataFile.isFile()) {
-                continue;
-            }
-
-            try {
-                JSONObject item = new JSONObject(
-                        readTextFile(metadataFile)
-                );
-
-                item.put("storageType", "native");
-
-                result.put(item);
-
-            } catch (Exception e) {
-                android.util.Log.e(
-                        "SJLauncher",
-                        "Could not load native instance",
-                        e
-                );
+                try {
+                    JSONObject item = new JSONObject(readTextFile(metadataFile));
+                    item.put("storageType", "native");
+                    result.put(item);
+                } catch (Exception error) {
+                    android.util.Log.e("SJLauncher",
+                            "Could not load native instance", error);
+                }
             }
         }
-
         return result;
     }
 

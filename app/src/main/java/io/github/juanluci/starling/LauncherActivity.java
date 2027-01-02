@@ -7,7 +7,7 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.database.Cursor;
 import android.net.Uri;
-import com.eka.sjlauncher.HorizonGameActivity;
+import com.eka.sjlauncher.engine.sjhe.host.SJHorizonNativeActivity;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
@@ -86,7 +86,7 @@ public final class LauncherActivity extends Activity {
 
     Intent game = new Intent(
             this,
-            HorizonGameActivity.class
+            SJHorizonNativeActivity.class
     );
 
     Intent source = getIntent();

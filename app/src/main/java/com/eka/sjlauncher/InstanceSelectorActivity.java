@@ -1,6 +1,10 @@
 package com.eka.sjlauncher;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.widget.EditText;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -194,56 +198,31 @@ public class InstanceSelectorActivity extends Activity {
         } catch (Exception ignored) {
         }
 
-        // Existing Rust/Horizon metadata folders
-        File root = new File(
-                getFilesDir(),
-                "rust-instances"
-        );
+        // Horizon and retained legacy native instance metadata folders.
+        File[] nativeRoots = {
+                new File(getFilesDir(), "horizon-instances"),
+                new File(getFilesDir(), "rust-instances")
+        };
 
-        File[] folders = root.listFiles();
-
-        if (folders != null) {
+        for (File root : nativeRoots) {
+            File[] folders = root.listFiles();
+            if (folders == null) continue;
 
             for (File folder : folders) {
-
-                if (!folder.isDirectory()) {
-                    continue;
-                }
-
-                File config = new File(
-                        folder,
-                        "instance.json"
-                );
-
-                if (!config.isFile()) {
-                    continue;
-                }
+                if (!folder.isDirectory()) continue;
+                File config = new File(folder, "instance.json");
+                if (!config.isFile()) continue;
 
                 try {
-
                     JSONObject item = readJsonFile(config);
-
-                    if (item == null) {
-                        continue;
-                    }
-
+                    if (item == null) continue;
                     String id = item.optString("id", folder.getName());
+                    if (containsInstanceId(result, id)) continue;
 
-                    // Prevent duplicate entries
-                    if (containsInstanceId(result, id)) {
-                        continue;
-                    }
-
-                    String engine = item.optString(
-                            "engine",
-                            "Rust Craft"
-                    );
-
-                    item.put("type", engine);
+                    String engine = item.optString("engine", "Rust Craft");
+                    item.put("type", item.optString("type", engine));
                     item.put("storageType", "native");
-
                     result.put(item);
-
                 } catch (Exception ignored) {
                 }
             }
@@ -468,13 +447,16 @@ public class InstanceSelectorActivity extends Activity {
             );
 
             if ("native".equals(storageType)) {
-
-                Toast.makeText(
-                        this,
-                        "Rust/Horizon instance settings will be added separately.",
-                        Toast.LENGTH_SHORT
-                ).show();
-
+                if ("Horizon".equalsIgnoreCase(
+                        instance.optString("engine", ""))) {
+                    openHorizonInstanceSettings(instance);
+                } else {
+                    Toast.makeText(
+                            this,
+                            "Settings for this native instance are not available yet.",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
             } else {
                 openEditInstance(name, type);
             }
@@ -563,6 +545,182 @@ public class InstanceSelectorActivity extends Activity {
         ).show();
 
         refreshInstances();
+    }
+
+    private void openHorizonInstanceSettings(JSONObject instance) {
+        String id = instance.optString("id", "").trim();
+        if (id.isEmpty()) {
+            Toast.makeText(this, "Invalid Horizon instance ID.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        EditText nameInput = new EditText(this);
+        nameInput.setSingleLine(true);
+        nameInput.setText(instance.optString("name", ""));
+        nameInput.setHint("Instance name");
+
+        EditText versionInput = new EditText(this);
+        versionInput.setSingleLine(true);
+        versionInput.setText(getInstanceVersion(instance));
+        versionInput.setHint("Minecraft version");
+        versionInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        int horizontal = dp(24);
+        content.setPadding(horizontal, dp(8), horizontal, 0);
+        content.addView(nameInput);
+        content.addView(versionInput);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Horizon Instance Settings")
+                .setView(content)
+                .setNegativeButton("Cancel", null)
+                .setNeutralButton("Delete", null)
+                .setPositiveButton("Save", null)
+                .create();
+
+        dialog.setOnShowListener(ignored -> {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                new AlertDialog.Builder(this)
+                        .setTitle("Delete Horizon instance?")
+                        .setMessage("This permanently deletes this instance and its local worlds, saves, logs, and resource packs. This cannot be undone.")
+                        .setNegativeButton("Cancel", null)
+                        .setPositiveButton("Delete", (confirm, which) ->
+                                deleteHorizonInstance(instance))
+                        .show();
+            });
+
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = nameInput.getText().toString().trim();
+            String version = versionInput.getText().toString().trim();
+
+            if (name.isEmpty() || name.length() > 48) {
+                nameInput.setError("Enter a name (maximum 48 characters)");
+                return;
+            }
+            if (!version.matches("[0-9]+\\.[0-9]+(?:\\.[0-9]+)?")) {
+                versionInput.setError("Enter a version such as 26.3");
+                return;
+            }
+
+            try {
+                File directory = HorizonInstanceStorage.getInstanceDirectory(this, id);
+                File metadataFile = new File(directory, "instance.json");
+                if (!metadataFile.isFile()) {
+                    throw new java.io.IOException("Instance metadata not found");
+                }
+
+                JSONObject updated = readJsonFile(metadataFile);
+                if (updated == null || !id.equals(updated.optString("id", ""))) {
+                    throw new java.io.IOException("Instance metadata is invalid");
+                }
+
+                updated.put("name", name);
+                updated.put("minecraft_version", version);
+                updated.put("minecraftVersion", version);
+                updated.put("version", version);
+
+                File temporary = new File(directory, "instance.json.tmp");
+                byte[] bytes = updated.toString(2).getBytes(StandardCharsets.UTF_8);
+                try (FileOutputStream output = new FileOutputStream(temporary)) {
+                    output.write(bytes);
+                    output.flush();
+                    output.getFD().sync();
+                }
+                if (!temporary.renameTo(metadataFile)) {
+                    if (metadataFile.delete() && temporary.renameTo(metadataFile)) {
+                        // Metadata replacement completed.
+                    } else {
+                        throw new java.io.IOException("Could not save instance metadata");
+                    }
+                }
+
+                Toast.makeText(this, "Horizon instance updated.", Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+                refreshInstances();
+            } catch (Exception error) {
+                Toast.makeText(this, "Save failed: " + error.getMessage(),
+                        Toast.LENGTH_LONG).show();
+            }
+            });
+        });
+
+        dialog.show();
+    }
+
+    private void deleteHorizonInstance(JSONObject instance) {
+        String id = instance.optString("id", "").trim();
+        String name = instance.optString("name", "");
+        if (id.isEmpty()) {
+            Toast.makeText(this, "Invalid Horizon instance ID.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (id.equals(prefs.getString("selected_instance_id", ""))) {
+            Toast.makeText(this,
+                    "Select another instance before deleting this one.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        try {
+            File root = new File(getFilesDir(), "horizon-instances").getCanonicalFile();
+            File target = HorizonInstanceStorage.getInstanceDirectory(this, id).getCanonicalFile();
+            String rootPath = root.getPath() + File.separator;
+            if (!target.getPath().startsWith(rootPath)
+                    || !target.getName().equals(id)
+                    || !target.isDirectory()) {
+                throw new java.io.IOException("Instance folder validation failed");
+            }
+
+            if (!deleteTreeSafely(target, root)) {
+                throw new java.io.IOException("Could not completely delete instance data");
+            }
+
+            SharedPreferences.Editor editor = prefs.edit();
+            if (id.equals(prefs.getString("selected_instance_id", ""))
+                    || name.equals(prefs.getString("selected_instance", ""))) {
+                editor.remove("selected_instance");
+                editor.remove("selected_instance_id");
+                editor.remove("instance_version");
+                editor.remove("instance_type");
+                editor.remove("selected_engine");
+                editor.remove("selected_game_directory");
+                editor.remove("instance_java");
+                editor.remove("instance_renderer");
+                editor.remove("instance_shared_data");
+                editor.remove("jvm_arguments");
+                editor.remove("instance_control_layout");
+            }
+            editor.apply();
+
+            Toast.makeText(this, "Horizon instance deleted.", Toast.LENGTH_SHORT).show();
+            refreshInstances();
+        } catch (Exception error) {
+            Toast.makeText(this, "Delete failed: " + error.getMessage(),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private boolean deleteTreeSafely(File target, File allowedRoot) throws java.io.IOException {
+        File canonical = target.getCanonicalFile();
+        File root = allowedRoot.getCanonicalFile();
+        String rootPath = root.getPath() + File.separator;
+        if (!canonical.getPath().startsWith(rootPath)) {
+            throw new java.io.IOException("Refusing to delete outside Horizon instances");
+        }
+
+        if (canonical.isDirectory()) {
+            File[] children = canonical.listFiles();
+            if (children == null) {
+                throw new java.io.IOException("Cannot read instance directory");
+            }
+            for (File child : children) {
+                if (!deleteTreeSafely(child, root)) return false;
+            }
+        }
+        return canonical.delete();
     }
 
     private void openEditInstance(String name, String type) {

@@ -20,7 +20,7 @@ import android.net.ConnectivityManager;
 import android.net.LinkProperties;
 import android.net.Network;
 import android.net.Uri;
-import com.eka.sjlauncher.HorizonGameActivity;
+import com.eka.sjlauncher.engine.sjhe.host.SJHELaunchContract;
 import com.eka.sjlauncher.R;
 import android.os.Build;
 import android.os.Bundle;
@@ -81,6 +81,8 @@ public class StarlingActivity extends NativeActivity {
     private static final int PICK_HORIZON = 2;
     /** Android's answer to the permissions the running build's mods need. */
     private static final int MOD_PERMISSIONS = 3;
+    /** Native launcher document picker request (android_lib.rs). */
+    private static final int PICK_DOCUMENT = 4101;
 
     /** The build with native mods this game runs (loadGame), or null for the APK's own. */
     private File modBuild;
@@ -101,18 +103,18 @@ public class StarlingActivity extends NativeActivity {
         }
 
         setNativeEnvironment("IRONBRIDGE_HORIZON_HOME",
-                intent.getStringExtra(HorizonGameActivity.EXTRA_ENGINE_HOME));
+                intent.getStringExtra(SJHELaunchContract.EXTRA_ENGINE_HOME));
         setNativeEnvironment("IRONBRIDGE_HORIZON_GAME_DIR",
-                intent.getStringExtra(HorizonGameActivity.EXTRA_GAME_DIR));
+                intent.getStringExtra(SJHELaunchContract.EXTRA_GAME_DIR));
 
-        String sessionFile = intent.getStringExtra(HorizonGameActivity.EXTRA_SESSION_FILE);
+        String sessionFile = intent.getStringExtra(SJHELaunchContract.EXTRA_SESSION_FILE);
         setNativeEnvironment("IRONBRIDGE_HORIZON_SESSION", sessionFile);
         setNativeEnvironment("HORIZON_SESSION_FILE", sessionFile);
 
         setNativeEnvironment("IRONBRIDGE_HORIZON_RENDERER",
-                intent.getStringExtra(HorizonGameActivity.EXTRA_RENDERER));
+                intent.getStringExtra(SJHELaunchContract.EXTRA_RENDERER));
         setNativeEnvironment("HORIZON_PLAYER_NAME",
-                intent.getStringExtra(HorizonGameActivity.EXTRA_PLAYER_NAME));
+                intent.getStringExtra(SJHELaunchContract.EXTRA_PLAYER_NAME));
 
         android.util.Log.i("SJHorizon", "SJ Launcher environment configured");
     }
@@ -188,6 +190,9 @@ public class StarlingActivity extends NativeActivity {
     /** Android took back the pointer the game had captured (android_lib.rs). */
     private static native void onPointerCaptureLost();
 
+    /** Returns the launcher's selected document to the Rust JNI bridge. */
+    private native void nativeDocumentResult(int request, int result, String uri);
+
     /** The game holds the pointer (capturePointer); on the UI thread only. */
     private boolean pointerWanted;
 
@@ -244,7 +249,7 @@ public class StarlingActivity extends NativeActivity {
         Intent launchIntent = getIntent();
         String gameDirectory = launchIntent == null
                 ? null
-                : launchIntent.getStringExtra(HorizonGameActivity.EXTRA_GAME_DIR);
+                : launchIntent.getStringExtra(SJHELaunchContract.EXTRA_GAME_DIR);
         onStorage(gameDirectory != null ? gameDirectory : sharedFolder(this));
         super.onCreate(savedInstanceState);
         // Made here, on the UI thread: the game reads and writes it from its own.
@@ -511,6 +516,9 @@ public class StarlingActivity extends NativeActivity {
         } else if (requestCode == PICK_HORIZON && resultCode == RESULT_OK && data != null
                 && data.getData() != null) {
             HorizonImport.start(this, data.getData());
+        } else if (requestCode == PICK_DOCUMENT) {
+            nativeDocumentResult(requestCode, resultCode,
+                    data == null || data.getData() == null ? null : data.getData().toString());
         }
     }
 
@@ -829,6 +837,25 @@ public class StarlingActivity extends NativeActivity {
         }
     });
 }
+
+    /**
+     * Opens the launcher's document picker and returns the result through the native JNI callback.
+     */
+    public void pickDocument() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                try {
+                    startActivityForResult(intent, PICK_DOCUMENT);
+                } catch (ActivityNotFoundException e) {
+                    nativeDocumentResult(PICK_DOCUMENT, RESULT_CANCELED, null);
+                }
+            }
+        });
+    }
 
     /** The system's file picker; the file chosen goes to the game's import inbox. */
     public boolean pickFile() {
