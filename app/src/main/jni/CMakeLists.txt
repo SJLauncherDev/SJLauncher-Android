@@ -90,6 +90,22 @@ set_target_properties(sjhe_runtime PROPERTIES
 )
 
 # --------------------------------------------------
+# SJ Horizon Engine - Android Platform Services
+# Validates host-supplied capabilities and tracks borrowed window lifecycle.
+# --------------------------------------------------
+add_library(sjhe_platform SHARED sjhe/platform/src/sjhe_platform.cpp)
+target_include_directories(sjhe_platform PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/platform/include
+)
+target_compile_features(sjhe_platform PRIVATE cxx_std_17)
+target_compile_options(sjhe_platform PRIVATE -Wall -Wextra -Werror)
+set_target_properties(sjhe_platform PROPERTIES
+    OUTPUT_NAME "sjhe_platform"
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+)
+
+# --------------------------------------------------
 # GLFW Android Surface backend + SJExec EGL/Vulkan provider.
 # GLFW remains a pinned upstream submodule; SJExec is ported in-tree.
 # --------------------------------------------------
