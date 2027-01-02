@@ -218,9 +218,9 @@
             android:name=".InstanceSettingsActivity"
             android:exported="false" />
 
-        <!-- SJ Horizon / Starling Game Activity -->
+        <!-- SJ Horizon Engine NativeActivity host (Starling JNI bridge) -->
         <activity
-            android:name=".HorizonGameActivity"
+            android:name=".engine.sjhe.host.SJHorizonNativeActivity"
             android:exported="false"
             android:launchMode="standard"
             android:screenOrientation="sensorLandscape"
