@@ -88,7 +88,8 @@ public final class SJHELibraryLoader {
 
     /** Loads only the host's direct dependencies, for the existing host facade. */
     public static synchronized Result loadHost() {
-        if (!isSupportedDeviceAbi()) {
+        selectedAbi = selectSupportedAbi();
+        if (selectedAbi == null) {
             lastError = "Device ABI is not supported by SJHE";
             return snapshot(STATUS_UNSUPPORTED_ABI);
         }
