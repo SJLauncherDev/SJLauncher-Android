@@ -11,6 +11,7 @@ extern "C" {
 #define SJHE_CHUNK_MESH_MAX_INDICES 73728u
 typedef struct sjhe_chunk_mesh { uint32_t struct_size; uint32_t vertex_count; uint32_t index_count; float* positions_xyz; uint16_t* indices; } sjhe_chunk_mesh;
 typedef enum sjhe_mesh_build_status { SJHE_MESH_BUILD_OK=0, SJHE_MESH_BUILD_INVALID_ARGUMENT=1, SJHE_MESH_BUILD_BUFFER_TOO_SMALL=2, SJHE_MESH_BUILD_CAPACITY_EXCEEDED=3 } sjhe_mesh_build_status;
+SJHE_RENDERER_API sjhe_mesh_build_status sjhe_chunk_mesh_build_greedy(const uint8_t* occupancy,uint32_t occupancy_count,sjhe_chunk_mesh* output,uint32_t vertex_capacity,uint32_t index_capacity,uint32_t* required_vertices,uint32_t* required_indices);
 SJHE_RENDERER_API sjhe_mesh_build_status sjhe_chunk_mesh_build(const uint8_t* occupancy,uint32_t occupancy_count,sjhe_chunk_mesh* output,uint32_t vertex_capacity,uint32_t index_capacity,uint32_t* required_vertices,uint32_t* required_indices);
 #ifdef __cplusplus
 }
