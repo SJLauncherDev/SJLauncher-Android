@@ -1044,130 +1044,73 @@ private void startHorizonGame(
             String instanceId,
             String instanceName,
             String selectedEngine) {
-        try {
-            File root = new File(
-                    getFilesDir(),
-                    "rust-instances"
-            );
+        boolean allowNameFallback =
+                "Horizon".equalsIgnoreCase(selectedEngine)
+                        && (instanceId == null || instanceId.trim().isEmpty());
 
-            if (!root.isDirectory()) {
-                return null;
-            }
+        File[] roots = {
+                new File(getFilesDir(), "horizon-instances"),
+                new File(getFilesDir(), "rust-instances")
+        };
 
+        for (File root : roots) {
+            if (!root.isDirectory()) continue;
             File[] directories = root.listFiles();
-
-            if (directories == null) {
-                return null;
-            }
-
-            boolean allowNameFallback =
-                    "Horizon".equalsIgnoreCase(selectedEngine)
-                            && (instanceId == null || instanceId.trim().isEmpty());
+            if (directories == null) continue;
 
             for (File directory : directories) {
-                if (!directory.isDirectory()) {
-                    continue;
-                }
-
-                File metadataFile = new File(
-                        directory,
-                        "instance.json"
-                );
-
-                if (!metadataFile.isFile()) {
-                    continue;
-                }
+                if (!directory.isDirectory()) continue;
+                File metadataFile = new File(directory, "instance.json");
+                if (!metadataFile.isFile()) continue;
 
                 try {
-                    JSONObject item = new JSONObject(
-                            readTextFile(metadataFile));
-
+                    JSONObject item = new JSONObject(readTextFile(metadataFile));
                     String id = item.optString("id", "");
                     String name = item.optString("name", "");
-
-                    boolean idMatches =
-                            instanceId != null
-                                    && !instanceId.trim().isEmpty()
-                                    && instanceId.equals(id);
-
-                    boolean nameMatches =
-                            allowNameFallback
-                                    && instanceName != null
-                                    && !instanceName.trim().isEmpty()
-                                    && instanceName.equals(name)
-                                    && "Horizon".equalsIgnoreCase(
-                                    item.optString("engine", ""));
-
-                    if (idMatches || nameMatches) {
-                        return item;
-                    }
-
-                } catch (Exception e) {
-                    android.util.Log.e(
-                            "SJLauncher",
-                            "Invalid native instance metadata",
-                            e
-                    );
+                    boolean idMatches = instanceId != null
+                            && !instanceId.trim().isEmpty()
+                            && instanceId.equals(id);
+                    boolean nameMatches = allowNameFallback
+                            && instanceName != null
+                            && instanceName.equals(name)
+                            && "Horizon".equalsIgnoreCase(item.optString("engine", ""));
+                    if (idMatches || nameMatches) return item;
+                } catch (Exception error) {
+                    android.util.Log.e("SJLauncher",
+                            "Invalid native instance metadata", error);
                 }
             }
-
-        } catch (Exception e) {
-            android.util.Log.e(
-                    "SJLauncher",
-                    "Could not scan native instances",
-                    e
-            );
         }
-
         return null;
     }
 
     private JSONArray getNativeInstances() {
         JSONArray result = new JSONArray();
+        File[] roots = {
+                new File(getFilesDir(), "horizon-instances"),
+                new File(getFilesDir(), "rust-instances")
+        };
 
-        File root = new File(
-                getFilesDir(),
-                "rust-instances"
-        );
+        for (File root : roots) {
+            if (!root.isDirectory()) continue;
+            File[] directories = root.listFiles();
+            if (directories == null) continue;
 
-        File[] directories = root.listFiles();
+            for (File directory : directories) {
+                if (!directory.isDirectory()) continue;
+                File metadataFile = new File(directory, "instance.json");
+                if (!metadataFile.isFile()) continue;
 
-        if (directories == null) {
-            return result;
-        }
-
-        for (File directory : directories) {
-            if (!directory.isDirectory()) {
-                continue;
-            }
-
-            File metadataFile = new File(
-                    directory,
-                    "instance.json"
-            );
-
-            if (!metadataFile.isFile()) {
-                continue;
-            }
-
-            try {
-                JSONObject item = new JSONObject(
-                        readTextFile(metadataFile)
-                );
-
-                item.put("storageType", "native");
-
-                result.put(item);
-
-            } catch (Exception e) {
-                android.util.Log.e(
-                        "SJLauncher",
-                        "Could not load native instance",
-                        e
-                );
+                try {
+                    JSONObject item = new JSONObject(readTextFile(metadataFile));
+                    item.put("storageType", "native");
+                    result.put(item);
+                } catch (Exception error) {
+                    android.util.Log.e("SJLauncher",
+                            "Could not load native instance", error);
+                }
             }
         }
-
         return result;
     }
 
