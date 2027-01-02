@@ -37,6 +37,7 @@ set_target_properties(sjhe_core PROPERTIES
 add_library(sjhe_renderer SHARED
     sjhe/renderer/src/sjhe_renderer.cpp
     sjhe/renderer/src/sjhe_egl.cpp
+    sjhe/renderer/src/sjhe_transform.cpp
 )
 target_include_directories(sjhe_renderer PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/renderer/include
