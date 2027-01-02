@@ -13,6 +13,7 @@ add_executable(sjhe_native_tests
     "${SJHE_ROOT}/sjhe/coordinator/src/sjhe_coordinator.cpp"
     "${SJHE_ROOT}/sjhe/renderer/src/sjhe_renderer.cpp"
     "${SJHE_ROOT}/sjhe/renderer/src/sjhe_egl.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_transform.cpp"
     "${SJHE_ROOT}/sjhe/platform/src/sjhe_platform.cpp"
     "${SJHE_ROOT}/sjhe/exec/src/sjhe_exec.cpp"
     "${SJHE_ROOT}/sjhe/resource/src/sjhe_resource.cpp"
