@@ -1,19 +1,29 @@
 package com.eka.sjlauncher.engine.sjhe.host;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.eka.sjlauncher.engine.sjhe.SJHELibraryLoader;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-/**
- * Device/emulator coverage for the SJHE JNI registration and host lifecycle.
- * This test deliberately does not start the launcher UI or a Minecraft runtime.
- */
+/** Device/emulator coverage for SJHE loading, JNI registration and host lifecycle. */
 @RunWith(AndroidJUnit4.class)
 public final class SJHEHostInstrumentedTest {
+
+    @Test
+    public void completeNativeDependencyPlanLoads() {
+        SJHELibraryLoader.Result result = SJHELibraryLoader.loadAll();
+        assertTrue("SJHE load failed at " + result.failedLibrary + ": " + result.error,
+                result.isSuccess());
+        assertNotNull("Selected ABI must be reported", result.abi);
+        assertTrue("All planned libraries must be loaded", result.complete);
+        assertEquals(9, result.loadedLibraries.size());
+    }
 
     @Test
     public void nativeLibrariesLoadAndHostLifecycleWorks() {
