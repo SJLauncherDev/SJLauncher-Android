@@ -23,10 +23,21 @@ start SJHE, change launcher UI, or connect an existing game rendering path.
 
 ## Status and limitations
 
-The bridge is opt-in and is not wired into the launch activity or any existing
-Surface callback because the current repository audit did not establish a
-single authoritative SJHE Surface owner. The manifest contains a legacy
-NativeActivity registration, which must not be silently repurposed.
+The bridge and `SJHESurfaceHolderCallback` are opt-in. The callback adapter
+handles `surfaceCreated`, `surfaceChanged`, and `surfaceDestroyed`; it retries
+attachment on the first size callback if the coordinator was not yet running
+when the Surface was created. Call `attachCurrentSurface()` explicitly if the
+coordinator starts after the last Surface callback.
+
+The adapter is not registered by the launcher automatically. The manifest's
+`SJHorizonNativeActivity` is a legacy NativeActivity configured for
+`horizon_android` / `starling_on_create`; it is not an SJHE Surface owner and
+must not be silently repurposed. No existing launch activity or UI was changed.
+
+Surface width and height are recorded in the platform module through
+`sjhe_platform_update_surface_size()` and can be read through
+`sjhe_platform_get_surface_size()`. These are lifecycle metadata only; no
+renderer resize or GPU resource recreation is performed.
 
 The bridge does not create EGL surfaces/contexts, Vulkan surfaces/swapchains,
 or render frames. It does not establish GPU synchronization or renderer
@@ -34,14 +45,13 @@ readiness. The caller must not destroy the Surface until detach has completed.
 
 ## Required follow-up validation
 
-1. Identify the actual SJHE rendering Surface owner and its create/change/destroy
-   callbacks.
-2. Wire attach/detach only at that owner, preserving all existing UI and launch
-   flows.
-3. Add lifecycle instrumentation using a real test Surface (for example a
+1. Introduce an SJHE-owned rendering view/activity before registering the
+   callback adapter; do not attach it to the legacy Starling NativeActivity.
+2. Add lifecycle instrumentation using a real test Surface (for example a
    SurfaceTexture-backed Surface) and verify repeated create/destroy cycles.
+3. Define the renderer resize contract before forwarding dimensions to EGL or
+   Vulkan resource recreation.
 4. Run Android Gradle compilation, native ABI CI, and device/emulator tests.
-5. Add size-change propagation only when the renderer's resize contract exists.
 
 ## Validation status
 
