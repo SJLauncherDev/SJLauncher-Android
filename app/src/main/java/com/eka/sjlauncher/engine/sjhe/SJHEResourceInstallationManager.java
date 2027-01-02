@@ -31,7 +31,7 @@ public final class SJHEResourceInstallationManager {
         void onProgress(String message);
     }
 
-    private static final String ARCHIVE = "engine-data.zip";
+    private static final String ARCHIVE = "horizon-resources.zip";
     private static final String MARKER = ".sj_horizon_resources_installed";
     private static final long MAX_UNPACKED_BYTES = 256L * 1024L * 1024L;
     private static final int MAX_ENTRIES = 100000;
@@ -104,7 +104,7 @@ public final class SJHEResourceInstallationManager {
         if (!staging.mkdir()) throw new IOException("Cannot create resource staging directory.");
 
         try {
-            report(main, progress, "Extracting Horizon engine data...");
+            report(main, progress, "Extracting Horizon resources...");
             extract(context, staging);
             verifyRequired(staging);
 
