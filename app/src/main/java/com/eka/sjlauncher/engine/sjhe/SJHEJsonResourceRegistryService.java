@@ -1,20 +1,17 @@
 package com.eka.sjlauncher.engine.sjhe;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-import org.json.JSONTokener;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.InputStreamReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 
-/**
- * Read-only registry lookup over an installed Horizon resource directory.
- * The source JSON is treated as data; this class never modifies resource files.
- */
+/** Read-only registry and attribute lookup over installed Horizon resource JSON. */
 public final class SJHEJsonResourceRegistryService
         implements SJHEResourceRegistryService {
     private static final String REGISTRIES_FILE = "registries.json";
@@ -23,8 +20,8 @@ public final class SJHEJsonResourceRegistryService
 
     private final String gameVersion;
     private final File resourceRoot;
-    private Object registriesDocument;
-    private Object attributesDocument;
+    private JsonElement registriesDocument;
+    private JsonElement attributesDocument;
 
     public SJHEJsonResourceRegistryService(String gameVersion, File resourceRoot) {
         if (gameVersion == null || gameVersion.trim().isEmpty()) {
@@ -34,90 +31,69 @@ public final class SJHEJsonResourceRegistryService
         this.resourceRoot = resourceRoot;
     }
 
-    @Override
-    public String getGameVersion() {
-        return gameVersion;
-    }
+    @Override public String getGameVersion() { return gameVersion; }
 
     @Override
     public LookupResult lookup(String registryId, String entryId) {
-        if (!isValidIdentifier(registryId) || !isValidIdentifier(entryId)) {
+        if (!isNamespacedId(registryId) || !isNamespacedId(entryId)) {
             return new LookupResult(LookupResult.Status.INVALID_ID, null);
         }
-        if (resourceRoot == null) {
+        File file = resolveRequiredFile(REGISTRIES_FILE);
+        if (file == null) {
             return new LookupResult(LookupResult.Status.RESOURCE_UNAVAILABLE, null);
         }
-
         try {
-            File root = resourceRoot.getAbsoluteFile();
-            if (!root.isDirectory() || !root.getCanonicalFile().equals(root)) {
-                return new LookupResult(LookupResult.Status.RESOURCE_UNAVAILABLE, null);
-            }
-            File registries = new File(root, REGISTRIES_FILE);
-            if (!registries.isFile()
-                    || !registries.getCanonicalFile().getParentFile().equals(root)) {
-                return new LookupResult(LookupResult.Status.RESOURCE_UNAVAILABLE, null);
-            }
-            if (registries.length() <= 0 || registries.length() > MAX_JSON_BYTES) {
-                return new LookupResult(LookupResult.Status.INVALID_DATA, null);
-            }
-
-            Object document = loadDocument(registries, false);
-            Object registry = findNode(document, registryId);
+            JsonElement registry = findNode(loadDocument(file, false), registryId);
             if (registry == null) {
                 return new LookupResult(LookupResult.Status.NOT_FOUND, null);
             }
-            Object entry = findNode(registry, entryId);
-            if (entry == null) {
-                return new LookupResult(LookupResult.Status.NOT_FOUND, null);
-            }
-            return new LookupResult(LookupResult.Status.FOUND, toJson(entry));
-        } catch (IOException | JSONException error) {
+            JsonElement entry = findNode(registry, entryId);
+            return entry == null
+                    ? new LookupResult(LookupResult.Status.NOT_FOUND, null)
+                    : new LookupResult(LookupResult.Status.FOUND, entry.toString());
+        } catch (IOException | RuntimeException error) {
             return new LookupResult(LookupResult.Status.INVALID_DATA, null);
         }
     }
 
     @Override
     public LookupResult lookupAttribute(String attributeId) {
-        if (!isValidAttributeId(attributeId)) {
+        if (attributeId == null || attributeId.length() > 256
+                || !attributeId.matches("[A-Za-z0-9_.:-]+")) {
             return new LookupResult(LookupResult.Status.INVALID_ID, null);
         }
-        if (resourceRoot == null) {
+        File file = resolveRequiredFile(ATTRIBUTES_FILE);
+        if (file == null) {
             return new LookupResult(LookupResult.Status.RESOURCE_UNAVAILABLE, null);
         }
         try {
-            File root = resourceRoot.getAbsoluteFile();
-            if (!root.isDirectory() || !root.getCanonicalFile().equals(root)) {
-                return new LookupResult(LookupResult.Status.RESOURCE_UNAVAILABLE, null);
-            }
-            File attributes = new File(root, ATTRIBUTES_FILE);
-            if (!attributes.isFile()
-                    || !attributes.getCanonicalFile().getParentFile().equals(root)) {
-                return new LookupResult(LookupResult.Status.RESOURCE_UNAVAILABLE, null);
-            }
-            if (attributes.length() <= 0 || attributes.length() > MAX_JSON_BYTES) {
-                return new LookupResult(LookupResult.Status.INVALID_DATA, null);
-            }
-            Object value = findNode(loadDocument(attributes, true), attributeId);
+            JsonElement value = findNode(loadDocument(file, true), attributeId);
             return value == null
                     ? new LookupResult(LookupResult.Status.NOT_FOUND, null)
-                    : new LookupResult(LookupResult.Status.FOUND, toJson(value));
-        } catch (IOException | JSONException error) {
+                    : new LookupResult(LookupResult.Status.FOUND, value.toString());
+        } catch (IOException | RuntimeException error) {
             return new LookupResult(LookupResult.Status.INVALID_DATA, null);
         }
     }
 
-    private synchronized Object loadDocument(File file, boolean attributes)
-            throws IOException, JSONException {
-        Object cached = attributes ? attributesDocument : registriesDocument;
-        if (cached != null) return cached;
-        Object parsed = readJson(file);
-        if (attributes) attributesDocument = parsed;
-        else registriesDocument = parsed;
-        return parsed;
+    private File resolveRequiredFile(String name) {
+        if (resourceRoot == null) return null;
+        try {
+            File root = resourceRoot.getAbsoluteFile();
+            if (!root.isDirectory() || !root.getCanonicalFile().equals(root)) return null;
+            File file = new File(root, name);
+            if (!file.isFile() || !file.getCanonicalFile().getParentFile().equals(root)
+                    || file.length() <= 0 || file.length() > MAX_JSON_BYTES) return null;
+            return file;
+        } catch (IOException error) {
+            return null;
+        }
     }
 
-    private static Object readJson(File file) throws IOException, JSONException {
+    private synchronized JsonElement loadDocument(File file, boolean attributes)
+            throws IOException {
+        JsonElement cached = attributes ? attributesDocument : registriesDocument;
+        if (cached != null) return cached;
         StringBuilder content = new StringBuilder();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                 new FileInputStream(file), "UTF-8"))) {
@@ -126,67 +102,51 @@ public final class SJHEJsonResourceRegistryService
             int total = 0;
             while ((read = reader.read(buffer)) != -1) {
                 total += read;
-                if (total > MAX_JSON_BYTES) throw new IOException("Registry JSON is too large.");
+                if (total > MAX_JSON_BYTES) throw new IOException("Resource JSON exceeds size limit.");
                 content.append(buffer, 0, read);
             }
         }
-        JSONTokener tokener = new JSONTokener(content.toString());
-        Object value = tokener.nextValue();
-        if (tokener.nextClean() != 0) {
-            throw new JSONException("Unexpected trailing registry JSON content.");
+        JsonElement parsed = JsonParser.parseString(content.toString());
+        if (parsed == null || (!parsed.isJsonObject() && !parsed.isJsonArray())) {
+            throw new IOException("Resource JSON root must be an object or array.");
         }
-        if (!(value instanceof JSONObject) && !(value instanceof JSONArray)) {
-            throw new JSONException("Registry root must be an object or array.");
-        }
-        return value;
+        if (attributes) attributesDocument = parsed;
+        else registriesDocument = parsed;
+        return parsed;
     }
 
-    /**
-     * Supports both id-keyed objects and arrays/objects carrying an "id" field.
-     * The lookup is read-only and returns the matching JSON node as text.
-     */
-    private static Object findNode(Object node, String identifier) throws JSONException {
+    private static JsonElement findNode(JsonElement node, String identifier) {
         return findNode(node, identifier, 0, new int[]{0});
     }
 
-    private static Object findNode(Object node, String identifier,
-                                   int depth, int[] visited) throws JSONException {
+    private static JsonElement findNode(JsonElement node, String identifier,
+                                        int depth, int[] visited) {
+        if (node == null || node.isJsonNull()) return null;
         if (depth > 64 || ++visited[0] > 100000) {
-            throw new JSONException("Registry JSON structure exceeds lookup limits.");
+            throw new IllegalStateException("Resource JSON traversal limit exceeded.");
         }
-        if (node instanceof JSONObject) {
-            JSONObject object = (JSONObject) node;
-            if (identifier.equals(object.optString("id", null))) return object;
+        if (node.isJsonObject()) {
+            JsonObject object = node.getAsJsonObject();
+            JsonElement id = object.get("id");
+            if (id != null && id.isJsonPrimitive() && identifier.equals(id.getAsString())) {
+                return object;
+            }
             if (object.has(identifier)) return object.get(identifier);
-
-            java.util.Iterator<String> keys = object.keys();
-            while (keys.hasNext()) {
-                Object found = findNode(object.get(keys.next()), identifier, depth + 1, visited);
+            for (java.util.Map.Entry<String, JsonElement> entry : object.entrySet()) {
+                JsonElement found = findNode(entry.getValue(), identifier, depth + 1, visited);
                 if (found != null) return found;
             }
-        } else if (node instanceof JSONArray) {
-            JSONArray array = (JSONArray) node;
-            for (int i = 0; i < array.length(); i++) {
-                Object found = findNode(array.get(i), identifier, depth + 1, visited);
+        } else if (node.isJsonArray()) {
+            JsonArray array = node.getAsJsonArray();
+            for (JsonElement child : array) {
+                JsonElement found = findNode(child, identifier, depth + 1, visited);
                 if (found != null) return found;
             }
         }
         return null;
     }
 
-    private static String toJson(Object value) {
-        if (value instanceof JSONObject || value instanceof JSONArray) return value.toString();
-        if (value instanceof String) return JSONObject.quote((String) value);
-        return String.valueOf(value);
-    }
-
-    private static boolean isValidIdentifier(String value) {
-        return value != null && value.matches(
-                "[a-z0-9_.-]+:[a-z0-9_./-]+");
-    }
-
-    private static boolean isValidAttributeId(String value) {
-        return value != null && value.length() <= 256
-                && value.matches("[A-Za-z0-9_.:-]+");
+    private static boolean isNamespacedId(String value) {
+        return value != null && value.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");
     }
 }
