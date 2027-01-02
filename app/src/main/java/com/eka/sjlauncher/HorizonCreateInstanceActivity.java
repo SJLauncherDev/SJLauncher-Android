@@ -3,6 +3,7 @@ package com.eka.sjlauncher;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -52,6 +53,23 @@ public final class HorizonCreateInstanceActivity extends Activity {
                 this, R.layout.sj_spinner_item, android.R.id.text1, versions);
         adapter.setDropDownViewResource(R.layout.sj_spinner_dropdown_item);
         versionSpinner.setAdapter(adapter);
+        nameInput.setText(versions[0]);
+        versionSpinner.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(
+                            AdapterView<?> parent, android.view.View view,
+                            int position, long id) {
+                        if (position >= 0 && position < versions.length) {
+                            nameInput.setText(versions[position]);
+                            nameInput.setSelection(nameInput.length());
+                        }
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                    }
+                });
         versionSpinner.setSelection(0);
 
         createButton.setOnClickListener(v -> createInstance());
