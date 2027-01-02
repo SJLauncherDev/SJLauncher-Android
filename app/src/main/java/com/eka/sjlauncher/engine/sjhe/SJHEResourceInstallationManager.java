@@ -42,10 +42,8 @@ public final class SJHEResourceInstallationManager {
     public static boolean isInstalled(File directory) {
         if (directory == null || !directory.isDirectory()) return false;
         File marker = new File(directory, MARKER);
-        File attributes = new File(directory, "attributes.json");
-        File registries = new File(directory, "registries.json");
-        return marker.isFile() && attributes.isFile() && attributes.length() > 0
-                && registries.isFile() && registries.length() > 0;
+        return marker.isFile()
+                && SJHEResourceSchemaValidator.validateDirectory(directory).isValid();
     }
 
     public static void installAsync(Context context, File destination,
