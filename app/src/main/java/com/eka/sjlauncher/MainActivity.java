@@ -533,6 +533,16 @@ protected void onResume() {
 
     private void launchHorizonInstance(JSONObject instance) {
 
+    // Instance metadata is not runtime approval. Keep the native path closed
+    // until SJHE's runtime, JNI and renderer validation gates are completed.
+    if (instance == null
+            || !instance.optBoolean("native_launch_allowed", false)
+            || !"enabled".equalsIgnoreCase(
+                    instance.optString("launch_state", "not_enabled"))) {
+        toast("Horizon native launch is not enabled: runtime validation is pending.");
+        return;
+    }
+
     String deviceProblem = HorizonEngineSupport.deviceProblem(this);
     if (deviceProblem != null) {
         toast(deviceProblem);
