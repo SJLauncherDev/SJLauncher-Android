@@ -1,13 +1,19 @@
 package com.eka.sjlauncher.engine.sjhe;
 
-/** Independent SJHE compatibility boundary for Minecraft 26.3. */
+/**
+ * Independent SJHE compatibility boundary for Minecraft 26.3.
+ *
+ * Protocol 777 is the pinned 26.3 protocol identified by the Starling v0.9.0
+ * source. World, gameplay and rendering services remain explicitly unavailable.
+ */
 public final class SJHE_26_3_Adapter
         extends SJHEBaseVersionAdapter implements SJHEEngineServiceProvider {
     private final SJHESharedEngineServices services;
 
     public SJHE_26_3_Adapter() {
-        super("26.3", "sjhe-version-26.3");
-        this.services = SJHEUnavailableServiceFactory.create("26.3");
+        super("26.3", "sjhe-version-26.3",
+                ImplementationState.COMPATIBILITY_IN_DEVELOPMENT);
+        this.services = SJHE26_3ServiceFactory.create();
     }
 
     @Override
