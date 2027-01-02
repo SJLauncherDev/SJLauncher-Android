@@ -23,11 +23,12 @@ public final class SJHEBackendPolicy {
     }
 
     /**
-     * No native Minecraft profile is enabled yet. Add an exact version/loader
-     * only after the corresponding Horizon runtime and launch path are tested.
+     * Native support is exact-version allowlisted. A known target is not
+     * launchable until its runtime, JNI, renderer and launch gates are validated.
      */
     public static boolean supportsNativeProfile(String minecraftVersion, String loader) {
-        if (minecraftVersion == null || minecraftVersion.trim().isEmpty()) return false;
-        return false;
+        SJHEVersionProfileRegistry.Profile profile =
+                SJHEVersionProfileRegistry.find(minecraftVersion);
+        return profile != null && profile.isNativeLaunchEnabled();
     }
 }
