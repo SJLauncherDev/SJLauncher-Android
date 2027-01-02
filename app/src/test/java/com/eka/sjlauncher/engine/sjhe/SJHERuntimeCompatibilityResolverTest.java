@@ -20,7 +20,9 @@ public class SJHERuntimeCompatibilityResolverTest {
     }
 
     @Test public void missingPayloadDoesNotBecomeReady() {
-        File root = new File("build/nonexistent-sjhe-runtime-root");
+        File root = new File(System.getProperty("java.io.tmpdir"),
+                "sjhe-runtime-resolver-test-root");
+        if (!root.isDirectory()) assertTrue(root.mkdirs());
         assertEquals(SJHERuntimeCompatibilityResolver.Status.RUNTIME_NOT_INSTALLED,
                 SJHERuntimeCompatibilityResolver.resolve(root, "26.4.1", "arm64-v8a").getStatus());
     }
