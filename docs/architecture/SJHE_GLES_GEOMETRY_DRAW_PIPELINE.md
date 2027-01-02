@@ -49,7 +49,7 @@ Index types are unsigned byte and unsigned short, as supported by GLES 2.
 ## Validation
 
 The API checks frame/context state, tracked program and buffer IDs, primitive
-modes, counts, attribute component/type ranges, stride bounds, and texture
+modes, counts, attribute component/type ranges, stride bounds, tracked vertex/index buffer byte ranges, and texture
 unit limits. GLES driver errors are returned as a generic initialization
 failure. Driver-specific validation and shader diagnostics remain future work.
 
