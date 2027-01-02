@@ -48,10 +48,12 @@ set_target_properties(sjhe_renderer PROPERTIES
 
 # --------------------------------------------------
 # SJ Horizon Engine - Android Native Host
-# The host coordinates the core lifecycle. JNI entry points are intentionally
-# deferred until the Java-side host contract is added and validated.
+# The host coordinates the core lifecycle and owns the SJHE JNI boundary.
 # --------------------------------------------------
-add_library(sjhe_host SHARED sjhe/host/src/sjhe_host.cpp)
+add_library(sjhe_host SHARED
+    sjhe/host/src/sjhe_host.cpp
+    sjhe/host/src/sjhe_host_jni.cpp
+)
 target_include_directories(sjhe_host PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/host/include
 )
