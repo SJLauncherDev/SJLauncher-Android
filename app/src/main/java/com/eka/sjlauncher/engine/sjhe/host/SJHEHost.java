@@ -1,5 +1,7 @@
 package com.eka.sjlauncher.engine.sjhe.host;
 
+import com.eka.sjlauncher.engine.sjhe.SJHELibraryLoader;
+
 public final class SJHEHost {
     public static final int STATUS_OK = 0;
     public static final int STATUS_LIBRARY_NOT_LOADED = -1000;
@@ -13,24 +15,13 @@ public final class SJHEHost {
 
     private SJHEHost() {}
 
-    /** Loads the core dependency before the host library. Does not initialize the engine. */
+    /** Loads core and host through the shared dependency manager. */
     public static synchronized boolean load() {
         if (loaded) return true;
-        try {
-            System.loadLibrary("sjhe_core");
-            System.loadLibrary("sjhe_host");
-            loaded = true;
-            loadError = null;
-            return true;
-        } catch (LinkageError error) {
-            loaded = false;
-            loadError = error.getClass().getSimpleName() + ": " + String.valueOf(error.getMessage());
-            return false;
-        } catch (SecurityException error) {
-            loaded = false;
-            loadError = error.getClass().getSimpleName() + ": " + String.valueOf(error.getMessage());
-            return false;
-        }
+        SJHELibraryLoader.Result result = SJHELibraryLoader.loadHost();
+        loaded = result.isSuccess();
+        loadError = loaded ? null : result.failedLibrary + ": " + result.error;
+        return loaded;
     }
 
     /** Initializes the native host only after an explicit caller request. */
