@@ -110,6 +110,20 @@
                 android:textColor="#D8F3FF"
                 android:textSize="15sp" />
 
+            <!-- Create Horizon Instance -->
+            <Button
+                android:id="@+id/btnHorizonInstance"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_instance_button"
+                android:backgroundTint="@null"
+                android:text="CREATE HORIZON INSTANCE"
+                android:textColor="#D8F3FF"
+                android:textSize="15sp" />
+
             <!-- OptiFine -->
             <Button
                 android:id="@+id/btnOptiFine"
@@ -206,31 +220,7 @@
                 android:textColor="#D8F3FF"
                 android:textSize="15sp" />
 
-            <!-- SJ Horizon Engine -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="8dp"
-                android:text="SJ Horizon Engine"
-                android:textColor="#38C9FF"
-                android:textSize="17sp"
-                android:textStyle="bold" />
 
-            <!-- Create Horizon Instance -->
-            <Button
-                android:id="@+id/btnHorizonInstance"
-                android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_instance_button"
-                android:backgroundTint="@null"
-                android:text="CREATE HORIZON INSTANCE"
-                android:textColor="#D8F3FF"
-                android:textSize="15sp" />
 
         </LinearLayout>
     </ScrollView>
