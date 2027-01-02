@@ -40,6 +40,19 @@ SJHE_RENDERER_API sjhe_egl_status sjhe_egl_resize(uint32_t width, uint32_t heigh
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_begin_frame(float red, float green, float blue, float alpha);
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_end_frame(void);
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_swap_buffers(void);
+
+/* GLES resources are valid only for the current EGL context. */
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_create_shader(
+        uint32_t shader_type, const char* source, uint32_t source_length, uint32_t* shader_id);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_create_program(
+        uint32_t vertex_shader, uint32_t fragment_shader, uint32_t* program_id);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_create_buffer(
+        uint32_t target, const void* data, uint32_t size_bytes, uint32_t usage, uint32_t* buffer_id);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_create_texture_rgba(
+        uint32_t width, uint32_t height, const void* rgba_pixels, uint32_t* texture_id);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_delete_resource(uint32_t resource_type, uint32_t resource_id);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_release_all_resources(void);
+
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_get_info(sjhe_egl_info* info);
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_destroy(void);
 SJHE_RENDERER_API const char* sjhe_egl_status_string(sjhe_egl_status status);
