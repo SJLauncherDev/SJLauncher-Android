@@ -16,6 +16,16 @@ public final class SJHE_26_3_Adapter
         this.services = SJHE26_3ServiceFactory.create();
     }
 
+    /** Returns whether the optional Starling metadata .so loaded successfully. */
+    public boolean isStarlingNativeBridgeAvailable() {
+        return SJHEStarlingNativeBridge.isAvailable();
+    }
+
+    /** Diagnostic status; this does not imply gameplay protocol support. */
+    public String getStarlingNativeBridgeStatus() {
+        return SJHEStarlingNativeBridge.getStatus();
+    }
+
     @Override
     public SJHESharedEngineServices getSharedEngineServices() {
         return services;
