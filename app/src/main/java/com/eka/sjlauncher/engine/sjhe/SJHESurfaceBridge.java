@@ -38,10 +38,22 @@ public final class SJHESurfaceBridge {
         return nativeUpdateSurfaceSize(width, height);
     }
 
+    /** Makes the EGL context current on the calling render thread. GLES calls must use this thread. */
+    public static synchronized int makeEglCurrent() {
+        return nativeMakeEglCurrent();
+    }
+
+    /** Swaps the EGL window buffers on the thread that made the context current. */
+    public static synchronized int swapEglBuffers() {
+        return nativeSwapEglBuffers();
+    }
+
     public static synchronized int detachSurface() {
         return nativeDetachSurface();
     }
 
+    private static native int nativeMakeEglCurrent();
+    private static native int nativeSwapEglBuffers();
     private static native int nativeAttachSurface(Surface surface);
     private static native int nativeDetachSurface();
     private static native int nativeUpdateSurfaceSize(int width, int height);
