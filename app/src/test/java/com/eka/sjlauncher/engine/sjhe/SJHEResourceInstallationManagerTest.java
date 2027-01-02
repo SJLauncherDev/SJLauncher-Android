@@ -88,6 +88,40 @@ public class SJHEResourceInstallationManagerTest {
         }
     }
 
+    @Test
+    public void rejectsDuplicateArchiveEntry() throws Exception {
+        File destination = tempDirectory();
+        try {
+            byte[] archive = zip("attributes.json", "{}", "attributes.json", "{\"duplicate\":true}");
+            try {
+                SJHEResourceInstallationManager.extractArchive(
+                        new ByteArrayInputStream(archive), destination);
+                fail("Duplicate archive entries must be rejected.");
+            } catch (IOException expected) {
+                assertTrue(expected.getMessage().contains("Duplicate"));
+            }
+        } finally {
+            deleteRecursively(destination);
+        }
+    }
+
+    @Test
+    public void rejectsBackslashArchivePath() throws Exception {
+        File destination = tempDirectory();
+        try {
+            byte[] archive = zip("folder\\\\resource.txt", "blocked");
+            try {
+                SJHEResourceInstallationManager.extractArchive(
+                        new ByteArrayInputStream(archive), destination);
+                fail("Backslash archive paths must be rejected.");
+            } catch (IOException expected) {
+                assertTrue(expected.getMessage().contains("Invalid"));
+            }
+        } finally {
+            deleteRecursively(destination);
+        }
+    }
+
     private static byte[] zip(String... pairs) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
