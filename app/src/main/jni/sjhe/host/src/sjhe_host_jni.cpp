@@ -79,6 +79,12 @@ jint native_swap_egl_buffers(JNIEnv*, jclass) {
     return static_cast<jint>(sjhe_egl_swap_buffers());
 }
 
+jint native_clear_egl_current(JNIEnv*, jclass) {
+    std::lock_guard<std::mutex> lock(g_surface_mutex);
+    if (!g_egl_created) return SJHE_EGL_INVALID_STATE;
+    return static_cast<jint>(sjhe_egl_clear_current());
+}
+
 jint native_update_surface_size(JNIEnv*, jclass, jint width, jint height) {
     if (width <= 0 || height <= 0) return SJHE_PLATFORM_STATUS_INVALID_ARGUMENT;
     std::lock_guard<std::mutex> lock(g_surface_mutex);
@@ -184,6 +190,8 @@ JNINativeMethod kSurfaceMethods[] = {
      reinterpret_cast<void*>(native_make_egl_current)},
     {const_cast<char*>("nativeSwapEglBuffers"), const_cast<char*>("()I"),
      reinterpret_cast<void*>(native_swap_egl_buffers)},
+    {const_cast<char*>("nativeClearEglCurrent"), const_cast<char*>("()I"),
+     reinterpret_cast<void*>(native_clear_egl_current)},
 };
 
 JNINativeMethod kCoordinatorMethods[] = {
