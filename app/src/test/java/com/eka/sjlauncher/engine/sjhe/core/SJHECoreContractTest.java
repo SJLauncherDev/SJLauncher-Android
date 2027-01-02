@@ -22,7 +22,7 @@ public class SJHECoreContractTest {
         assertTrue(caps.supports("26.3", null));
         assertFalse(caps.supports("26.4", "vanilla"));
         assertFalse(caps.supports("26.3", "fabric"));
-        assertFalse(caps.supportsGraphicsApi("vulkan"));
+        assertTrue(caps.supportsGraphicsApi("vulkan"));
     }
 
     @Test public void capabilityNamesAreNormalizedAndImmutable() {
