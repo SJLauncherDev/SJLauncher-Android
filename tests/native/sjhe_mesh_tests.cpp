@@ -61,6 +61,30 @@ void test_invalid_layouts_and_indices() {
     CHECK(sjhe_mesh_validate(&mesh) == SJHE_MESH_INVALID_LAYOUT);
 }
 
+void test_gpu_buffer_texture_and_depth_contracts() {
+    uint32_t size = 0u, count = 0u, textures = 0u;
+    uint64_t bytes = 0u;
+    const uint8_t payload[] = {1u, 2u, 3u, 4u};
+    CHECK(sjhe_gles_update_buffer(0u, 0u, payload, sizeof(payload)) == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_update_buffer(1u, 0u, payload, sizeof(payload)) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_get_buffer_size(0u, &size) == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_get_buffer_size(1u, &size) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_get_memory_stats(&count, &bytes, &textures) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_get_memory_stats(nullptr, &bytes, &textures) == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_update_texture_rgba(0u, 1u, 1u, payload) == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_update_texture_rgba(1u, 1u, 1u, payload) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_set_depth_state(2u, 1u, 0x0201u) == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_set_depth_state(1u, 1u, 0x0201u) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_set_stencil_state(2u, 0x0201u, 0, 0xFFu, 0xFFu, 0u, 0u, 0u)
+            == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_set_stencil_state(1u, 0x0201u, 0, 0xFFu, 0xFFu, 0u, 0u, 0u)
+            == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_clear_depth_stencil(0u, 1.0f, 0u, 0)
+            == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_clear_depth_stencil(1u, 1.0f, 0u, 0) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_clear_depth_stencil(1u, 1.5f, 0u, 0) == SJHE_EGL_INVALID_ARGUMENT);
+}
+
 void test_gles_contract() {
     const sjhe_vertex_attribute attributes[] = {
         {0u, 3u, SJHE_MESH_FLOAT32, 0u, 0u}
@@ -77,6 +101,7 @@ int main() {
     test_valid_mesh();
     test_invalid_layouts_and_indices();
     test_gles_contract();
+    test_gpu_buffer_texture_and_depth_contracts();
     if (failures != 0) {
         std::fprintf(stderr, "SJHE mesh tests: %d failure(s)\\n", failures);
         return 1;
