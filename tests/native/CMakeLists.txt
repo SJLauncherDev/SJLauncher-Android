@@ -65,3 +65,15 @@ target_include_directories(sjhe_camera_scene_material_tests PRIVATE "${SJHE_ROOT
 target_compile_features(sjhe_camera_scene_material_tests PRIVATE cxx_std_17)
 target_compile_options(sjhe_camera_scene_material_tests PRIVATE -Wall -Wextra -Werror)
 add_test(NAME sjhe_camera_scene_material_tests COMMAND sjhe_camera_scene_material_tests)
+
+add_executable(sjhe_lighting_shader_queue_tests
+    sjhe_lighting_shader_queue_tests.cpp
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_egl.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_lighting.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_shader_pipeline.cpp"
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_render_queue.cpp"
+)
+target_include_directories(sjhe_lighting_shader_queue_tests PRIVATE "${SJHE_ROOT}/sjhe/renderer/include")
+target_compile_features(sjhe_lighting_shader_queue_tests PRIVATE cxx_std_17)
+target_compile_options(sjhe_lighting_shader_queue_tests PRIVATE -Wall -Wextra -Werror)
+add_test(NAME sjhe_lighting_shader_queue_tests COMMAND sjhe_lighting_shader_queue_tests)
