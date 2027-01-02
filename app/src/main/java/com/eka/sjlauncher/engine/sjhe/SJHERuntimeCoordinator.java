@@ -12,6 +12,7 @@ public final class SJHERuntimeCoordinator {
     public static final int STATUS_PLATFORM_ERROR = 4;
     public static final int STATUS_RENDERER_ERROR = 5;
     public static final int STATUS_EXEC_ERROR = 6;
+    public static final int STATUS_ROLLBACK_ERROR = 7;
 
     public static final int STATE_STOPPED = 0;
     public static final int STATE_STARTING = 1;
