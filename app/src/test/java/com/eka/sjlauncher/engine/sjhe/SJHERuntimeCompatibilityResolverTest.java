@@ -33,8 +33,8 @@ public class SJHERuntimeCompatibilityResolverTest {
                 assertTrue(directory.mkdirs());
                 FileWriter writer = new FileWriter(new File(directory, "profile.properties"));
                 try {
-                    writer.write("schema=1\\nversion=26.3\\nabi=" + abi
-                            + "\\nfiles.count=0\\nprofile.state=metadata-only\\n");
+                    writer.write("schema=1\nversion=26.3\nabi=" + abi
+                            + "\nfiles.count=0\nprofile.state=metadata-only\n");
                 } finally {
                     writer.close();
                 }
