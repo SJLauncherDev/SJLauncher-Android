@@ -18,6 +18,19 @@ public final class HorizonInstanceStorage {
         );
     }
 
+    /**
+     * Returns the isolated resource directory for one supported exact version.
+     * The caller supplies the same path to installation and SJHE service lookup.
+     */
+    public static File getResourceDirectory(Context context, String gameVersion) {
+        if (context == null || gameVersion == null
+                || !gameVersion.matches("26\\\\.3|26\\\\.4|26\\\\.4\\\\.1")) {
+            throw new IllegalArgumentException("Unsupported Horizon resource version.");
+        }
+        return new File(new File(getEngineHome(context),
+                ".local/horizon-client"), gameVersion);
+    }
+
     // Horizon installer cache
     public static File getEngineCache(Context context) {
         return new File(
