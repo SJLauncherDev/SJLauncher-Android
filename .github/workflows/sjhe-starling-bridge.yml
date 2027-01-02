@@ -61,6 +61,33 @@ jobs:
           for symbol in sjhe_starling_bridge_abi_version sjhe_starling_protocol_version sjhe_starling_data_version sjhe_starling_game_version; do
             grep -F "$symbol" "$RUNNER_TEMP/starling-bridge-exports.txt"
           done
+      - name: Compile and run public C ABI consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/starling-bridge-consumer.c" <<'EOF'
+          #include <stdio.h>
+          #include <string.h>
+          #include "sjhe_starling_bridge.h"
+
+          int main(void) {
+            const char *version = sjhe_starling_game_version();
+            if (sjhe_starling_bridge_abi_version() != SJHE_STARLING_BRIDGE_ABI_VERSION) return 1;
+            if (sjhe_starling_protocol_version() != 777) return 2;
+            if (sjhe_starling_data_version() != 5023) return 3;
+            if (version == NULL || strcmp(version, "26.3") != 0) return 4;
+            puts("Starling 26.3 public C ABI consumer: PASS");
+            return 0;
+          }
+          EOF
+          cc -Wall -Wextra -Werror \
+            -I third_party/starling/sjhe-bridge/include \
+            "$RUNNER_TEMP/starling-bridge-consumer.c" \
+            -L third_party/starling/sjhe-bridge/target/debug \
+            -Wl,-rpath,"$PWD/third_party/starling/sjhe-bridge/target/debug" \
+            -lsjhe_starling_bridge \
+            -o "$RUNNER_TEMP/starling-bridge-consumer"
+          "$RUNNER_TEMP/starling-bridge-consumer"
 
   android-arm64:
     name: Build Starling bridge for Android ARM64
