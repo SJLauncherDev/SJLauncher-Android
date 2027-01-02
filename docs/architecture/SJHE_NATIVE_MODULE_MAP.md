@@ -49,7 +49,7 @@ The diagram is a conceptual ownership view. The enforceable rules are:
 1. `sjhe_core` has no dependency on the other seven modules.
 2. `sjhe_host` is the Android/JNI coordination boundary; other modules must not
    independently own duplicate JNI entry points for the same host API.
-3. `sjhe_runtime` may depend on core and compatibility/resource contracts,
+3. `sjhe_runtime` depends on core and the compatibility contract,
    but must not directly own Android window or EGL/Vulkan lifecycle.
 4. `sjhe_renderer` may depend on core and platform interfaces. It must not
    implement Android surface ownership itself.
@@ -119,8 +119,8 @@ shader translation and frame submission remain unimplemented.
 
 ## Runtime and compatibility subcomponents
 
-Module 03 currently contains an exact-version profile registry and runtime
-lifecycle boundary. Its initial registered profiles are 26.3, 26.4 and 26.4.1.
+Module 03 resolves exact-version profiles through Module 08 and maintains the runtime
+lifecycle boundary. The compatibility bridge currently registers 26.3, 26.4 and 26.4.1.
 The current module does not attach to a game process, load game classes, or
 implement gameplay. Future internal components may include:
 - Runtime attachment and lifecycle coordinator
@@ -175,7 +175,7 @@ A module is not launch-ready solely because CMake produced a shared object.
 5. Module 06 — define the execution interface around existing `sjexec`.
 6. Module 07 — define the native resource bridge without duplicating Java validation (foundation exists; parity and integration remain pending).
 7. Module 08 — implement and test exact-version adapters against real resource/runtime fixtures.
-8. Module 03 — connect runtime integration to the compatibility bridge only after the preceding contracts are validated.
+8. Module 03 — connect runtime integration to the compatibility bridge only after the preceding contracts are validated (initial descriptor-level linkage is now present).
 
 This order is a dependency-aware implementation plan, not a requirement that
 all modules be separate shared libraries.
@@ -193,7 +193,7 @@ passed those gates.
 - Core: source and CMake target exist; full ABI/build/runtime verification is pending.
 - Renderer: C ABI, deterministic selector and backend preparation/release lifecycle exist; real platform probes, context creation and rendering are pending.
 - Host: C ABI lifecycle and Java/JNI facade exist; device-level load validation is pending.
-- Runtime: C ABI, exact-version profile registry for 26.3/26.4/26.4.1, and lifecycle boundary exist; functional game adapters and process attachment are not implemented.
+- Runtime: C ABI and lifecycle boundary use Module 08 for exact-version profile resolution (26.3/26.4/26.4.1); functional game adapters and process attachment are not implemented.
 - Platform: C ABI for validated capability snapshots and borrowed-window lifecycle exists; real Android probing, EGL/Vulkan handles and input integration are pending.
 - Execution: `libsjhe_exec.so` C-ABI adapter over existing `sjexec` exists for render-spec configuration and explicit affinity forwarding; raw graphics-handle ownership and full runtime integration remain pending.
 - Resource: `libsjhe_resource.so` provides descriptor validation, relative-path validation and a bounded in-memory registry; archive/file I/O, JSON parsing, cache storage and Java parity remain pending.
