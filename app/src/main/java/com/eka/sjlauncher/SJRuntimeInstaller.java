@@ -138,6 +138,17 @@ public final class SJRuntimeInstaller {
             File libNio = RuntimeCompat.findRuntimeLibrary(
                     temporary, "libnio.so");
 
+            // Verify the extracted payload's own release metadata when
+            // available. This prevents a correctly checksummed but wrongly
+            // versioned archive from being published as another Java major.
+            int detectedJavaMajor = RuntimeCompat.detectJavaMajor(temporary);
+            if (detectedJavaMajor > 0 && detectedJavaMajor != version) {
+                throw new IOException(
+                        "Bundled Java runtime version mismatch. Expected Java "
+                                + version + " but archive contains Java "
+                                + detectedJavaMajor);
+            }
+
             if (java == null || jvm == null
                     || libNet == null || libNio == null) {
                 throw new IOException(
