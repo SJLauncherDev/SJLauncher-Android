@@ -175,7 +175,7 @@ A module is not launch-ready solely because CMake produced a shared object.
 5. Module 06 — define the execution interface around existing `sjexec`.
 6. Module 07 — define the native resource bridge without duplicating Java validation (foundation exists; parity and integration remain pending).
 7. Module 08 — implement and test exact-version adapters against real resource/runtime fixtures.
-8. Module 03 — connect runtime integration only after the preceding contracts are validated.
+8. Module 03 — connect runtime integration to the compatibility bridge only after the preceding contracts are validated.
 
 This order is a dependency-aware implementation plan, not a requirement that
 all modules be separate shared libraries.
@@ -197,5 +197,5 @@ passed those gates.
 - Platform: C ABI for validated capability snapshots and borrowed-window lifecycle exists; real Android probing, EGL/Vulkan handles and input integration are pending.
 - Execution: `libsjhe_exec.so` C-ABI adapter over existing `sjexec` exists for render-spec configuration and explicit affinity forwarding; raw graphics-handle ownership and full runtime integration remain pending.
 - Resource: `libsjhe_resource.so` provides descriptor validation, relative-path validation and a bounded in-memory registry; archive/file I/O, JSON parsing, cache storage and Java parity remain pending.
-- Compatibility native bridge: architecture mapped; implementation is pending or remains in existing code.
+- Compatibility: `libsjhe_compat.so` now exposes exact-version profile resolution for 26.3, 26.4 and 26.4.1; these are descriptors only, not functional game adapters.
 - No gameplay parity or launch readiness is claimed.
