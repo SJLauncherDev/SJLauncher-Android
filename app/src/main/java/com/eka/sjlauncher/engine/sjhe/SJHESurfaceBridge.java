@@ -33,10 +33,16 @@ public final class SJHESurfaceBridge {
      * Detaches the native window reference. Call from the Surface owner's
      * surfaceDestroyed callback before the Java Surface becomes invalid.
      */
+    public static synchronized int updateSurfaceSize(int width, int height) {
+        if (width <= 0 || height <= 0) return STATUS_INVALID_ARGUMENT;
+        return nativeUpdateSurfaceSize(width, height);
+    }
+
     public static synchronized int detachSurface() {
         return nativeDetachSurface();
     }
 
     private static native int nativeAttachSurface(Surface surface);
     private static native int nativeDetachSurface();
+    private static native int nativeUpdateSurfaceSize(int width, int height);
 }
