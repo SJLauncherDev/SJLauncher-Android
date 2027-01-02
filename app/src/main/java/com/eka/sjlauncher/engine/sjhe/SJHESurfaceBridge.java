@@ -71,6 +71,45 @@ public final class SJHESurfaceBridge {
         return nativeDetachSurface();
     }
 
+    /** Creates and compiles a GLES vertex or fragment shader; writes its ID to outputId[0]. */
+    public static synchronized int createGlesShader(int type, String source, int[] outputId) {
+        if (source == null || outputId == null || outputId.length < 1) return STATUS_INVALID_ARGUMENT;
+        return nativeGlesCreateShader(type, source, outputId);
+    }
+
+    /** Links two previously created shader IDs into a GLES program. */
+    public static synchronized int createGlesProgram(int vertexShader, int fragmentShader,
+                                                       int[] outputId) {
+        if (outputId == null || outputId.length < 1) return STATUS_INVALID_ARGUMENT;
+        return nativeGlesCreateProgram(vertexShader, fragmentShader, outputId);
+    }
+
+    /** Uploads bytes into an array or element buffer. */
+    public static synchronized int createGlesBuffer(int target, byte[] data, int usage,
+                                                     int[] outputId) {
+        if (data == null || data.length == 0 || outputId == null || outputId.length < 1)
+            return STATUS_INVALID_ARGUMENT;
+        return nativeGlesCreateBuffer(target, data, usage, outputId);
+    }
+
+    /** Uploads an RGBA8 pixel array into a 2D texture. */
+    public static synchronized int createGlesTextureRgba(int width, int height, byte[] pixels,
+                                                          int[] outputId) {
+        if (width <= 0 || height <= 0 || pixels == null || outputId == null
+                || outputId.length < 1 || (long) width * height * 4L > pixels.length)
+            return STATUS_INVALID_ARGUMENT;
+        return nativeGlesCreateTexture(width, height, pixels, outputId);
+    }
+
+    public static synchronized int deleteGlesResource(int resourceType, int resourceId) {
+        return nativeGlesDeleteResource(resourceType, resourceId);
+    }
+
+    /** Releases all SJHE-tracked GLES objects; call with the owning context current. */
+    public static synchronized int releaseAllGlesResources() {
+        return nativeGlesReleaseAll();
+    }
+
     private static native int nativeMakeEglCurrent();
     private static native int nativeSwapEglBuffers();
     private static native int nativeBeginEglFrame(float red, float green, float blue, float alpha);
@@ -79,4 +118,10 @@ public final class SJHESurfaceBridge {
     private static native int nativeAttachSurface(Surface surface);
     private static native int nativeDetachSurface();
     private static native int nativeUpdateSurfaceSize(int width, int height);
+    private static native int nativeGlesCreateShader(int type, String source, int[] outputId);
+    private static native int nativeGlesCreateProgram(int vertexShader, int fragmentShader, int[] outputId);
+    private static native int nativeGlesCreateBuffer(int target, byte[] data, int usage, int[] outputId);
+    private static native int nativeGlesCreateTexture(int width, int height, byte[] pixels, int[] outputId);
+    private static native int nativeGlesDeleteResource(int resourceType, int resourceId);
+    private static native int nativeGlesReleaseAll();
 }
