@@ -4,6 +4,11 @@ on:
   push:
     branches: [sjhe-native-host-migration]
     paths:
+      - 'app/src/main/jni/sjhe/renderer/include/sjhe/renderer/sjhe_egl.h'
+      - 'app/src/main/jni/sjhe/renderer/src/sjhe_egl.cpp'
+      - 'app/src/main/jni/sjhe/host/src/sjhe_host_jni.cpp'
+      - 'app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHESurfaceBridge.java'
+      - 'tests/native/sjhe_native_tests.cpp'
       - "app/src/main/jni/CMakeLists.txt"
       - "tests/native/**"
       - "app/src/main/jni/sjhe/core/**"
