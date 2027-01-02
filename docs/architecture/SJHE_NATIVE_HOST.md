@@ -40,19 +40,24 @@ It does not create threads, windows, EGL/Vulkan objects, or game instances.
 
 ## JNI boundary
 
-This increment deliberately establishes the native host C ABI first. It does
-not yet export Java `native` methods, register JNI methods, or add
-`JNI_OnLoad`. The Java package/class and lifecycle ownership must be defined
-before adding JNI symbols; otherwise the native module could expose an
-unreferenced or conflicting Java entry point.
+The Java facade is com.eka.sjlauncher.engine.sjhe.host.SJHEHost. The native
+adapter is sjhe/host/src/sjhe_host_jni.cpp and is compiled into libsjhe_host.so.
 
-The next JNI increment should:
-1. Add a Java-side host facade in the existing application package.
-2. Define explicit load/init/shutdown/error behavior.
-3. Load the host library only after its packaged dependency is available.
-4. Call the host C ABI through a small JNI adapter.
-5. Keep JNI exceptions and native status conversion explicit.
-6. Avoid loading the host from UI code or enabling game launch as a side effect.
+Implemented JNI contract:
+1. Java explicitly loads sjhe_core before sjhe_host.
+2. Load failures are caught and retained as a diagnostic string; they do not
+   escape from a static initializer or crash launcher startup.
+3. JNI_OnLoad registers five static native methods against the exact Java
+   class name and fails library loading if registration fails.
+4. Java exposes explicit initialize, shutdown, state and ABI-version methods.
+5. Shutdown does not load libraries as a side effect.
+6. No Activity, Application startup hook or game-launch path invokes this
+   facade in this increment.
+7. R8/ProGuard keeps the registered Java class and its native methods.
+
+The facade's return values are the native host status/state integers documented
+by the C ABI. STATUS_LIBRARY_NOT_LOADED is a Java-only sentinel and is not a
+native status value.
 
 ## Dependency boundary
 
