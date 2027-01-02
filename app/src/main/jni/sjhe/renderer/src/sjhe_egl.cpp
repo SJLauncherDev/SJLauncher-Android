@@ -98,6 +98,21 @@ sjhe_egl_status sjhe_egl_make_current(void) {
 #endif
 }
 
+sjhe_egl_status sjhe_egl_clear_current(void) {
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (g_display == EGL_NO_DISPLAY || g_context == EGL_NO_CONTEXT)
+        return SJHE_EGL_INVALID_STATE;
+    if (eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
+    if (eglMakeCurrent(g_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT) != EGL_TRUE)
+        return SJHE_EGL_INITIALIZATION_FAILED;
+    g_current = false;
+    return SJHE_EGL_OK;
+#endif
+}
+
 sjhe_egl_status sjhe_egl_resize(uint32_t width, uint32_t height) {
     if (width == 0u || height == 0u) return SJHE_EGL_INVALID_ARGUMENT;
 #if !defined(__ANDROID__)
@@ -157,8 +172,10 @@ sjhe_egl_status sjhe_egl_destroy(void) {
 #else
     std::lock_guard<std::mutex> lock(g_mutex);
     if (g_display == EGL_NO_DISPLAY) return SJHE_EGL_INVALID_STATE;
+    if (g_current && eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
     if (eglGetCurrentContext() == g_context) {
-        eglMakeCurrent(g_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        if (eglMakeCurrent(g_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT) != EGL_TRUE)
+            return SJHE_EGL_INITIALIZATION_FAILED;
     }
     g_current = false;
     if (g_surface != EGL_NO_SURFACE) eglDestroySurface(g_display, g_surface);
