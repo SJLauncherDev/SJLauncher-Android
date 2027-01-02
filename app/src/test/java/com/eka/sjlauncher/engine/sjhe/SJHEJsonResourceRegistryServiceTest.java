@@ -51,6 +51,25 @@ public class SJHEJsonResourceRegistryServiceTest {
         }
     }
 
+    @Test public void resolvesAttributeFromAttributesJson() throws Exception {
+        File root = createDirectory();
+        try {
+            write(new File(root, "attributes.json"),
+                    "{\\"version\\":\\"26.3\\",\\"resource_format\\":7}");
+            SJHEJsonResourceRegistryService service =
+                    new SJHEJsonResourceRegistryService("26.3", root);
+
+            SJHEResourceRegistryService.LookupResult result =
+                    service.lookupAttribute("resource_format");
+
+            assertEquals(SJHEResourceRegistryService.LookupResult.Status.FOUND,
+                    result.getStatus());
+            assertEquals("7", result.getValue());
+        } finally {
+            delete(root);
+        }
+    }
+
     @Test public void reportsMissingIdsAndInvalidIdentifiers() throws Exception {
         File root = createDirectory();
         try {
