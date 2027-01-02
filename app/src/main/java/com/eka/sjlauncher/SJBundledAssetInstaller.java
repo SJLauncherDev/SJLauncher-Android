@@ -399,6 +399,12 @@ public final class SJBundledAssetInstaller {
                 if (name.startsWith("*")) {
                     name = name.substring(1);
                 }
+                // sha256sum commonly emits paths as "./filename". Accept
+                // that standard prefix while keeping the accepted asset names
+                // strictly allow-listed below.
+                while (name.startsWith("./")) {
+                    name = name.substring(2);
+                }
                 boolean supportedArchive = "universal.tar.xz".equals(name)
                         || "bin-arm.tar.xz".equals(name)
                         || "bin-arm64.tar.xz".equals(name)
