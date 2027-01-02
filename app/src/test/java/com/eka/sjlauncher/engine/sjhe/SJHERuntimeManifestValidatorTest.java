@@ -65,6 +65,23 @@ public class SJHERuntimeManifestValidatorTest {
         }
     }
 
+    @Test public void acceptsMetadataOnlyProfileWithoutApprovingLaunch() throws Exception {
+        File root = createTempDirectory();
+        try {
+            FileWriter writer = new FileWriter(new File(root, "profile.properties"));
+            try {
+                writer.write("schema=1\nversion=26.4\nabi=x86\nfiles.count=0\n");
+            } finally { writer.close(); }
+            SJHERuntimeManifestValidator.Result result =
+                    SJHERuntimeManifestValidator.validate(root, "26.4", "x86");
+            assertEquals(SJHERuntimeManifestValidator.Status.PROFILE_METADATA_ONLY,
+                    result.getStatus());
+            assertEquals(0, result.getCheckedFiles());
+            assertFalse(result.areChecksumsMatched());
+            assertFalse(result.isLaunchApproved());
+        } finally { deleteRecursively(root); }
+    }
+
     @Test public void rejectsPathTraversal() throws Exception {
         File root = createTempDirectory();
         try {
