@@ -22,6 +22,19 @@ public class SJHECoreContractTest {
         assertTrue(caps.supports("26.3", null));
         assertFalse(caps.supports("26.4", "vanilla"));
         assertFalse(caps.supports("26.3", "fabric"));
+        assertFalse(caps.supportsGraphicsApi("vulkan"));
+    }
+
+    @Test public void capabilityNamesAreNormalizedAndImmutable() {
+        SJHEBackendCapabilities caps = new SJHEBackendCapabilities(true,
+                new HashSet<>(Arrays.asList(" 1.21.11:FABRIC ")),
+                new HashSet<>(Arrays.asList(" Vulkan ")), null);
+        assertTrue(caps.supports("1.21.11", "fabric"));
+        assertTrue(caps.supportsGraphicsApi("VULKAN"));
+        try {
+            caps.getProfiles().add("26.4:vanilla");
+            fail("Capabilities must be immutable");
+        } catch (UnsupportedOperationException expected) { }
     }
 
     @Test public void unavailableBackendNeverReportsProfileSupport() {
