@@ -86,6 +86,19 @@ void test_egl_contract() {
     CHECK(sjhe_egl_swap_buffers() == SJHE_EGL_UNSUPPORTED);
     CHECK(sjhe_egl_get_info(&info) == SJHE_EGL_UNSUPPORTED);
     CHECK(sjhe_egl_destroy() == SJHE_EGL_UNSUPPORTED);
+    uint32_t resource_id = 0;
+    const char shader_source[] = "void main() {}";
+    CHECK(sjhe_gles_create_shader(0x8B31u, shader_source,
+            static_cast<uint32_t>(sizeof(shader_source) - 1u), &resource_id) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_create_shader(0x8B31u, nullptr, 1u, &resource_id) == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_create_program(1u, 2u, &resource_id) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_create_buffer(0x8892u, shader_source,
+            static_cast<uint32_t>(sizeof(shader_source)), 0x88E4u, &resource_id) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_create_buffer(0x8892u, nullptr, 4u, 0x88E4u, &resource_id) == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_create_texture_rgba(1u, 1u, nullptr, &resource_id) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_create_texture_rgba(0u, 1u, nullptr, &resource_id) == SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_delete_resource(SJHE_GLES_RESOURCE_BUFFER, 1u) == SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_release_all_resources() == SJHE_EGL_UNSUPPORTED);
     CHECK(sjhe_egl_create(0u, 3u) == SJHE_EGL_INVALID_ARGUMENT);
     CHECK(sjhe_egl_create(static_cast<uintptr_t>(1), 4u) == SJHE_EGL_INVALID_ARGUMENT);
 }
