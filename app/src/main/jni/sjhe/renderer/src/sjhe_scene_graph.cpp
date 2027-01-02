@@ -3,13 +3,13 @@
 #include <mutex>
 namespace {
 struct Node { bool used=false; sjhe_scene_node_id id=0,parent=0; sjhe_scene_object local{}; };
-std::array<Node,SJHE_SCENE_GRAPH_CAPACITY> nodes;
+std::array<Node,SJHE_SCENE_GRAPH_MAX_NODES> nodes;
 std::mutex graph_mutex;
 sjhe_scene_node_id next_id=1;
 Node* find_node(sjhe_scene_node_id id) { for(auto& n:nodes) if(n.used&&n.id==id)return &n; return nullptr; }
 sjhe_scene_graph_status world(Node* n,float* out,unsigned depth) {
     if(!n||!out) return SJHE_SCENE_GRAPH_NOT_FOUND;
-    if(depth>SJHE_SCENE_GRAPH_CAPACITY) return SJHE_SCENE_GRAPH_CYCLE;
+    if(depth>SJHE_SCENE_GRAPH_MAX_NODES) return SJHE_SCENE_GRAPH_CYCLE;
     float local[16]; if(sjhe_scene_object_build_model(&n->local,local)!=SJHE_TRANSFORM_OK)
         return SJHE_SCENE_GRAPH_INVALID_ARGUMENT;
     if(!n->parent) { for(int i=0;i<16;++i)out[i]=local[i]; return SJHE_SCENE_GRAPH_OK; }
@@ -45,7 +45,7 @@ sjhe_scene_graph_status sjhe_scene_graph_set_parent(sjhe_scene_node_id id,sjhe_s
     sjhe_scene_node_id cursor=parent;unsigned steps=0;
     while(cursor) { if(cursor==id)return SJHE_SCENE_GRAPH_CYCLE;
         Node* p=find_node(cursor);if(!p)return SJHE_SCENE_GRAPH_NOT_FOUND;
-        cursor=p->parent;if(++steps>SJHE_SCENE_GRAPH_CAPACITY)return SJHE_SCENE_GRAPH_CYCLE; }
+        cursor=p->parent;if(++steps>SJHE_SCENE_GRAPH_MAX_NODES)return SJHE_SCENE_GRAPH_CYCLE; }
     n->parent=parent;return SJHE_SCENE_GRAPH_OK;
 }
 sjhe_scene_graph_status sjhe_scene_graph_get_world_matrix(sjhe_scene_node_id id,float* out) {
