@@ -20,3 +20,7 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
+# JNI_OnLoad registers this class by its binary name.
+-keep class com.eka.sjlauncher.engine.sjhe.host.SJHEHost {
+    *;
+}
