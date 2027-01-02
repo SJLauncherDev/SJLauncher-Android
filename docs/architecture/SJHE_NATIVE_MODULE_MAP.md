@@ -192,10 +192,11 @@ passed those gates.
 
 - Core: source and CMake target exist; full ABI/build/runtime verification is pending.
 - Renderer: C ABI, deterministic selector and backend preparation/release lifecycle exist; real platform probes, context creation and rendering are pending.
-- Host: C ABI lifecycle and Java/JNI facade exist; device-level load validation is pending.
-- Runtime: C ABI and lifecycle boundary use Module 08 for exact-version profile resolution (26.3/26.4/26.4.1); functional game adapters and process attachment are not implemented.
+- Host: C ABI lifecycle, Java/JNI facade and Module 11 coordinator bridge exist; device-level load validation is pending.
+- Runtime: C ABI and lifecycle boundary use Module 08 for exact-version profile resolution (26.3/26.4/26.4.1); Module 11 coordinates startup/shutdown, but functional game adapters and process attachment are not implemented.
 - Platform: C ABI for validated capability snapshots and borrowed-window lifecycle exists; real Android probing, EGL/Vulkan handles and input integration are pending.
 - Execution: `libsjhe_exec.so` C-ABI adapter over existing `sjexec` exists for render-spec configuration and explicit affinity forwarding; raw graphics-handle ownership and full runtime integration remain pending.
 - Resource: `libsjhe_resource.so` provides descriptor validation, relative-path validation and a bounded in-memory registry; archive/file I/O, JSON parsing, cache storage and Java parity remain pending.
 - Compatibility: `libsjhe_compat.so` now exposes exact-version profile resolution for 26.3, 26.4 and 26.4.1; these are descriptors only, not functional game adapters.
+- Module 11: native startup coordinator sequences host/core, runtime/compatibility, platform, renderer and execution configuration, with reverse-order rollback; resource registry has no lifecycle API and is not represented as initialized.
 - No gameplay parity or launch readiness is claimed.
