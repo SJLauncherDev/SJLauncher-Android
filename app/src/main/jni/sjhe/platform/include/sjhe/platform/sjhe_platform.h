@@ -32,6 +32,9 @@ SJHE_PLATFORM_API sjhe_platform_status sjhe_platform_get_info(sjhe_platform_info
 /* Window token is borrowed: SJHE never acquires, releases or dereferences it. */
 SJHE_PLATFORM_API sjhe_platform_status sjhe_platform_attach_window(uintptr_t borrowed_window);
 SJHE_PLATFORM_API sjhe_platform_status sjhe_platform_detach_window(void);
+/* Records positive dimensions reported by the attached Android Surface owner. */
+SJHE_PLATFORM_API sjhe_platform_status sjhe_platform_update_surface_size(uint32_t width, uint32_t height);
+SJHE_PLATFORM_API sjhe_platform_status sjhe_platform_get_surface_size(uint32_t* width, uint32_t* height);
 SJHE_PLATFORM_API sjhe_platform_status sjhe_platform_shutdown(void);
 SJHE_PLATFORM_API sjhe_platform_state sjhe_platform_get_state(void);
 SJHE_PLATFORM_API const char* sjhe_platform_status_string(sjhe_platform_status status);
