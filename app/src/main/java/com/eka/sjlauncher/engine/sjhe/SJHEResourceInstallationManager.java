@@ -225,7 +225,7 @@ public final class SJHEResourceInstallationManager {
         }
     }
 
-    private static void mergeWithoutOverwrite(File source, File destination,
+    static void mergeWithoutOverwrite(File source, File destination,
                                               Set<File> created) throws IOException {
         File[] children = source.listFiles();
         if (children == null) throw new IOException("Cannot read staged Horizon resources.");
@@ -258,7 +258,7 @@ public final class SJHEResourceInstallationManager {
         }
     }
 
-    private static void rollbackCreated(Set<File> created) {
+    static void rollbackCreated(Set<File> created) {
         File[] paths = created.toArray(new File[0]);
         // Delete files before their parent directories.
         java.util.Arrays.sort(paths, (a, b) ->
