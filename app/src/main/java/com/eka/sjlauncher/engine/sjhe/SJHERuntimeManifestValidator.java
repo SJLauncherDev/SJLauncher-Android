@@ -27,6 +27,7 @@ public final class SJHERuntimeManifestValidator {
 
     public enum Status {
         CHECKSUMS_MATCHED_UNTRUSTED,
+        PROFILE_METADATA_ONLY,
         INVALID_RUNTIME_DIRECTORY,
         MANIFEST_MISSING,
         INVALID_MANIFEST,
@@ -105,8 +106,13 @@ public final class SJHERuntimeManifestValidator {
         } catch (NumberFormatException error) {
             return result(Status.INVALID_MANIFEST, 0);
         }
-        if (count < 1 || count > MAX_FILES) {
+        if (count < 0 || count > MAX_FILES) {
             return result(Status.INVALID_MANIFEST, 0);
+        }
+        // A zero-entry profile describes a supported ABI/version slot only.
+        // It is not evidence that a native payload is installed or trusted.
+        if (count == 0) {
+            return result(Status.PROFILE_METADATA_ONLY, 0);
         }
 
         Set<String> paths = new HashSet<>();
