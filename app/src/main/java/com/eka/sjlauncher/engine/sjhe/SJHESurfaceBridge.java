@@ -53,12 +53,28 @@ public final class SJHESurfaceBridge {
         return nativeSwapEglBuffers();
     }
 
+    /**
+     * Begins a GLES frame, sets the viewport to the EGL surface size, and clears
+     * the color buffer. Color components must be in the inclusive range [0, 1].
+     */
+    public static synchronized int beginEglFrame(float red, float green,
+                                                  float blue, float alpha) {
+        return nativeBeginEglFrame(red, green, blue, alpha);
+    }
+
+    /** Ends the current frame by swapping the EGL window buffers. */
+    public static synchronized int endEglFrame() {
+        return nativeEndEglFrame();
+    }
+
     public static synchronized int detachSurface() {
         return nativeDetachSurface();
     }
 
     private static native int nativeMakeEglCurrent();
     private static native int nativeSwapEglBuffers();
+    private static native int nativeBeginEglFrame(float red, float green, float blue, float alpha);
+    private static native int nativeEndEglFrame();
     private static native int nativeClearEglCurrent();
     private static native int nativeAttachSurface(Surface surface);
     private static native int nativeDetachSurface();
