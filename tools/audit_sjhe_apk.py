@@ -51,12 +51,12 @@ def parse_identity(output: str) -> tuple[str | None, str | None]:
 
 
 def parse_soname(output: str) -> str | None:
-    match = re.search(r"Library soname: \[([^]]+)\\]", output)
+    match = re.search(r"Library soname: \[([^]]+)\]", output)
     return match.group(1) if match else None
 
 
 def parse_needed(output: str) -> tuple[str, ...]:
-    return tuple(dict.fromkeys(re.findall(r"Shared library: \[([^]]+)\\]", output)))
+    return tuple(dict.fromkeys(re.findall(r"Shared library: \[([^]]+)\]", output)))
 
 
 def expected_abis(target: str) -> tuple[str, ...]:
