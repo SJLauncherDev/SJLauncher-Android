@@ -11,7 +11,8 @@ public class SJHENativeLibraryProbeTest {
             throws Exception {
         byte[] header = new byte[20];
         header[0] = 0x7f; header[1] = 'E'; header[2] = 'L'; header[3] = 'F';
-        header[4] = (byte) elfClass; header[5] = 1;
+        header[4] = (byte) elfClass; header[5] = 1; header[6] = 1;
+        header[16] = 3; header[17] = 0;
         header[18] = (byte) machine;
         header[19] = (byte) (machine >>> 8);
         File file = new File(dir, name);
@@ -51,5 +52,16 @@ public class SJHENativeLibraryProbeTest {
         SJHENativeLibraryProbe.Result result = new SJHENativeLibraryProbe().inspect(
                 dir, "libhorizon_android.so", new String[]{"riscv64"});
         assertEquals(SJHENativeLibraryProbe.Status.ABI_UNSUPPORTED, result.getStatus());
+    }
+
+    @Test public void rejectsPathLikeLibraryNames() throws Exception {
+        File dir = Files.createTempDirectory("sjhe-probe").toFile();
+        try {
+            new SJHENativeLibraryProbe().inspect(dir, "../libhorizon_android.so",
+                    new String[]{"arm64-v8a"});
+            fail("Expected invalid filename");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("filename"));
+        }
     }
 }
