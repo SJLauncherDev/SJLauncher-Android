@@ -5,6 +5,8 @@ on:
     branches: [sjhe-native-host-migration]
     paths:
       - "third_party/starling/sjhe-bridge/**"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHEStarlingNativeBridge.java"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHE_26_3_Adapter.java"
       - "third_party/starling/crates/horizon-core/**"
       - "third_party/starling/crates/horizon-protocol/**"
       - "third_party/starling/Cargo.toml"
@@ -58,7 +60,7 @@ jobs:
           LIB="third_party/starling/sjhe-bridge/target/debug/libsjhe_starling_bridge.so"
           test -s "$LIB"
           nm -D --defined-only "$LIB" | tee "$RUNNER_TEMP/starling-bridge-exports.txt"
-          for symbol in sjhe_starling_bridge_abi_version sjhe_starling_protocol_version sjhe_starling_data_version sjhe_starling_game_version; do
+          for symbol in sjhe_starling_bridge_abi_version sjhe_starling_protocol_version sjhe_starling_data_version sjhe_starling_game_version Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeAbiVersion Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeProtocolVersion Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeDataVersion; do
             grep -F "$symbol" "$RUNNER_TEMP/starling-bridge-exports.txt"
           done
       - name: Compile and run public C ABI consumer
@@ -142,7 +144,7 @@ jobs:
           grep -Eq 'Class:[[:space:]]+ELF64' "$RUNNER_TEMP/starling-bridge-elf.txt"
           grep -Eq 'Machine:[[:space:]]+AArch64' "$RUNNER_TEMP/starling-bridge-elf.txt"
           "$TOOLCHAIN/llvm-nm" -D --defined-only "$LIB" | tee "$RUNNER_TEMP/starling-bridge-exports.txt"
-          for symbol in sjhe_starling_bridge_abi_version sjhe_starling_protocol_version sjhe_starling_data_version sjhe_starling_game_version; do
+          for symbol in sjhe_starling_bridge_abi_version sjhe_starling_protocol_version sjhe_starling_data_version sjhe_starling_game_version Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeAbiVersion Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeProtocolVersion Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeDataVersion; do
             grep -F "$symbol" "$RUNNER_TEMP/starling-bridge-exports.txt"
           done
       - name: Upload Android ARM64 bridge artifact
