@@ -77,6 +77,14 @@ target_compile_features(sjhe_platform PRIVATE cxx_std_17)
 target_compile_options(sjhe_platform PRIVATE -Wall -Wextra -Werror)
 set_target_properties(sjhe_platform PROPERTIES OUTPUT_NAME "sjhe_platform" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
 
+add_library(sjhe_exec SHARED sjhe/exec/src/sjhe_exec.cpp)
+target_include_directories(sjhe_exec PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/exec/include)
+target_include_directories(sjhe_exec PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/sjexec/include)
+target_compile_features(sjhe_exec PRIVATE cxx_std_17)
+target_compile_options(sjhe_exec PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(sjhe_exec PRIVATE sjexec)
+set_target_properties(sjhe_exec PROPERTIES OUTPUT_NAME "sjhe_exec" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
+
 add_library(sjhe_resource SHARED sjhe/resource/src/sjhe_resource.cpp)
 target_include_directories(sjhe_resource PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/resource/include)
 target_compile_features(sjhe_resource PRIVATE cxx_std_17)
@@ -120,7 +128,7 @@ target_compile_options(sjrenderer PRIVATE -Wall -Wextra)
 target_link_libraries(sjrenderer PRIVATE ${android_log_lib} ${android_dl_lib})
 target_link_libraries(sjlaunch PRIVATE sjrenderer)
 
-target_link_libraries(sjhe_host PRIVATE sjhe_runtime sjhe_renderer sjhe_platform sjexec)
+target_link_libraries(sjhe_host PRIVATE sjhe_runtime sjhe_renderer sjhe_platform sjhe_exec sjexec)
 
 add_library(sjawt SHARED awt/awt.c awt/awt_window.c awt/awt_util.c awt/awt_input.c awt/awt_clipboard.c awt/awt_mapper.c)
 target_compile_features(sjawt PRIVATE c_std_11)
