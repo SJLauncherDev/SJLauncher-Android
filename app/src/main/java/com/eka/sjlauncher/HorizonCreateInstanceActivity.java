@@ -70,8 +70,15 @@ public final class HorizonCreateInstanceActivity extends Activity {
             metadata.put("id", id);
             metadata.put("name", name);
             metadata.put("minecraft_version", version);
+            metadata.put("minecraftVersion", version);
+            metadata.put("version", version);
             metadata.put("loader", "vanilla");
-            metadata.put("engine", "SJ Horizon Engine");
+            metadata.put("engine", "Horizon");
+            metadata.put("type", "Horizon");
+            HorizonInstanceStorage.prepareEngineDirectories(this);
+            metadata.put("engineHome", HorizonInstanceStorage.getEngineHome(this).getAbsolutePath());
+            metadata.put("gameDirectory", directory.getAbsolutePath());
+            metadata.put("game_directory_path", directory.getAbsolutePath());
             metadata.put("backend", "native_horizon");
             metadata.put("launch_state", "not_enabled");
             metadata.put("created_at", System.currentTimeMillis());
