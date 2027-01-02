@@ -5,7 +5,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#define SJHE_SCENE_GRAPH_CAPACITY 128u
+#define SJHE_SCENE_GRAPH_MAX_NODES 128u
 typedef uint32_t sjhe_scene_node_id;
 typedef enum sjhe_scene_graph_status {
     SJHE_SCENE_GRAPH_OK=0, SJHE_SCENE_GRAPH_INVALID_ARGUMENT=1,
