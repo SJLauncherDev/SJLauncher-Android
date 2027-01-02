@@ -1,6 +1,6 @@
 # Starling integration boundary for SJLauncher
 
-## Upstream baseline
+## Verified upstream baseline
 
 - Upstream: https://github.com/starling-client/starling
 - Required release: `v0.9.0`
@@ -10,9 +10,17 @@
 - Protocol: 777
 - Data version: 5023
 
-The vendored source must be verified against the exact upstream tag before any
-source refresh or pruning. Do not silently update it from the upstream default
-branch.
+A recursive Git tree comparison was performed against the exact v0.9.0 commit.
+The vendored tree contains 12,919 entries; the upstream tree contains 12,916.
+Of the 12,912 shared paths, 12,909 blob/tree entries have identical Git object
+IDs. The only upstream path differences are four files under
+`crates/horizon-mod-api-gen/src/build/vocab_boundary/`; the vendored copy has
+the seven SJHE bridge/integration entries documented below. The three
+non-identical shared tree IDs are parent directory trees affected by those
+nested differences, not evidence of three changed source files.
+
+Do not refresh this tree from the upstream default branch. Re-run the exact-tag
+comparison after any source changes.
 
 ## SJLauncher boundary
 
@@ -32,22 +40,31 @@ login, packet, world, gameplay, or renderer integration.
 
 ## Build boundary
 
-Build the bridge package with Rust 1.95 or newer from this directory:
+The bridge package declares Rust 1.95 or newer. Build and test it from the
+repository root:
 
 ```sh
 cargo test --manifest-path third_party/starling/sjhe-bridge/Cargo.toml
 cargo build --release --manifest-path third_party/starling/sjhe-bridge/Cargo.toml
 ```
 
-Android cross-compilation and APK packaging are intentionally not enabled by
-this initial boundary. They must be wired to SJLauncher's Gradle/CMake build
-with per-ABI Rust targets and verified before Java loads the shared library.
+Android cross-compilation and APK packaging are not yet enabled. They must be
+wired to SJLauncher's Gradle/CMake build with per-ABI Rust targets and verified
+before Java loads the shared library.
 
-## Pruning policy
+## Pruning status
 
-Do not delete files from the vendored Starling tree merely because they appear
-unrelated. The protocol crate has transitive path dependencies, including
+The vendored source is now confirmed against the exact v0.9.0 tag at the Git
+object level, apart from the explicitly listed missing upstream files and the
+SJHE bridge additions. This comparison does **not** establish which individual
+source files are unnecessary for Android.
+
+The protocol crate has transitive path dependencies, including
 `horizon-core`, `horizon-world`, `horizon-assets`, `horizon-threads`,
-and `horizon-mod-runtime`. Remove files only after dependency-closure,
-build-script, generated-source, license, and notice checks prove they are not
-needed. Preserve upstream license and third-party notices.
+`horizon-guest-stack`, and `horizon-mod-runtime`. Workspace manifests,
+build scripts, generated files, target-specific dependencies, and patched
+third-party crates must be included in the dependency closure.
+
+Do not delete source files or third-party dependencies until the isolated
+bridge passes Cargo metadata, tests, and Android ARM64 compilation with the
+pruned tree. Preserve the upstream MIT license and all applicable notices.
