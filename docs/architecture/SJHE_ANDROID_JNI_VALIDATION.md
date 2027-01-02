@@ -37,6 +37,33 @@ so this instrumentation test is a separate device/emulator validation step.
 Do not treat successful cross-compilation or ELF auditing as proof that JNI
 registration has passed on Android.
 
+## Final APK native packaging audit
+
+The explicit Gradle task `auditDebugSjhePackaging` builds the debug APK and
+checks that all eight SJHE libraries are present under the correct
+`lib/<abi>/` path. It also requires the existing `libsjexec.so` dependency
+and the Android C++ shared runtime, verifies ELF class/machine and SONAME,
+and checks that bundled `DT_NEEDED` dependencies resolve within the APK.
+
+Run it with:
+
+```bash
+./gradlew :app:auditDebugSjhePackaging
+```
+
+For a single ABI build, pass the existing project property, for example:
+
+```bash
+./gradlew :app:auditDebugSjhePackaging -Psj.targetAbi=arm64-v8a
+```
+
+The report is written to
+`app/build/reports/sjhe-apk-packaging/debug.md`.
+
+This is a static APK packaging/dependency audit. It does not prove Android
+linker namespace compatibility, JNI execution, GPU initialization, rendering,
+or gameplay. The instrumentation test above remains the device/emulator check.
+
 ## Expected result
 
 The test should pass only when the packaged core and host libraries for the
