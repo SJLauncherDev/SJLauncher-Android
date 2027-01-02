@@ -64,6 +64,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn jni_entry_points_forward_the_verified_metadata() {
+        let env = std::ptr::null_mut();
+        let class = std::ptr::null_mut();
+        assert_eq!(
+            Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeAbiVersion(env, class),
+            1
+        );
+        assert_eq!(
+            Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeProtocolVersion(env, class),
+            777
+        );
+        assert_eq!(
+            Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeDataVersion(env, class),
+            5023
+        );
+    }
+
+    #[test]
     fn exposes_starling_26_3_protocol_identity() {
         assert_eq!(sjhe_starling_bridge_abi_version(), 1);
         assert_eq!(sjhe_starling_protocol_version(), 777);
