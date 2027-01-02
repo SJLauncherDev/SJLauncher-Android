@@ -227,7 +227,7 @@ jobs:
           for symbol in sjhe_exec_get_abi_version sjhe_exec_configure_render_spec sjhe_exec_get_render_spec sjhe_exec_apply_bigcore_affinity sjhe_exec_status_string; do
             grep -F "$symbol" "build/sjhe-core/output/$abi/exec-exports.txt"
           done
-          for symbol in sjhe_platform_get_abi_version sjhe_platform_initialize sjhe_platform_update_info sjhe_platform_get_info sjhe_platform_attach_window sjhe_platform_detach_window sjhe_platform_shutdown sjhe_platform_get_state sjhe_platform_status_string; do
+          for symbol in sjhe_platform_get_abi_version sjhe_platform_initialize sjhe_platform_update_info sjhe_platform_get_info sjhe_platform_attach_window sjhe_platform_detach_window sjhe_platform_update_surface_size sjhe_platform_get_surface_size sjhe_platform_shutdown sjhe_platform_get_state sjhe_platform_status_string; do
             grep -F "$symbol" "build/sjhe-core/output/$abi/platform-exports.txt"
           done
           for symbol in sjhe_runtime_get_abi_version sjhe_runtime_select_profile sjhe_runtime_get_selected_profile sjhe_runtime_initialize sjhe_runtime_shutdown sjhe_runtime_get_state sjhe_runtime_status_string; do
