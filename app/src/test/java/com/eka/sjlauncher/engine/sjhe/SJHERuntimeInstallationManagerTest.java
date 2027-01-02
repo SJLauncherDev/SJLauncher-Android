@@ -54,7 +54,9 @@ public class SJHERuntimeInstallationManagerTest {
         try {
             File existing = new File(root, "horizon/26.3/arm64-v8a");
             assertTrue(existing.mkdirs());
-            writeManifest(staged, "26.3", "arm64-v8a", null);
+            byte[] payload = "replacement must not happen".getBytes("UTF-8");
+            writeBytes(new File(staged, "lib/runtime.so"), payload);
+            writeManifest(staged, "26.3", "arm64-v8a", sha256(payload));
             SJHERuntimeInstallationManager.Result result =
                     SJHERuntimeInstallationManager.install(
                             staged, root, "26.3", "arm64-v8a");
