@@ -1,12 +1,15 @@
 #include "sjhe/renderer/sjhe_egl.h"
 
 #include <mutex>
+#include <limits>
+#include <unordered_set>
 
 #if defined(__ANDROID__)
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <android/native_window.h>
 #include <GLES2/gl2.h>
+#include <GLES2/gl2ext.h>
 #endif
 
 namespace {
@@ -20,6 +23,10 @@ uint32_t g_width = 0;
 uint32_t g_height = 0;
 bool g_current = false;
 bool g_frame_open = false;
+std::unordered_set<GLuint> g_shaders;
+std::unordered_set<GLuint> g_programs;
+std::unordered_set<GLuint> g_buffers;
+std::unordered_set<GLuint> g_textures;
 #endif
 }
 
@@ -202,6 +209,183 @@ sjhe_egl_status sjhe_egl_swap_buffers(void) {
 #endif
 }
 
+sjhe_egl_status sjhe_gles_create_shader(
+        uint32_t shader_type, const char* source, uint32_t source_length, uint32_t* shader_id) {
+    if (source == nullptr || source_length == 0u || shader_id == nullptr
+            || source_length > static_cast<uint32_t>(std::numeric_limits<GLint>::max()))
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (eglGetCurrentContext() != g_context || g_context == EGL_NO_CONTEXT)
+        return SJHE_EGL_INVALID_STATE;
+    if (shader_type != GL_VERTEX_SHADER && shader_type != GL_FRAGMENT_SHADER)
+        return SJHE_EGL_INVALID_ARGUMENT;
+    const GLuint shader = glCreateShader(shader_type);
+    if (shader == 0u) return SJHE_EGL_INITIALIZATION_FAILED;
+    const GLint length = static_cast<GLint>(source_length);
+    glShaderSource(shader, 1, &source, &length);
+    glCompileShader(shader);
+    GLint compiled = GL_FALSE;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &compiled);
+    if (compiled != GL_TRUE || glGetError() != GL_NO_ERROR) {
+        glDeleteShader(shader);
+        return SJHE_EGL_INITIALIZATION_FAILED;
+    }
+    g_shaders.insert(shader);
+    *shader_id = shader;
+    return SJHE_EGL_OK;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_create_program(
+        uint32_t vertex_shader, uint32_t fragment_shader, uint32_t* program_id) {
+    if (vertex_shader == 0u || fragment_shader == 0u || program_id == nullptr)
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (eglGetCurrentContext() != g_context || g_context == EGL_NO_CONTEXT)
+        return SJHE_EGL_INVALID_STATE;
+    if (g_shaders.count(vertex_shader) == 0u || g_shaders.count(fragment_shader) == 0u)
+        return SJHE_EGL_INVALID_ARGUMENT;
+    const GLuint program = glCreateProgram();
+    if (program == 0u) return SJHE_EGL_INITIALIZATION_FAILED;
+    glAttachShader(program, vertex_shader);
+    glAttachShader(program, fragment_shader);
+    glLinkProgram(program);
+    GLint linked = GL_FALSE;
+    glGetProgramiv(program, GL_LINK_STATUS, &linked);
+    if (linked != GL_TRUE || glGetError() != GL_NO_ERROR) {
+        glDeleteProgram(program);
+        return SJHE_EGL_INITIALIZATION_FAILED;
+    }
+    g_programs.insert(program);
+    *program_id = program;
+    return SJHE_EGL_OK;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_create_buffer(
+        uint32_t target, const void* data, uint32_t size_bytes, uint32_t usage,
+        uint32_t* buffer_id) {
+    if (buffer_id == nullptr || size_bytes == 0u || data == nullptr
+            || size_bytes > static_cast<uint32_t>(std::numeric_limits<GLsizeiptr>::max()))
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (eglGetCurrentContext() != g_context || g_context == EGL_NO_CONTEXT)
+        return SJHE_EGL_INVALID_STATE;
+    if ((target != GL_ARRAY_BUFFER && target != GL_ELEMENT_ARRAY_BUFFER)
+            || (usage != GL_STATIC_DRAW && usage != GL_DYNAMIC_DRAW && usage != GL_STREAM_DRAW))
+        return SJHE_EGL_INVALID_ARGUMENT;
+    GLuint buffer = 0u;
+    glGenBuffers(1, &buffer);
+    if (buffer == 0u) return SJHE_EGL_INITIALIZATION_FAILED;
+    glBindBuffer(target, buffer);
+    glBufferData(target, static_cast<GLsizeiptr>(size_bytes), data, usage);
+    const GLenum error = glGetError();
+    glBindBuffer(target, 0u);
+    if (error != GL_NO_ERROR) {
+        glDeleteBuffers(1, &buffer);
+        return SJHE_EGL_INITIALIZATION_FAILED;
+    }
+    g_buffers.insert(buffer);
+    *buffer_id = buffer;
+    return SJHE_EGL_OK;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_create_texture_rgba(
+        uint32_t width, uint32_t height, const void* rgba_pixels, uint32_t* texture_id) {
+    if (width == 0u || height == 0u || texture_id == nullptr
+            || width > static_cast<uint32_t>(std::numeric_limits<GLsizei>::max())
+            || height > static_cast<uint32_t>(std::numeric_limits<GLsizei>::max())
+            || static_cast<uint64_t>(width) * height * 4u
+                    > static_cast<uint64_t>(std::numeric_limits<GLsizei>::max()))
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (eglGetCurrentContext() != g_context || g_context == EGL_NO_CONTEXT)
+        return SJHE_EGL_INVALID_STATE;
+    GLuint texture = 0u;
+    glGenTextures(1, &texture);
+    if (texture == 0u) return SJHE_EGL_INITIALIZATION_FAILED;
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, static_cast<GLsizei>(width),
+            static_cast<GLsizei>(height), 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba_pixels);
+    const GLenum error = glGetError();
+    glBindTexture(GL_TEXTURE_2D, 0u);
+    if (error != GL_NO_ERROR) {
+        glDeleteTextures(1, &texture);
+        return SJHE_EGL_INITIALIZATION_FAILED;
+    }
+    g_textures.insert(texture);
+    *texture_id = texture;
+    return SJHE_EGL_OK;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_delete_resource(uint32_t resource_type, uint32_t resource_id) {
+    if (resource_id == 0u) return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (eglGetCurrentContext() != g_context || g_context == EGL_NO_CONTEXT)
+        return SJHE_EGL_INVALID_STATE;
+    switch (resource_type) {
+        case SJHE_GLES_RESOURCE_SHADER:
+            if (g_shaders.erase(resource_id) == 0u) return SJHE_EGL_INVALID_ARGUMENT;
+            glDeleteShader(resource_id);
+            break;
+        case SJHE_GLES_RESOURCE_PROGRAM:
+            if (g_programs.erase(resource_id) == 0u) return SJHE_EGL_INVALID_ARGUMENT;
+            glDeleteProgram(resource_id);
+            break;
+        case SJHE_GLES_RESOURCE_BUFFER:
+            if (g_buffers.erase(resource_id) == 0u) return SJHE_EGL_INVALID_ARGUMENT;
+            glDeleteBuffers(1, &resource_id);
+            break;
+        case SJHE_GLES_RESOURCE_TEXTURE:
+            if (g_textures.erase(resource_id) == 0u) return SJHE_EGL_INVALID_ARGUMENT;
+            glDeleteTextures(1, &resource_id);
+            break;
+        default: return SJHE_EGL_INVALID_ARGUMENT;
+    }
+    return glGetError() == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_release_all_resources(void) {
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (eglGetCurrentContext() != g_context || g_context == EGL_NO_CONTEXT)
+        return SJHE_EGL_INVALID_STATE;
+    for (GLuint id : g_programs) glDeleteProgram(id);
+    for (GLuint id : g_shaders) glDeleteShader(id);
+    for (GLuint id : g_buffers) glDeleteBuffers(1, &id);
+    for (GLuint id : g_textures) glDeleteTextures(1, &id);
+    g_programs.clear();
+    g_shaders.clear();
+    g_buffers.clear();
+    g_textures.clear();
+    return glGetError() == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
 sjhe_egl_status sjhe_egl_get_info(sjhe_egl_info* info) {
     if (info == nullptr || info->struct_size < sizeof(sjhe_egl_info))
         return SJHE_EGL_INVALID_ARGUMENT;
@@ -233,6 +417,10 @@ sjhe_egl_status sjhe_egl_destroy(void) {
     }
     g_current = false;
     g_frame_open = false;
+    g_programs.clear();
+    g_shaders.clear();
+    g_buffers.clear();
+    g_textures.clear();
     if (g_surface != EGL_NO_SURFACE) eglDestroySurface(g_display, g_surface);
     if (g_context != EGL_NO_CONTEXT) eglDestroyContext(g_display, g_context);
     eglTerminate(g_display);
