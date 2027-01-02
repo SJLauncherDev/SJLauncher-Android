@@ -56,10 +56,6 @@ public final class SJHEAndroidHost {
         File nativeDir = info == null || info.nativeLibraryDir == null
                 ? null : new File(info.nativeLibraryDir);
 
-        ensureDirectory(new File(privateRoot, "sjhe"));
-        ensureDirectory(new File(cacheRoot, "sjhe"));
-        ensureDirectory(new File(noBackupRoot, "sjhe"));
-
         File horizonLibrary = nativeDir == null
                 ? null : new File(nativeDir, HORIZON_LIBRARY);
 
@@ -90,14 +86,8 @@ public final class SJHEAndroidHost {
      */
     public boolean isHorizonLibraryPresent() { return horizonLibraryPresent; }
 
-    private static void ensureDirectory(File directory) {
-        if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory()) {
-            throw new IllegalStateException(
-                    "Cannot create SJHE storage directory: " + directory.getAbsolutePath());
-        }
-        if (!directory.canRead() || !directory.canWrite()) {
-            throw new IllegalStateException(
-                    "SJHE storage directory is not accessible: " + directory.getAbsolutePath());
-        }
+    /** Creates SJHE-owned directories only when storage preparation is explicitly requested. */
+    public SJHEStorageLayout prepareStorage(Context context) {
+        return SJHEStorageLayout.prepare(context);
     }
 }
