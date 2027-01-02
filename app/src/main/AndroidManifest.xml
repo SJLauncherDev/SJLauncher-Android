@@ -214,6 +214,10 @@
             android:name=".InstanceSettingsActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".HorizonCreateInstanceActivity"
+            android:exported="false" />
+
         <!-- SJ Horizon Engine NativeActivity host (Starling JNI bridge) -->
         <activity
             android:name=".engine.sjhe.host.SJHorizonNativeActivity"
