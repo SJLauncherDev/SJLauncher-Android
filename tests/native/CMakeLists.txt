@@ -89,3 +89,18 @@ target_include_directories(sjhe_render_executor_frustum_chunk_tests PRIVATE "${S
 target_compile_features(sjhe_render_executor_frustum_chunk_tests PRIVATE cxx_std_17)
 target_compile_options(sjhe_render_executor_frustum_chunk_tests PRIVATE -Wall -Wextra -Werror)
 add_test(NAME sjhe_render_executor_frustum_chunk_tests COMMAND sjhe_render_executor_frustum_chunk_tests)
+
+add_executable(sjhe_chunk_mesh_cache_world_tests
+    sjhe_chunk_mesh_cache_world_tests.cpp
+    "\${SJHE_ROOT}/sjhe/renderer/src/sjhe_chunk_mesh.cpp"
+    "\${SJHE_ROOT}/sjhe/renderer/src/sjhe_chunk_mesh_cache.cpp"
+    "\${SJHE_ROOT}/sjhe/renderer/src/sjhe_world_render_pipeline.cpp"
+    "\${SJHE_ROOT}/sjhe/renderer/src/sjhe_render_queue.cpp"
+    "\${SJHE_ROOT}/sjhe/renderer/src/sjhe_render_executor.cpp"
+    "\${SJHE_ROOT}/sjhe/renderer/src/sjhe_frustum.cpp"
+    "\${SJHE_ROOT}/sjhe/renderer/src/sjhe_chunk_renderer.cpp"
+)
+target_include_directories(sjhe_chunk_mesh_cache_world_tests PRIVATE "\${SJHE_ROOT}/sjhe/renderer/include")
+target_compile_features(sjhe_chunk_mesh_cache_world_tests PRIVATE cxx_std_17)
+target_compile_options(sjhe_chunk_mesh_cache_world_tests PRIVATE -Wall -Wextra -Werror)
+add_test(NAME sjhe_chunk_mesh_cache_world_tests COMMAND sjhe_chunk_mesh_cache_world_tests)
