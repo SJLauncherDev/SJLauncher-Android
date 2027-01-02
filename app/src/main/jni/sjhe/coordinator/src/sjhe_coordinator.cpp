@@ -13,23 +13,25 @@ bool g_runtime_started = false;
 bool g_platform_started = false;
 bool g_renderer_started = false;
 
-void rollback() {
+bool rollback() {
+    bool ok = true;
     if (g_renderer_started) {
-        (void)sjhe_renderer_release_backend();
+        ok = sjhe_renderer_release_backend() == SJHE_RENDER_STATUS_OK && ok;
         g_renderer_started = false;
     }
     if (g_platform_started) {
-        (void)sjhe_platform_shutdown();
+        ok = sjhe_platform_shutdown() == SJHE_PLATFORM_STATUS_OK && ok;
         g_platform_started = false;
     }
     if (g_runtime_started) {
-        (void)sjhe_runtime_shutdown();
+        ok = sjhe_runtime_shutdown() == SJHE_RUNTIME_STATUS_OK && ok;
         g_runtime_started = false;
     }
     if (g_host_started) {
-        (void)sjhe_host_shutdown();
+        ok = sjhe_host_shutdown() == SJHE_HOST_STATUS_OK && ok;
         g_host_started = false;
     }
+    return ok;
 }
 }
 
@@ -62,16 +64,16 @@ sjhe_coordinator_status sjhe_coordinator_start(const sjhe_coordinator_config* co
 
     if (sjhe_runtime_select_profile(config->game_version) != SJHE_RUNTIME_STATUS_OK
             || sjhe_runtime_initialize() != SJHE_RUNTIME_STATUS_OK) {
-        rollback();
+        const bool clean = rollback();
         g_state = SJHE_COORDINATOR_FAILED;
-        return SJHE_COORDINATOR_RUNTIME_ERROR;
+        return clean ? SJHE_COORDINATOR_RUNTIME_ERROR : SJHE_COORDINATOR_ROLLBACK_ERROR;
     }
     g_runtime_started = true;
 
     if (sjhe_platform_initialize(&config->platform) != SJHE_PLATFORM_STATUS_OK) {
-        rollback();
+        const bool clean = rollback();
         g_state = SJHE_COORDINATOR_FAILED;
-        return SJHE_COORDINATOR_PLATFORM_ERROR;
+        return clean ? SJHE_COORDINATOR_PLATFORM_ERROR : SJHE_COORDINATOR_ROLLBACK_ERROR;
     }
     g_platform_started = true;
 
@@ -89,16 +91,16 @@ sjhe_coordinator_status sjhe_coordinator_start(const sjhe_coordinator_config* co
     if (sjhe_renderer_select_backend(config->requested_backend, &caps, &selection)
                 != SJHE_RENDER_STATUS_OK
             || sjhe_renderer_prepare_backend(&selection) != SJHE_RENDER_STATUS_OK) {
-        rollback();
+        const bool clean = rollback();
         g_state = SJHE_COORDINATOR_FAILED;
-        return SJHE_COORDINATOR_RENDERER_ERROR;
+        return clean ? SJHE_COORDINATOR_RENDERER_ERROR : SJHE_COORDINATOR_ROLLBACK_ERROR;
     }
     g_renderer_started = true;
 
     if (sjhe_exec_configure_render_spec(&config->execution) != SJHE_EXEC_STATUS_OK) {
-        rollback();
+        const bool clean = rollback();
         g_state = SJHE_COORDINATOR_FAILED;
-        return SJHE_COORDINATOR_EXEC_ERROR;
+        return clean ? SJHE_COORDINATOR_EXEC_ERROR : SJHE_COORDINATOR_ROLLBACK_ERROR;
     }
 
     g_state = SJHE_COORDINATOR_RUNNING;
@@ -112,9 +114,9 @@ sjhe_coordinator_status sjhe_coordinator_shutdown(void) {
         return SJHE_COORDINATOR_INVALID_STATE;
     }
     g_state = SJHE_COORDINATOR_STOPPING;
-    rollback();
-    g_state = SJHE_COORDINATOR_STOPPED;
-    return SJHE_COORDINATOR_OK;
+    const bool clean = rollback();
+    g_state = clean ? SJHE_COORDINATOR_STOPPED : SJHE_COORDINATOR_FAILED;
+    return clean ? SJHE_COORDINATOR_OK : SJHE_COORDINATOR_ROLLBACK_ERROR;
 }
 
 sjhe_coordinator_state sjhe_coordinator_get_state(void) {
