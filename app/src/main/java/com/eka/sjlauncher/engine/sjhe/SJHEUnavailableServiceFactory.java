@@ -1,5 +1,6 @@
 package com.eka.sjlauncher.engine.sjhe;
 
+import java.io.File;
 import java.util.Collections;
 import java.util.List;
 
@@ -14,6 +15,10 @@ public final class SJHEUnavailableServiceFactory {
     private SJHEUnavailableServiceFactory() { }
 
     public static SJHESharedEngineServices create(String version) {
+        return create(version, null);
+    }
+
+    public static SJHESharedEngineServices create(String version, File resourceRoot) {
         if (version == null || version.trim().isEmpty()) {
             throw new IllegalArgumentException("version is required");
         }
@@ -69,15 +74,8 @@ public final class SJHEUnavailableServiceFactory {
             }
         };
 
-        SJHEResourceRegistryService resources = new SJHEResourceRegistryService() {
-            @Override public String getGameVersion() { return exactVersion; }
-            @Override public LookupResult lookup(String registry, String entry) {
-                if (!validId(registry) || !validId(entry)) {
-                    return new LookupResult(LookupResult.Status.INVALID_ID, null);
-                }
-                return new LookupResult(LookupResult.Status.NOT_IMPLEMENTED, null);
-            }
-        };
+        SJHEResourceRegistryService resources =
+                new SJHEJsonResourceRegistryService(exactVersion, resourceRoot);
 
         return new SJHESharedEngineServices(
                 exactVersion, gameplay, world, rendering, network, resources);
