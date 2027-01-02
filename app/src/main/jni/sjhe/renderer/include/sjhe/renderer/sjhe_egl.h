@@ -60,6 +60,20 @@ SJHE_RENDERER_API sjhe_egl_status sjhe_gles_create_texture_rgba(
 SJHE_RENDERER_API sjhe_egl_status sjhe_gles_delete_resource(uint32_t resource_type, uint32_t resource_id);
 SJHE_RENDERER_API sjhe_egl_status sjhe_gles_release_all_resources(void);
 
+/* Geometry submission APIs; call between begin_frame() and end_frame(). */
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_use_program(uint32_t program_id);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_bind_array_buffer(uint32_t buffer_id);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_bind_element_buffer(uint32_t buffer_id);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_set_vertex_attribute(
+        uint32_t location, uint32_t components, uint32_t data_type,
+        uint32_t normalized, uint32_t stride_bytes, uintptr_t offset_bytes);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_draw_arrays(
+        uint32_t mode, int32_t first_vertex, uint32_t vertex_count);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_draw_elements(
+        uint32_t mode, uint32_t index_count, uint32_t index_type, uintptr_t index_offset);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_bind_texture_2d(uint32_t texture_id, uint32_t texture_unit);
+
+
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_get_info(sjhe_egl_info* info);
 SJHE_RENDERER_API sjhe_egl_status sjhe_egl_destroy(void);
 SJHE_RENDERER_API const char* sjhe_egl_status_string(sjhe_egl_status status);
