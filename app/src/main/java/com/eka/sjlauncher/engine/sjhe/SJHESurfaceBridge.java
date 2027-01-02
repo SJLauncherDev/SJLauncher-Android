@@ -110,6 +110,44 @@ public final class SJHESurfaceBridge {
         return nativeGlesReleaseAll();
     }
 
+    /** Binds a tracked shader program for the current frame. */
+    public static synchronized int useGlesProgram(int programId) {
+        return nativeGlesUseProgram(programId);
+    }
+
+    public static synchronized int bindGlesArrayBuffer(int bufferId) {
+        return nativeGlesBindArrayBuffer(bufferId);
+    }
+
+    public static synchronized int bindGlesElementBuffer(int bufferId) {
+        return nativeGlesBindElementBuffer(bufferId);
+    }
+
+    /** Configures a vertex attribute using byte offsets into the currently bound array buffer. */
+    public static synchronized int setGlesVertexAttribute(int location, int components,
+            int dataType, boolean normalized, int strideBytes, long offsetBytes) {
+        if (location < 0 || strideBytes < 0 || offsetBytes < 0) return STATUS_INVALID_ARGUMENT;
+        return nativeGlesSetVertexAttribute(location, components, dataType,
+                normalized, strideBytes, offsetBytes);
+    }
+
+    public static synchronized int drawGlesArrays(int mode, int firstVertex, int vertexCount) {
+        if (firstVertex < 0 || vertexCount <= 0) return STATUS_INVALID_ARGUMENT;
+        return nativeGlesDrawArrays(mode, firstVertex, vertexCount);
+    }
+
+    /** Index data must be in a tracked element buffer; offset is a byte offset. */
+    public static synchronized int drawGlesElements(int mode, int indexCount,
+            int indexType, long indexOffsetBytes) {
+        if (indexCount <= 0 || indexOffsetBytes < 0) return STATUS_INVALID_ARGUMENT;
+        return nativeGlesDrawElements(mode, indexCount, indexType, indexOffsetBytes);
+    }
+
+    public static synchronized int bindGlesTexture2d(int textureId, int textureUnit) {
+        if (textureUnit < 0) return STATUS_INVALID_ARGUMENT;
+        return nativeGlesBindTexture(textureId, textureUnit);
+    }
+
     private static native int nativeMakeEglCurrent();
     private static native int nativeSwapEglBuffers();
     private static native int nativeBeginEglFrame(float red, float green, float blue, float alpha);
@@ -124,4 +162,13 @@ public final class SJHESurfaceBridge {
     private static native int nativeGlesCreateTexture(int width, int height, byte[] pixels, int[] outputId);
     private static native int nativeGlesDeleteResource(int resourceType, int resourceId);
     private static native int nativeGlesReleaseAll();
+    private static native int nativeGlesUseProgram(int programId);
+    private static native int nativeGlesBindArrayBuffer(int bufferId);
+    private static native int nativeGlesBindElementBuffer(int bufferId);
+    private static native int nativeGlesSetVertexAttribute(int location, int components,
+            int dataType, boolean normalized, int strideBytes, long offsetBytes);
+    private static native int nativeGlesDrawArrays(int mode, int firstVertex, int vertexCount);
+    private static native int nativeGlesDrawElements(int mode, int indexCount,
+            int indexType, long indexOffsetBytes);
+    private static native int nativeGlesBindTexture(int textureId, int textureUnit);
 }
