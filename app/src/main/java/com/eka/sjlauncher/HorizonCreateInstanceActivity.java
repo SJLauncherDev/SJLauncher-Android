@@ -109,8 +109,8 @@ public final class HorizonCreateInstanceActivity extends Activity {
             try {
                 HorizonInstanceStorage.prepareEngineDirectories(this);
                 File engineHome = HorizonInstanceStorage.getEngineHome(this);
-                File resourceDirectory = new File(
-                        engineHome, ".local/horizon-client/26.3");
+                File resourceDirectory =
+                        HorizonInstanceStorage.getResourceDirectory(this, version);
                 com.eka.sjlauncher.engine.sjhe.SJHEResourceInstallationManager.install(
                         this, resourceDirectory,
                         message -> runOnUiThread(() ->
@@ -142,7 +142,9 @@ public final class HorizonCreateInstanceActivity extends Activity {
                 metadata.put("backend", "native_horizon");
                 metadata.put("launch_state", "not_enabled");
                 metadata.put("native_launch_allowed", false);
-                metadata.put("resource_state", "installed_verified");
+                metadata.put("resource_state", "installed_structurally_validated");
+                metadata.put("resource_directory", resourceDirectory.getAbsolutePath());
+                metadata.put("resource_version", version);
                 metadata.put("created_at", System.currentTimeMillis());
 
                 File metadataFile = new File(directory, "instance.json");
