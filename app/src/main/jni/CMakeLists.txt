@@ -70,6 +70,26 @@ set_target_properties(sjhe_host PROPERTIES
 )
 
 # --------------------------------------------------
+# SJ Horizon Engine - Runtime Integration
+# Exact-version profile dispatch foundation; no game process attachment.
+# --------------------------------------------------
+add_library(sjhe_runtime SHARED sjhe/runtime/src/sjhe_runtime.cpp)
+target_include_directories(sjhe_runtime PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/runtime/include
+)
+target_include_directories(sjhe_runtime PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/core/include
+)
+target_compile_features(sjhe_runtime PRIVATE cxx_std_17)
+target_compile_options(sjhe_runtime PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(sjhe_runtime PRIVATE sjhe_core)
+set_target_properties(sjhe_runtime PROPERTIES
+    OUTPUT_NAME "sjhe_runtime"
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+)
+
+# --------------------------------------------------
 # GLFW Android Surface backend + SJExec EGL/Vulkan provider.
 # GLFW remains a pinned upstream submodule; SJExec is ported in-tree.
 # --------------------------------------------------
