@@ -53,6 +53,27 @@ SJHE_RENDERER_API sjhe_egl_status sjhe_gles_create_shader(
         uint32_t shader_type, const char* source, uint32_t source_length, uint32_t* shader_id);
 SJHE_RENDERER_API sjhe_egl_status sjhe_gles_create_program(
         uint32_t vertex_shader, uint32_t fragment_shader, uint32_t* program_id);
+/* Module 24: tracked GPU buffer updates and accounting (bytes are estimates from uploads). */
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_update_buffer(
+        uint32_t buffer_id, uint32_t offset_bytes, const void* data, uint32_t size_bytes);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_get_buffer_size(uint32_t buffer_id, uint32_t* size_bytes);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_get_memory_stats(
+        uint32_t* buffer_count, uint64_t* buffer_bytes, uint32_t* texture_count);
+
+/* Module 25: replace the contents of an existing tracked RGBA8 texture. */
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_update_texture_rgba(
+        uint32_t texture_id, uint32_t width, uint32_t height, const void* rgba_pixels);
+
+/* Module 26: per-frame depth and stencil state. */
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_set_depth_state(
+        uint32_t enabled, uint32_t write_enabled, uint32_t compare_function);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_set_stencil_state(
+        uint32_t enabled, uint32_t compare_function, int32_t reference,
+        uint32_t compare_mask, uint32_t write_mask,
+        uint32_t stencil_fail, uint32_t depth_fail, uint32_t depth_pass);
+SJHE_RENDERER_API sjhe_egl_status sjhe_gles_clear_depth_stencil(
+        uint32_t clear_depth, float depth, uint32_t clear_stencil, int32_t stencil_value);
+
 SJHE_RENDERER_API sjhe_egl_status sjhe_gles_create_buffer(
         uint32_t target, const void* data, uint32_t size_bytes, uint32_t usage, uint32_t* buffer_id);
 SJHE_RENDERER_API sjhe_egl_status sjhe_gles_create_texture_rgba(
