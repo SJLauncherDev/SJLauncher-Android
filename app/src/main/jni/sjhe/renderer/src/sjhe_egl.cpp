@@ -2,6 +2,7 @@
 
 #include <mutex>
 #include <limits>
+#include <cmath>
 #include <unordered_set>
 #include <unordered_map>
 
@@ -536,6 +537,49 @@ sjhe_egl_status sjhe_gles_bind_texture_2d(uint32_t texture_id, uint32_t texture_
 #endif
 }
 
+
+sjhe_egl_status sjhe_gles_get_uniform_location(uint32_t id,const char* name,int32_t* out){if(!id||!name||name[0]==0||!out)return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+return SJHE_EGL_UNSUPPORTED;
+#else
+std::lock_guard<std::mutex> lock(g_mutex);if(!g_frame_open||eglGetCurrentContext()!=g_context)return SJHE_EGL_INVALID_STATE;if(!g_programs.count(id))return SJHE_EGL_INVALID_ARGUMENT;GLint loc=glGetUniformLocation(id,name);if(loc<0)return SJHE_EGL_INVALID_ARGUMENT;*out=static_cast<int32_t>(loc);return glGetError()==GL_NO_ERROR?SJHE_EGL_OK:SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+sjhe_egl_status sjhe_gles_set_uniform_int(int32_t loc,int32_t value){if(loc<0)return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+(void)value;return SJHE_EGL_UNSUPPORTED;
+#else
+std::lock_guard<std::mutex> lock(g_mutex);GLint p=0;glGetIntegerv(GL_CURRENT_PROGRAM,&p);if(!g_frame_open||eglGetCurrentContext()!=g_context||p==0||!g_programs.count(static_cast<uint32_t>(p)))return SJHE_EGL_INVALID_STATE;glUniform1i(loc,value);return glGetError()==GL_NO_ERROR?SJHE_EGL_OK:SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+sjhe_egl_status sjhe_gles_set_uniform_float(int32_t loc,float value){if(loc<0||!std::isfinite(value))return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+return SJHE_EGL_UNSUPPORTED;
+#else
+std::lock_guard<std::mutex> lock(g_mutex);GLint p=0;glGetIntegerv(GL_CURRENT_PROGRAM,&p);if(!g_frame_open||eglGetCurrentContext()!=g_context||p==0||!g_programs.count(static_cast<uint32_t>(p)))return SJHE_EGL_INVALID_STATE;glUniform1f(loc,value);return glGetError()==GL_NO_ERROR?SJHE_EGL_OK:SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+sjhe_egl_status sjhe_gles_set_uniform_vec(int32_t loc,uint32_t n,const float* v){if(loc<0||n<2u||n>4u||!v)return SJHE_EGL_INVALID_ARGUMENT;for(uint32_t i=0;i<n;++i)if(!std::isfinite(v[i]))return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+return SJHE_EGL_UNSUPPORTED;
+#else
+std::lock_guard<std::mutex> lock(g_mutex);GLint p=0;glGetIntegerv(GL_CURRENT_PROGRAM,&p);if(!g_frame_open||eglGetCurrentContext()!=g_context||p==0||!g_programs.count(static_cast<uint32_t>(p)))return SJHE_EGL_INVALID_STATE;if(n==2u)glUniform2fv(loc,1,v);else if(n==3u)glUniform3fv(loc,1,v);else glUniform4fv(loc,1,v);return glGetError()==GL_NO_ERROR?SJHE_EGL_OK:SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+sjhe_egl_status sjhe_gles_set_uniform_mat4(int32_t loc,const float* v,uint32_t count){if(loc<0||!v||count!=1u)return SJHE_EGL_INVALID_ARGUMENT;for(uint32_t i=0;i<16u;++i)if(!std::isfinite(v[i]))return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+return SJHE_EGL_UNSUPPORTED;
+#else
+std::lock_guard<std::mutex> lock(g_mutex);GLint p=0;glGetIntegerv(GL_CURRENT_PROGRAM,&p);if(!g_frame_open||eglGetCurrentContext()!=g_context||p==0||!g_programs.count(static_cast<uint32_t>(p)))return SJHE_EGL_INVALID_STATE;glUniformMatrix4fv(loc,1,GL_FALSE,v);return glGetError()==GL_NO_ERROR?SJHE_EGL_OK:SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+sjhe_egl_status sjhe_gles_bind_material(uint32_t id,int32_t color_loc,int32_t sampler_loc,const float* rgba,uint32_t texture,uint32_t unit){if(!id||color_loc< -1||sampler_loc< -1||!rgba)return SJHE_EGL_INVALID_ARGUMENT;for(uint32_t i=0;i<4u;++i)if(!std::isfinite(rgba[i]))return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+(void)texture;(void)unit;return SJHE_EGL_UNSUPPORTED;
+#else
+std::lock_guard<std::mutex> lock(g_mutex);GLint p=0,units=0;glGetIntegerv(GL_CURRENT_PROGRAM,&p);glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS,&units);if(!g_frame_open||eglGetCurrentContext()!=g_context||static_cast<uint32_t>(p)!=id)return SJHE_EGL_INVALID_STATE;if(!g_programs.count(id)||unit>=static_cast<uint32_t>(units)||(texture&&!g_textures.count(texture)))return SJHE_EGL_INVALID_ARGUMENT;if(color_loc>=0)glUniform4fv(color_loc,1,rgba);if(sampler_loc>=0){glActiveTexture(GL_TEXTURE0+unit);glBindTexture(GL_TEXTURE_2D,texture);glUniform1i(sampler_loc,static_cast<GLint>(unit));}return glGetError()==GL_NO_ERROR?SJHE_EGL_OK:SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
 sjhe_egl_status sjhe_egl_get_info(sjhe_egl_info* info) {
     if (info == nullptr || info->struct_size < sizeof(sjhe_egl_info))
         return SJHE_EGL_INVALID_ARGUMENT;
