@@ -227,6 +227,11 @@ public final class SJHEResourceInstallationManager {
 
     static void mergeWithoutOverwrite(File source, File destination,
                                               Set<File> created) throws IOException {
+        if (source == null || destination == null
+                || !destination.isDirectory()
+                || !destination.getCanonicalPath().equals(destination.getAbsolutePath())) {
+            throw new IOException("Horizon resource destination is invalid or uses a symbolic link.");
+        }
         File[] children = source.listFiles();
         if (children == null) throw new IOException("Cannot read staged Horizon resources.");
         for (File child : children) {
