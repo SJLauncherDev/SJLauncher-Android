@@ -47,6 +47,27 @@ set_target_properties(sjhe_renderer PROPERTIES
 )
 
 # --------------------------------------------------
+# SJ Horizon Engine - Android Native Host
+# The host coordinates the core lifecycle. JNI entry points are intentionally
+# deferred until the Java-side host contract is added and validated.
+# --------------------------------------------------
+add_library(sjhe_host SHARED sjhe/host/src/sjhe_host.cpp)
+target_include_directories(sjhe_host PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/host/include
+)
+target_include_directories(sjhe_host PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/core/include
+)
+target_compile_features(sjhe_host PRIVATE cxx_std_17)
+target_compile_options(sjhe_host PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(sjhe_host PRIVATE sjhe_core)
+set_target_properties(sjhe_host PROPERTIES
+    OUTPUT_NAME "sjhe_host"
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+)
+
+# --------------------------------------------------
 # GLFW Android Surface backend + SJExec EGL/Vulkan provider.
 # GLFW remains a pinned upstream submodule; SJExec is ported in-tree.
 # --------------------------------------------------
