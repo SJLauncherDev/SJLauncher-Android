@@ -216,6 +216,7 @@ sjhe_egl_status sjhe_gles_create_shader(
             || source_length > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
         return SJHE_EGL_INVALID_ARGUMENT;
 #if !defined(__ANDROID__)
+    (void) shader_type;
     return SJHE_EGL_UNSUPPORTED;
 #else
     std::lock_guard<std::mutex> lock(g_mutex);
@@ -276,6 +277,7 @@ sjhe_egl_status sjhe_gles_create_buffer(
             || size_bytes > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
         return SJHE_EGL_INVALID_ARGUMENT;
 #if !defined(__ANDROID__)
+    (void) target; (void) usage;
     return SJHE_EGL_UNSUPPORTED;
 #else
     std::lock_guard<std::mutex> lock(g_mutex);
@@ -305,11 +307,12 @@ sjhe_egl_status sjhe_gles_create_texture_rgba(
         uint32_t width, uint32_t height, const void* rgba_pixels, uint32_t* texture_id) {
     if (width == 0u || height == 0u || texture_id == nullptr
             || width > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())
-            || height > static_cast<uint32_t>(std::numeric_limits<GLsizei>::max())
+            || height > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())
             || static_cast<uint64_t>(width) * height
                     > static_cast<uint64_t>(std::numeric_limits<GLsizei>::max()) / 4u)
         return SJHE_EGL_INVALID_ARGUMENT;
 #if !defined(__ANDROID__)
+    (void) rgba_pixels;
     return SJHE_EGL_UNSUPPORTED;
 #else
     std::lock_guard<std::mutex> lock(g_mutex);
@@ -340,6 +343,7 @@ sjhe_egl_status sjhe_gles_create_texture_rgba(
 sjhe_egl_status sjhe_gles_delete_resource(uint32_t resource_type, uint32_t resource_id) {
     if (resource_id == 0u) return SJHE_EGL_INVALID_ARGUMENT;
 #if !defined(__ANDROID__)
+    (void) resource_type;
     return SJHE_EGL_UNSUPPORTED;
 #else
     std::lock_guard<std::mutex> lock(g_mutex);
@@ -489,7 +493,7 @@ sjhe_egl_status sjhe_gles_draw_elements(
         uint32_t mode, uint32_t index_count, uint32_t index_type, uintptr_t index_offset) {
     if (!sjhe_valid_draw_mode(mode) || index_count == 0u
             || index_count > static_cast<uint32_t>(std::numeric_limits<GLsizei>::max())
-            || (index_type != GL_UNSIGNED_BYTE && index_type != GL_UNSIGNED_SHORT))
+            || (index_type != 0x1401u && index_type != 0x1403u))
         return SJHE_EGL_INVALID_ARGUMENT;
 #if !defined(__ANDROID__)
     (void) index_offset;
@@ -501,7 +505,7 @@ sjhe_egl_status sjhe_gles_draw_elements(
     glGetIntegerv(GL_CURRENT_PROGRAM, &program);
     glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &element_buffer);
     const auto index_buffer = g_buffers.find(static_cast<uint32_t>(element_buffer));
-    const uint32_t index_bytes = index_type == GL_UNSIGNED_BYTE ? 1u : 2u;
+    const uint32_t index_bytes = index_type == 0x1401u ? 1u : 2u;
     if (program == 0 || g_programs.count(static_cast<uint32_t>(program)) == 0u
             || element_buffer == 0 || index_buffer == g_buffers.end()
             || index_offset > index_buffer->second
