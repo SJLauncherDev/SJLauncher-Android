@@ -1,9 +1,12 @@
 package com.eka.sjlauncher;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -15,16 +18,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.UUID;
 
-/**
- * Creates an isolated SJ Horizon Engine instance directory and metadata.
- * Creating an instance does not imply that the native game runtime is ready.
- */
 public final class HorizonCreateInstanceActivity extends Activity {
 
     private EditText nameInput;
-    private EditText versionInput;
+    private Spinner versionSpinner;
     private TextView statusText;
     private Button createButton;
+    private Button addAccountButton;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -32,19 +32,45 @@ public final class HorizonCreateInstanceActivity extends Activity {
         setContentView(R.layout.activity_horizon_create_instance);
 
         nameInput = findViewById(R.id.horizonInstanceName);
-        versionInput = findViewById(R.id.horizonMinecraftVersion);
+        versionSpinner = findViewById(R.id.horizonMinecraftVersion);
         statusText = findViewById(R.id.horizonInstanceStatus);
         createButton = findViewById(R.id.horizonCreateButton);
+        addAccountButton = findViewById(R.id.btnAddAccount);
 
-        findViewById(R.id.horizonBackButton).setOnClickListener(v -> finish());
+        AccountDisplayHelper.bind(addAccountButton, this);
+        addAccountButton.setOnClickListener(v ->
+                startActivity(new Intent(this, AddAccountActivity.class)));
+
+        findViewById(R.id.btnHorizonHome).setOnClickListener(v -> finish());
+
+        String[] versions = {
+                "Horizon 26.3",
+                "Horizon 26.4",
+                "Horizon 26.4.1"
+        };
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this, R.layout.sj_spinner_item, android.R.id.text1, versions);
+        adapter.setDropDownViewResource(R.layout.sj_spinner_dropdown_item);
+        versionSpinner.setAdapter(adapter);
+        versionSpinner.setSelection(0);
+
         createButton.setOnClickListener(v -> createInstance());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (addAccountButton != null) {
+            AccountDisplayHelper.bind(addAccountButton, this);
+        }
     }
 
     private void createInstance() {
         String name = nameInput.getText() == null
                 ? "" : nameInput.getText().toString().trim();
-        String version = versionInput.getText() == null
-                ? "" : versionInput.getText().toString().trim();
+        String selectedVersion = versionSpinner.getSelectedItem() == null
+                ? "" : versionSpinner.getSelectedItem().toString();
+        String version = selectedVersion.replaceFirst("^Horizon\\s+", "");
 
         if (name.isEmpty()) {
             nameInput.setError("Enter an instance name");
@@ -54,8 +80,8 @@ public final class HorizonCreateInstanceActivity extends Activity {
             nameInput.setError("Use 48 characters or fewer");
             return;
         }
-        if (!version.matches("[0-9]+\\.[0-9]+(?:\\.[0-9]+)?")) {
-            versionInput.setError("Enter a version such as 26.3");
+        if (!version.matches("26\\.3|26\\.4|26\\.4\\.1")) {
+            statusText.setText("Select a supported Horizon version.");
             return;
         }
 
@@ -101,8 +127,7 @@ public final class HorizonCreateInstanceActivity extends Activity {
             statusText.setText(
                     "Instance created. Native launch is currently disabled " +
                     "until the Horizon runtime and profile are validated.");
-            Toast.makeText(this,
-                    "Horizon instance created: " + name,
+            Toast.makeText(this, "Horizon instance created: " + name,
                     Toast.LENGTH_LONG).show();
             finish();
         } catch (Exception error) {
