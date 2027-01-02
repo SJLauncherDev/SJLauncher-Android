@@ -1,9 +1,7 @@
 package com.eka.sjlauncher.engine.sjhe;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-import org.json.JSONTokener;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -12,26 +10,16 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 
 /**
- * Structural validation for the two required Horizon resource JSON documents.
- *
- * The exact upstream schema is intentionally not guessed here. This validator
- * verifies safe file placement, bounded size, complete JSON syntax and an
- * object/array root; version-specific semantic validation can be added once
- * the resource format is documented.
+ * Structural validation for the required Horizon resource JSON documents.
+ * This does not claim version-specific semantic schema compatibility.
  */
 public final class SJHEResourceSchemaValidator {
     private static final long MAX_JSON_BYTES = 8L * 1024L * 1024L;
 
     public enum Status {
-        VALID,
-        RESOURCE_DIRECTORY_MISSING,
-        INVALID_RESOURCE_DIRECTORY,
-        REQUIRED_FILE_MISSING,
-        INVALID_FILE_PATH,
-        EMPTY_FILE,
-        FILE_TOO_LARGE,
-        INVALID_JSON,
-        UNSUPPORTED_JSON_ROOT
+        VALID, RESOURCE_DIRECTORY_MISSING, INVALID_RESOURCE_DIRECTORY,
+        REQUIRED_FILE_MISSING, INVALID_FILE_PATH, EMPTY_FILE,
+        FILE_TOO_LARGE, INVALID_JSON, UNSUPPORTED_JSON_ROOT
     }
 
     public static final class Result {
@@ -44,7 +32,6 @@ public final class SJHEResourceSchemaValidator {
             this.fileName = fileName;
             this.detail = detail;
         }
-
         public Status getStatus() { return status; }
         public String getFileName() { return fileName; }
         public String getDetail() { return detail; }
@@ -64,12 +51,10 @@ public final class SJHEResourceSchemaValidator {
                 return result(Status.INVALID_RESOURCE_DIRECTORY, null,
                         "Resource directory is not a canonical directory.");
             }
-
             for (String name : new String[]{"attributes.json", "registries.json"}) {
                 File file = new File(root, name);
                 if (!file.exists() || !file.isFile()) {
-                    return result(Status.REQUIRED_FILE_MISSING, name,
-                            name + " is missing.");
+                    return result(Status.REQUIRED_FILE_MISSING, name, name + " is missing.");
                 }
                 if (!file.getCanonicalFile().getParentFile().equals(root)) {
                     return result(Status.INVALID_FILE_PATH, name,
@@ -110,19 +95,13 @@ public final class SJHEResourceSchemaValidator {
                     json.append(buffer, 0, read);
                 }
             }
-
-            JSONTokener tokener = new JSONTokener(json.toString());
-            Object value = tokener.nextValue();
-            if (tokener.nextClean() != 0) {
-                return result(Status.INVALID_JSON, name,
-                        name + " contains trailing data after the JSON document.");
-            }
-            if (!(value instanceof JSONObject) && !(value instanceof JSONArray)) {
+            JsonElement value = JsonParser.parseString(json.toString());
+            if (value == null || (!value.isJsonObject() && !value.isJsonArray())) {
                 return result(Status.UNSUPPORTED_JSON_ROOT, name,
                         name + " must contain a JSON object or array at its root.");
             }
             return result(Status.VALID, name, "Valid JSON.");
-        } catch (IOException | JSONException error) {
+        } catch (RuntimeException | IOException error) {
             return result(Status.INVALID_JSON, name,
                     error.getMessage() == null ? "Invalid JSON document." : error.getMessage());
         }
