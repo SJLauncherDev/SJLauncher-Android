@@ -4,6 +4,7 @@
 
 #if defined(__ANDROID__)
 #include <EGL/egl.h>
+#include <EGL/eglext.h>
 #include <android/native_window.h>
 #endif
 
@@ -40,7 +41,7 @@ sjhe_egl_status sjhe_egl_create(uintptr_t borrowed_window, uint32_t gles_major) 
         return SJHE_EGL_INITIALIZATION_FAILED;
     }
 
-    const EGLint renderable = gles_major == 3u ? EGL_OPENGL_ES3_BIT : EGL_OPENGL_ES2_BIT;
+    const EGLint renderable = gles_major == 3u ? EGL_OPENGL_ES3_BIT_KHR : EGL_OPENGL_ES2_BIT;
     const EGLint attributes[] = {
         EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
         EGL_RENDERABLE_TYPE, renderable,
