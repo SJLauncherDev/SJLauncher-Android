@@ -21,6 +21,21 @@ public final class SJHE_26_3_Adapter
         return SJHEStarlingNativeBridge.isAvailable();
     }
 
+    /** True only when the native JNI metadata matches the pinned 26.3 source. */
+    public boolean isStarlingMetadataValid() {
+        return SJHEStarlingNativeBridge.isMetadataValid();
+    }
+
+    /** Returns the verified native protocol version, or -1 when unavailable. */
+    public int getStarlingProtocolVersion() {
+        return SJHEStarlingNativeBridge.getProtocolVersion();
+    }
+
+    /** Returns the verified native data version, or -1 when unavailable. */
+    public int getStarlingDataVersion() {
+        return SJHEStarlingNativeBridge.getDataVersion();
+    }
+
     /** Diagnostic status; this does not imply gameplay protocol support. */
     public String getStarlingNativeBridgeStatus() {
         return SJHEStarlingNativeBridge.getStatus();
