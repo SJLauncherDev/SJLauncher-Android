@@ -20,7 +20,7 @@ import android.net.ConnectivityManager;
 import android.net.LinkProperties;
 import android.net.Network;
 import android.net.Uri;
-import com.eka.sjlauncher.HorizonGameActivity;
+import com.eka.sjlauncher.engine.sjhe.host.SJHELaunchContract;
 import com.eka.sjlauncher.R;
 import android.os.Build;
 import android.os.Bundle;
@@ -101,18 +101,18 @@ public class StarlingActivity extends NativeActivity {
         }
 
         setNativeEnvironment("IRONBRIDGE_HORIZON_HOME",
-                intent.getStringExtra(HorizonGameActivity.EXTRA_ENGINE_HOME));
+                intent.getStringExtra(SJHELaunchContract.EXTRA_ENGINE_HOME));
         setNativeEnvironment("IRONBRIDGE_HORIZON_GAME_DIR",
-                intent.getStringExtra(HorizonGameActivity.EXTRA_GAME_DIR));
+                intent.getStringExtra(SJHELaunchContract.EXTRA_GAME_DIR));
 
-        String sessionFile = intent.getStringExtra(HorizonGameActivity.EXTRA_SESSION_FILE);
+        String sessionFile = intent.getStringExtra(SJHELaunchContract.EXTRA_SESSION_FILE);
         setNativeEnvironment("IRONBRIDGE_HORIZON_SESSION", sessionFile);
         setNativeEnvironment("HORIZON_SESSION_FILE", sessionFile);
 
         setNativeEnvironment("IRONBRIDGE_HORIZON_RENDERER",
-                intent.getStringExtra(HorizonGameActivity.EXTRA_RENDERER));
+                intent.getStringExtra(SJHELaunchContract.EXTRA_RENDERER));
         setNativeEnvironment("HORIZON_PLAYER_NAME",
-                intent.getStringExtra(HorizonGameActivity.EXTRA_PLAYER_NAME));
+                intent.getStringExtra(SJHELaunchContract.EXTRA_PLAYER_NAME));
 
         android.util.Log.i("SJHorizon", "SJ Launcher environment configured");
     }
@@ -244,7 +244,7 @@ public class StarlingActivity extends NativeActivity {
         Intent launchIntent = getIntent();
         String gameDirectory = launchIntent == null
                 ? null
-                : launchIntent.getStringExtra(HorizonGameActivity.EXTRA_GAME_DIR);
+                : launchIntent.getStringExtra(SJHELaunchContract.EXTRA_GAME_DIR);
         onStorage(gameDirectory != null ? gameDirectory : sharedFolder(this));
         super.onCreate(savedInstanceState);
         // Made here, on the UI thread: the game reads and writes it from its own.
