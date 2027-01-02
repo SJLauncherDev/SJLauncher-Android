@@ -112,7 +112,13 @@ void test_platform() {
     CHECK(sjhe_platform_initialize(&info) == SJHE_PLATFORM_STATUS_OK);
     CHECK(sjhe_platform_attach_window(static_cast<uintptr_t>(1)) == SJHE_PLATFORM_STATUS_OK);
     CHECK(sjhe_platform_get_state() == SJHE_PLATFORM_STATE_SURFACE_ATTACHED);
+    CHECK(sjhe_platform_update_surface_size(0, 720) == SJHE_PLATFORM_STATUS_INVALID_ARGUMENT);
+    CHECK(sjhe_platform_update_surface_size(1280, 720) == SJHE_PLATFORM_STATUS_OK);
+    uint32_t surface_width = 0, surface_height = 0;
+    CHECK(sjhe_platform_get_surface_size(&surface_width, &surface_height) == SJHE_PLATFORM_STATUS_OK);
+    CHECK(surface_width == 1280 && surface_height == 720);
     CHECK(sjhe_platform_detach_window() == SJHE_PLATFORM_STATUS_OK);
+    CHECK(sjhe_platform_get_surface_size(&surface_width, &surface_height) == SJHE_PLATFORM_STATUS_INVALID_STATE);
     CHECK(sjhe_platform_update_info(&info) == SJHE_PLATFORM_STATUS_OK);
     CHECK(sjhe_platform_shutdown() == SJHE_PLATFORM_STATUS_OK);
     CHECK(sjhe_platform_attach_window(static_cast<uintptr_t>(1)) == SJHE_PLATFORM_STATUS_INVALID_STATE);
