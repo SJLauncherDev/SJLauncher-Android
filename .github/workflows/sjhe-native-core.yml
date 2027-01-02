@@ -21,6 +21,8 @@ on:
       - "app/src/main/jni/sjhe/compat/**"
       - "app/src/main/jni/sjexec/**"
       - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/host/SJHEHost.java"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/SJHELibraryLoader.java"
+      - "app/src/androidTest/java/com/eka/sjlauncher/engine/sjhe/host/SJHEHostInstrumentedTest.java"
       - "app/proguard-rules.pro"
       - ".github/workflows/sjhe-native-core.yml"
   pull_request:
