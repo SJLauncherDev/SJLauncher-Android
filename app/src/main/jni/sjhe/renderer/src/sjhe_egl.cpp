@@ -386,6 +386,142 @@ sjhe_egl_status sjhe_gles_release_all_resources(void) {
 #endif
 }
 
+namespace {
+bool sjhe_valid_draw_mode(uint32_t mode) {
+    return mode == GL_POINTS || mode == GL_LINES || mode == GL_LINE_STRIP
+            || mode == GL_LINE_LOOP || mode == GL_TRIANGLES
+            || mode == GL_TRIANGLE_STRIP || mode == GL_TRIANGLE_FAN;
+}
+bool sjhe_valid_vertex_type(uint32_t type) {
+    return type == GL_BYTE || type == GL_UNSIGNED_BYTE || type == GL_SHORT
+            || type == GL_UNSIGNED_SHORT || type == GL_FLOAT;
+}
+}
+
+sjhe_egl_status sjhe_gles_use_program(uint32_t program_id) {
+    if (program_id == 0u) return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_frame_open || eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
+    if (g_programs.count(program_id) == 0u) return SJHE_EGL_INVALID_ARGUMENT;
+    glUseProgram(program_id);
+    return glGetError() == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_bind_array_buffer(uint32_t buffer_id) {
+#if !defined(__ANDROID__)
+    (void) buffer_id;
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_frame_open || eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
+    if (buffer_id != 0u && g_buffers.count(buffer_id) == 0u) return SJHE_EGL_INVALID_ARGUMENT;
+    glBindBuffer(GL_ARRAY_BUFFER, buffer_id);
+    return glGetError() == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_bind_element_buffer(uint32_t buffer_id) {
+#if !defined(__ANDROID__)
+    (void) buffer_id;
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_frame_open || eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
+    if (buffer_id != 0u && g_buffers.count(buffer_id) == 0u) return SJHE_EGL_INVALID_ARGUMENT;
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffer_id);
+    return glGetError() == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_set_vertex_attribute(
+        uint32_t location, uint32_t components, uint32_t data_type,
+        uint32_t normalized, uint32_t stride_bytes, uintptr_t offset_bytes) {
+    if (components < 1u || components > 4u || !sjhe_valid_vertex_type(data_type)
+            || normalized > 1u || stride_bytes > 255u) return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    (void) location; (void) offset_bytes;
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_frame_open || eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
+    GLint bound = 0;
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &bound);
+    if (bound == 0 || g_buffers.count(static_cast<uint32_t>(bound)) == 0u)
+        return SJHE_EGL_INVALID_STATE;
+    glVertexAttribPointer(location, static_cast<GLint>(components), data_type,
+            normalized ? GL_TRUE : GL_FALSE, static_cast<GLsizei>(stride_bytes),
+            reinterpret_cast<const void*>(offset_bytes));
+    glEnableVertexAttribArray(location);
+    return glGetError() == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_draw_arrays(
+        uint32_t mode, int32_t first_vertex, uint32_t vertex_count) {
+    if (!sjhe_valid_draw_mode(mode) || first_vertex < 0 || vertex_count == 0u
+            || vertex_count > static_cast<uint32_t>(std::numeric_limits<GLsizei>::max()))
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_frame_open || eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
+    GLint program = 0;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+    if (program == 0 || g_programs.count(static_cast<uint32_t>(program)) == 0u)
+        return SJHE_EGL_INVALID_STATE;
+    glDrawArrays(mode, first_vertex, static_cast<GLsizei>(vertex_count));
+    return glGetError() == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_draw_elements(
+        uint32_t mode, uint32_t index_count, uint32_t index_type, uintptr_t index_offset) {
+    if (!sjhe_valid_draw_mode(mode) || index_count == 0u
+            || index_count > static_cast<uint32_t>(std::numeric_limits<GLsizei>::max())
+            || (index_type != GL_UNSIGNED_BYTE && index_type != GL_UNSIGNED_SHORT))
+        return SJHE_EGL_INVALID_ARGUMENT;
+#if !defined(__ANDROID__)
+    (void) index_offset;
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_frame_open || eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
+    GLint program = 0, element_buffer = 0;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+    glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &element_buffer);
+    if (program == 0 || g_programs.count(static_cast<uint32_t>(program)) == 0u
+            || element_buffer == 0
+            || g_buffers.count(static_cast<uint32_t>(element_buffer)) == 0u)
+        return SJHE_EGL_INVALID_STATE;
+    glDrawElements(mode, static_cast<GLsizei>(index_count), index_type,
+            reinterpret_cast<const void*>(index_offset));
+    return glGetError() == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
+sjhe_egl_status sjhe_gles_bind_texture_2d(uint32_t texture_id, uint32_t texture_unit) {
+#if !defined(__ANDROID__)
+    (void) texture_id; (void) texture_unit;
+    return SJHE_EGL_UNSUPPORTED;
+#else
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_frame_open || eglGetCurrentContext() != g_context) return SJHE_EGL_INVALID_STATE;
+    GLint units = 0;
+    glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &units);
+    if (texture_unit >= static_cast<uint32_t>(units)) return SJHE_EGL_INVALID_ARGUMENT;
+    if (texture_id != 0u && g_textures.count(texture_id) == 0u)
+        return SJHE_EGL_INVALID_ARGUMENT;
+    glActiveTexture(GL_TEXTURE0 + texture_unit);
+    glBindTexture(GL_TEXTURE_2D, texture_id);
+    return glGetError() == GL_NO_ERROR ? SJHE_EGL_OK : SJHE_EGL_INITIALIZATION_FAILED;
+#endif
+}
+
 sjhe_egl_status sjhe_egl_get_info(sjhe_egl_info* info) {
     if (info == nullptr || info->struct_size < sizeof(sjhe_egl_info))
         return SJHE_EGL_INVALID_ARGUMENT;
