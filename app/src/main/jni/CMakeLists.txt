@@ -27,6 +27,9 @@ add_library(sjhe_renderer SHARED
     sjhe/renderer/src/sjhe_lighting.cpp
     sjhe/renderer/src/sjhe_shader_pipeline.cpp
     sjhe/renderer/src/sjhe_render_queue.cpp
+    sjhe/renderer/src/sjhe_render_executor.cpp
+    sjhe/renderer/src/sjhe_frustum.cpp
+    sjhe/renderer/src/sjhe_chunk_renderer.cpp
 )
 target_include_directories(sjhe_renderer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/renderer/include)
 target_compile_features(sjhe_renderer PRIVATE cxx_std_17)
