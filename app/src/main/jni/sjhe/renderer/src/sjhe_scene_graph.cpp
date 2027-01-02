@@ -33,7 +33,9 @@ sjhe_scene_graph_status sjhe_scene_graph_set_local(sjhe_scene_node_id id,const s
     float m[16]; if(!local||sjhe_scene_object_build_model(local,m)!=SJHE_TRANSFORM_OK)
         return SJHE_SCENE_GRAPH_INVALID_ARGUMENT;
     std::lock_guard<std::mutex> lock(graph_mutex); Node* n=find_node(id);
-    if(!n)return SJHE_SCENE_GRAPH_NOT_FOUND;n->local=*local;return SJHE_SCENE_GRAPH_OK;
+    if(!n) return SJHE_SCENE_GRAPH_NOT_FOUND;
+    n->local=*local;
+    return SJHE_SCENE_GRAPH_OK;
 }
 sjhe_scene_graph_status sjhe_scene_graph_set_parent(sjhe_scene_node_id id,sjhe_scene_node_id parent) {
     std::lock_guard<std::mutex> lock(graph_mutex);Node* n=find_node(id);
