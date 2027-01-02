@@ -113,3 +113,12 @@ target_include_directories(sjhe_greedy_meshing_tests PRIVATE "${SJHE_ROOT}/sjhe/
 target_compile_features(sjhe_greedy_meshing_tests PRIVATE cxx_std_17)
 target_compile_options(sjhe_greedy_meshing_tests PRIVATE -Wall -Wextra -Werror)
 add_test(NAME sjhe_greedy_meshing_tests COMMAND sjhe_greedy_meshing_tests)
+
+add_executable(sjhe_chunk_mesh_rebuild_scheduler_tests
+    sjhe_chunk_mesh_rebuild_scheduler_tests.cpp
+    "${SJHE_ROOT}/sjhe/renderer/src/sjhe_chunk_mesh_rebuild_scheduler.cpp"
+)
+target_include_directories(sjhe_chunk_mesh_rebuild_scheduler_tests PRIVATE "${SJHE_ROOT}/sjhe/renderer/include")
+target_compile_features(sjhe_chunk_mesh_rebuild_scheduler_tests PRIVATE cxx_std_17)
+target_compile_options(sjhe_chunk_mesh_rebuild_scheduler_tests PRIVATE -Wall -Wextra -Werror)
+add_test(NAME sjhe_chunk_mesh_rebuild_scheduler_tests COMMAND sjhe_chunk_mesh_rebuild_scheduler_tests)
