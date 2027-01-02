@@ -33,6 +33,32 @@ pub extern "C" fn sjhe_starling_game_version() -> *const c_char {
     GAME_VERSION_C.as_ptr().cast()
 }
 
+// JNI metadata entry points used by SJHEStarlingNativeBridge. Keep these
+// dependency-free: the functions only forward the stable C ABI values.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeAbiVersion(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+) -> i32 {
+    sjhe_starling_bridge_abi_version() as i32
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeProtocolVersion(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+) -> i32 {
+    sjhe_starling_protocol_version()
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_eka_sjlauncher_engine_sjhe_SJHEStarlingNativeBridge_nativeDataVersion(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+) -> i32 {
+    sjhe_starling_data_version()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
