@@ -12,6 +12,12 @@ on:
       - "app/src/main/jni/sjhe/platform/**"
       - "app/src/main/jni/sjhe/exec/**"
       - "app/src/main/jni/sjhe/resource/**"
+      - "app/src/main/jni/sjhe/compat/**"
+      - "app/src/main/jni/sjhe/runtime/**"
+      - "app/src/main/jni/sjhe/platform/**"
+      - "app/src/main/jni/sjhe/exec/**"
+      - "app/src/main/jni/sjhe/resource/**"
+      - "app/src/main/jni/sjhe/compat/**"
       - "app/src/main/jni/sjexec/**"
       - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/host/SJHEHost.java"
       - "app/proguard-rules.pro"
@@ -71,7 +77,7 @@ jobs:
           SJHE_ABI: ${{ matrix.abi }}
         run: |
           set -euo pipefail
-          cmake --build "build/sjhe-core/${SJHE_ABI}" --target sjhe_core sjhe_renderer sjhe_host sjhe_runtime sjhe_platform sjhe_exec sjhe_resource --parallel 2
+          cmake --build "build/sjhe-core/${SJHE_ABI}" --target sjhe_core sjhe_renderer sjhe_host sjhe_runtime sjhe_platform sjhe_exec sjhe_resource sjhe_compat --parallel 2
           install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_core.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_core.so"
           install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_renderer.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_renderer.so"
           install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_host.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_host.so"
@@ -79,6 +85,7 @@ jobs:
           install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_platform.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_platform.so"
           install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_exec.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_exec.so"
           install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_resource.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_resource.so"
+          install -D "build/sjhe-core/${SJHE_ABI}/libsjhe_compat.so" "build/sjhe-core/output/${SJHE_ABI}/libsjhe_compat.so"
 
       - name: Audit ELF architecture, SONAME, exports, and dependencies
         env:
@@ -120,13 +127,18 @@ jobs:
           "$readelf" -h "$resource" > "build/sjhe-core/output/$abi/resource-elf-header.txt"
           "$readelf" -d "$resource" > "build/sjhe-core/output/$abi/resource-dynamic.txt"
           "$nm" -D --defined-only "$resource" > "build/sjhe-core/output/$abi/resource-exports.txt"
+          compat="build/sjhe-core/output/$abi/libsjhe_compat.so"
+          test -s "$compat"
+          "$readelf" -h "$compat" > "build/sjhe-core/output/$abi/compat-elf-header.txt"
+          "$readelf" -d "$compat" > "build/sjhe-core/output/$abi/compat-dynamic.txt"
+          "$nm" -D --defined-only "$compat" > "build/sjhe-core/output/$abi/compat-exports.txt"
           renderer="build/sjhe-core/output/$abi/libsjhe_renderer.so"
           test -s "$renderer"
           "$readelf" -h "$renderer" > "build/sjhe-core/output/$abi/renderer-elf-header.txt"
           "$readelf" -d "$renderer" > "build/sjhe-core/output/$abi/renderer-dynamic.txt"
           "$nm" -D --defined-only "$renderer" > "build/sjhe-core/output/$abi/renderer-exports.txt"
 
-          for module in host renderer runtime platform exec resource; do
+          for module in host renderer runtime platform exec resource compat; do
             header="build/sjhe-core/output/$abi/${module}-elf-header.txt"
             case "$abi" in
               arm64-v8a)
@@ -174,6 +186,10 @@ jobs:
           grep -F 'Library soname: [libsjhe_platform.so]' "build/sjhe-core/output/$abi/platform-dynamic.txt"
           grep -F 'Library soname: [libsjhe_exec.so]' "build/sjhe-core/output/$abi/exec-dynamic.txt"
           grep -F 'Library soname: [libsjhe_resource.so]' "build/sjhe-core/output/$abi/resource-dynamic.txt"
+          grep -F 'Library soname: [libsjhe_compat.so]' "build/sjhe-core/output/$abi/compat-dynamic.txt"
+          for symbol in sjhe_compat_get_abi_version sjhe_compat_resolve sjhe_compat_profile_count sjhe_compat_status_string; do
+            grep -F "$symbol" "build/sjhe-core/output/$abi/compat-exports.txt"
+          done
           for symbol in sjhe_resource_get_abi_version sjhe_resource_validate_id sjhe_resource_validate_relative_path sjhe_resource_validate_descriptor sjhe_resource_register sjhe_resource_get sjhe_resource_remove sjhe_resource_registry_count sjhe_resource_registry_clear sjhe_resource_status_string; do
             grep -F "$symbol" "build/sjhe-core/output/$abi/resource-exports.txt"
           done
