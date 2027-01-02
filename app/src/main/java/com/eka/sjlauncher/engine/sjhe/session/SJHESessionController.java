@@ -7,7 +7,7 @@ import com.eka.sjlauncher.engine.sjhe.core.SJHESessionState;
 
 /**
  * Serializes one game session and guarantees that only one backend owns it.
- * Callers should invoke methods from a single lifecycle executor.
+ * Callers must invoke methods from one lifecycle executor.
  */
 public final class SJHESessionController {
     private final SJHEBackend javaBackend;
@@ -22,6 +22,7 @@ public final class SJHESessionController {
     }
 
     public synchronized SJHESessionState getState() { return state; }
+
     public synchronized String getActiveBackendId() {
         return activeBackend == null ? null : activeBackend.getId();
     }
@@ -37,22 +38,39 @@ public final class SJHESessionController {
             selected.start(request);
             transition(SJHESessionState.RUNNING);
         } catch (RuntimeException failure) {
-            activeBackend = null;
+            // Startup may have allocated native/window resources before throwing.
+            // Keep ownership so stop() can retry cleanup; never start another backend here.
             transition(SJHESessionState.FAILED);
+            try {
+                selected.stop();
+                activeBackend = null;
+            } catch (RuntimeException cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
             throw failure;
         }
     }
 
     public synchronized void pause() {
         requireActive(SJHESessionState.RUNNING);
-        activeBackend.pause();
-        transition(SJHESessionState.PAUSED);
+        try {
+            activeBackend.pause();
+            transition(SJHESessionState.PAUSED);
+        } catch (RuntimeException failure) {
+            transition(SJHESessionState.FAILED);
+            throw failure;
+        }
     }
 
     public synchronized void resume() {
         requireActive(SJHESessionState.PAUSED);
-        activeBackend.resume();
-        transition(SJHESessionState.RUNNING);
+        try {
+            activeBackend.resume();
+            transition(SJHESessionState.RUNNING);
+        } catch (RuntimeException failure) {
+            transition(SJHESessionState.FAILED);
+            throw failure;
+        }
     }
 
     public synchronized void stop() {
@@ -61,15 +79,23 @@ public final class SJHESessionController {
             transition(SJHESessionState.STOPPED);
             return;
         }
-        if (state == SJHESessionState.FAILED) return;
-        if (state != SJHESessionState.STOPPING) transition(SJHESessionState.STOPPING);
+
+        // FAILED is terminal, but resource cleanup is still allowed and retriable.
+        boolean alreadyFailed = state == SJHESessionState.FAILED;
+        if (!alreadyFailed && state != SJHESessionState.STOPPING) {
+            transition(SJHESessionState.STOPPING);
+        }
+        if (activeBackend == null) {
+            if (!alreadyFailed) transition(SJHESessionState.STOPPED);
+            return;
+        }
+
         try {
-            if (activeBackend != null) activeBackend.stop();
+            activeBackend.stop();
             activeBackend = null;
-            transition(SJHESessionState.STOPPED);
+            if (!alreadyFailed) transition(SJHESessionState.STOPPED);
         } catch (RuntimeException failure) {
-            activeBackend = null;
-            transition(SJHESessionState.FAILED);
+            if (!alreadyFailed) transition(SJHESessionState.FAILED);
             throw failure;
         }
     }
@@ -77,7 +103,8 @@ public final class SJHESessionController {
     private boolean canRun(SJHEBackend backend, SJHELaunchRequest request) {
         if (backend == null) return false;
         SJHEBackendCapabilities caps = backend.getCapabilities();
-        return caps != null && caps.supports(request.getMinecraftVersion(), request.getLoader());
+        return caps != null && caps.supports(
+                request.getMinecraftVersion(), request.getLoader());
     }
 
     private void requireActive(SJHESessionState expected) {
