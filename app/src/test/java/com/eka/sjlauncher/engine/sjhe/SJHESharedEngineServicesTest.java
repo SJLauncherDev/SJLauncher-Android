@@ -2,6 +2,10 @@ package com.eka.sjlauncher.engine.sjhe;
 
 import org.junit.Test;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+
 import static org.junit.Assert.*;
 
 public class SJHESharedEngineServicesTest {
@@ -46,6 +50,33 @@ public class SJHESharedEngineServicesTest {
         assertEquals(SJHEResourceRegistryService.LookupResult.Status.RESOURCE_UNAVAILABLE,
                 services.getResources().lookup("minecraft:block", "minecraft:stone")
                         .getStatus());
+    }
+
+    @Test public void resourceRootIsWiredIntoSharedRegistryService() throws Exception {
+        File root = File.createTempFile("sjhe-service-root-", "");
+        assertTrue(root.delete());
+        assertTrue(root.mkdir());
+        try {
+            File registries = new File(root, "registries.json");
+            try (FileWriter writer = new FileWriter(registries)) {
+                writer.write("{\\"minecraft:block\\":{\\"minecraft:stone\\":{\\"id\\":\\"minecraft:stone\\"}}}");
+            }
+
+            SJHESharedEngineServices services =
+                    SJHEUnavailableServiceFactory.create("26.3", root);
+            SJHEResourceRegistryService.LookupResult result =
+                    services.getResources().lookup("minecraft:block", "minecraft:stone");
+
+            assertEquals(SJHEResourceRegistryService.LookupResult.Status.FOUND,
+                    result.getStatus());
+            assertTrue(result.getValue().contains("minecraft:stone"));
+        } finally {
+            File file = new File(root, "registries.json");
+            //noinspection ResultOfMethodCallIgnored
+            file.delete();
+            //noinspection ResultOfMethodCallIgnored
+            root.delete();
+        }
     }
 
     @Test public void rejectsCrossVersionServiceBundles() {
