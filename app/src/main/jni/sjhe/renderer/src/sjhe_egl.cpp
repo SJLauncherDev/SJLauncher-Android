@@ -691,8 +691,7 @@ sjhe_egl_status sjhe_gles_set_stencil_state(
     };
     const auto valid_operation = [](uint32_t v) {
         return v == 0u || v == 0x1E00u || v == 0x1E01u || v == 0x1E02u ||
-               v == 0x1E03u || v == 0x1E04u || v == 0x1E05u || v == 0x1E06u ||
-               v == 0x1E07u;
+               v == 0x1E03u || v == 0x150Au || v == 0x8507u || v == 0x8508u;
     };
     if (enabled > 1u || !valid_compare(compare_function) ||
             !valid_operation(stencil_fail) || !valid_operation(depth_fail) ||
