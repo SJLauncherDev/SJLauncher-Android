@@ -25,3 +25,28 @@ extern "C" sjhe_mesh_build_status sjhe_chunk_mesh_build(const uint8_t* data,uint
  }
  out->vertex_count=vertex;out->index_count=index;return SJHE_MESH_BUILD_OK;
 }
+
+
+namespace {
+uint32_t greedy_pass(const uint8_t* data,float* positions,uint16_t* indices){
+ static const int na[6]={0,0,1,1,2,2},ns[6]={-1,1,-1,1,-1,1},ua[6]={2,1,0,2,1,0},va[6]={1,2,2,0,0,1};
+ uint32_t quads=0;
+ for(int f=0;f<6;++f){const int a=na[f],uax=ua[f],vax=va[f],sign=ns[f];
+  for(int plane=0;plane<=16;++plane){bool mask[16][16]{};
+   for(int v=0;v<16;++v)for(int u=0;u<16;++u){int p[3]={0,0,0};p[a]=sign>0?plane-1:plane;p[uax]=u;p[vax]=v;int n[3]={p[0],p[1],p[2]};n[a]+=sign;mask[v][u]=solid(data,p[0],p[1],p[2])&&!solid(data,n[0],n[1],n[2]);}
+   for(int v=0;v<16;++v)for(int u=0;u<16;++u)if(mask[v][u]){int width=1;while(u+width<16&&mask[v][u+width])++width;int height=1;bool extend=true;while(v+height<16&&extend){for(int k=0;k<width;++k)if(!mask[v+height][u+k]){extend=false;break;}if(extend)++height;}for(int y=0;y<height;++y)for(int x=0;x<width;++x)mask[v+y][u+x]=false;
+    if(positions&&indices){uint32_t b=quads*4u;float p0[3]={0,0,0};p0[a]=static_cast<float>(plane);p0[uax]=static_cast<float>(u);p0[vax]=static_cast<float>(v);float p1[3]={p0[0],p0[1],p0[2]},p2[3]={p0[0],p0[1],p0[2]},p3[3]={p0[0],p0[1],p0[2]};p1[uax]+=width;p2[uax]+=width;p2[vax]+=height;p3[vax]+=height;const float* q[4]={p0,p1,p2,p3};for(uint32_t c=0;c<4;++c)for(uint32_t k=0;k<3;++k)positions[(b+c)*3u+k]=q[c][k];uint32_t at=quads*6u;indices[at]=static_cast<uint16_t>(b);indices[at+1]=static_cast<uint16_t>(b+1);indices[at+2]=static_cast<uint16_t>(b+2);indices[at+3]=static_cast<uint16_t>(b);indices[at+4]=static_cast<uint16_t>(b+2);indices[at+5]=static_cast<uint16_t>(b+3);}
+    ++quads;
+   }
+  }
+ }
+ return quads;
+}
+}
+extern "C" sjhe_mesh_build_status sjhe_chunk_mesh_build_greedy(const uint8_t* data,uint32_t count,sjhe_chunk_mesh* out,uint32_t vcap,uint32_t icap,uint32_t* rv,uint32_t* ri){
+ if(!data||count!=SJHE_CHUNK_MESH_BLOCKS||!out||out->struct_size!=sizeof(*out)||!rv||!ri)return SJHE_MESH_BUILD_INVALID_ARGUMENT;
+ const uint32_t quads=greedy_pass(data,nullptr,nullptr);*rv=quads*4u;*ri=quads*6u;
+ if(*rv>SJHE_CHUNK_MESH_MAX_VERTICES||*ri>SJHE_CHUNK_MESH_MAX_INDICES)return SJHE_MESH_BUILD_CAPACITY_EXCEEDED;
+ if(vcap<*rv||icap<*ri||(!out->positions_xyz&&*rv)||(!out->indices&&*ri))return SJHE_MESH_BUILD_BUFFER_TOO_SMALL;
+ greedy_pass(data,out->positions_xyz,out->indices);out->vertex_count=*rv;out->index_count=*ri;return SJHE_MESH_BUILD_OK;
+}
