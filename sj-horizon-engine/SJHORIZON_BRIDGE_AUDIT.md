@@ -69,3 +69,31 @@ The upstream Java host's `drawn`/first-frame gate is a window-visibility safegua
 ## Scope and limitations
 
 This is a source-contract audit, not a build or runtime test. It does not certify the native binaries, ELF exports, all four ABIs, runtime behavior, or the title-screen-ready lifecycle. No JNI source, native binary, manifest, or Java file was modified by this audit.
+
+## Migration follow-up (2027-01-02)
+
+The migration branch now contains these source-level corrections:
+
+- Added `PICK_DOCUMENT = 4101`, the instance native method
+  `nativeDocumentResult(int, int, String)`, the document-result dispatch in
+  `onActivityResult`, and `pickDocument()` to the SJ `StarlingActivity`.
+  These match the pinned Starling Android Java and Rust JNI contract.
+- Updated `LauncherActivity.play()` to launch
+  `SJHorizonNativeActivity`; this was a stale reference to the removed
+  `HorizonGameActivity` and would otherwise prevent compilation.
+- The active native entry remains `libhorizon_android.so` /
+  `starling_on_create`, and the JNI symbols still resolve against the
+  `io.github.juanluci.starling.StarlingActivity` class. The new SJHE activity
+  inherits that class intentionally.
+
+Still unverified:
+- No Android Gradle build or device launch has been completed for this migration.
+- Native ELF exports and all four ABI payloads remain to be inspected.
+- `HORIZON_PRIVATE` is required by `android_lib.rs` for native-mod discovery;
+  its runtime value must be traced and explicitly set before claiming native-mod
+  support. The Java `NativeMods` manager stores builds below
+  `Context.getFilesDir()/native`, while the Rust private root also owns
+  prepared resources, caches and import inbox.
+- A separate, independently implemented JNI host has not replaced Starling's
+  lifecycle implementation. The current SJHE Activity is a new launch owner
+  over the retained Starling NativeActivity bridge.
