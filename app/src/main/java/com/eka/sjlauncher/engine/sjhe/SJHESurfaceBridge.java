@@ -148,6 +148,15 @@ public final class SJHESurfaceBridge {
         return nativeGlesBindTexture(textureId, textureUnit);
     }
 
+
+    public static synchronized int getGlesUniformLocation(int programId,String name,int[] out){if(name==null||name.isEmpty()||out==null||out.length<1)return STATUS_INVALID_ARGUMENT;return nativeGlesUniformLocation(programId,name,out);}
+    public static synchronized int setGlesUniformInt(int location,int value){return nativeGlesUniformInt(location,value);}
+    public static synchronized int setGlesUniformFloat(int location,float value){return nativeGlesUniformFloat(location,value);}
+    public static synchronized int setGlesUniformVec(int location,float[] values){if(values==null||values.length<2||values.length>4)return STATUS_INVALID_ARGUMENT;return nativeGlesUniformVec(location,values);}
+    /** Matrix must contain 16 column-major floats. */
+    public static synchronized int setGlesUniformMat4(int location,float[] values){if(values==null||values.length!=16)return STATUS_INVALID_ARGUMENT;return nativeGlesUniformMat4(location,values);}
+    public static synchronized int bindGlesMaterial(int program,int colorLocation,int samplerLocation,float[] rgba,int texture,int unit){if(rgba==null||rgba.length!=4||texture<0||unit<0)return STATUS_INVALID_ARGUMENT;return nativeGlesMaterial(program,colorLocation,samplerLocation,rgba,texture,unit);}
+
     private static native int nativeMakeEglCurrent();
     private static native int nativeSwapEglBuffers();
     private static native int nativeBeginEglFrame(float red, float green, float blue, float alpha);
@@ -171,4 +180,10 @@ public final class SJHESurfaceBridge {
     private static native int nativeGlesDrawElements(int mode, int indexCount,
             int indexType, long indexOffsetBytes);
     private static native int nativeGlesBindTexture(int textureId, int textureUnit);
+    private static native int nativeGlesUniformLocation(int program,String name,int[] out);
+    private static native int nativeGlesUniformInt(int location,int value);
+    private static native int nativeGlesUniformFloat(int location,float value);
+    private static native int nativeGlesUniformVec(int location,float[] values);
+    private static native int nativeGlesUniformMat4(int location,float[] values);
+    private static native int nativeGlesMaterial(int program,int colorLocation,int samplerLocation,float[] rgba,int texture,int unit);
 }
