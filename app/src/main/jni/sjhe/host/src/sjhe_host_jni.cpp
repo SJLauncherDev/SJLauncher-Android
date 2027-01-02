@@ -2,14 +2,61 @@
 #include "sjhe/coordinator/sjhe_coordinator.h"
 
 #include <jni.h>
+#include <android/native_window.h>
+#include <android/native_window_jni.h>
+#include <mutex>
 
 namespace {
+
+std::mutex g_surface_mutex;
+ANativeWindow* g_attached_window = nullptr;
+
+jint release_attached_window_locked() {
+    if (g_attached_window == nullptr) return 0;
+    const sjhe_platform_state state = sjhe_platform_get_state();
+    if (state == SJHE_PLATFORM_STATE_SURFACE_ATTACHED) {
+        const sjhe_platform_status status = sjhe_platform_detach_window();
+        if (status != SJHE_PLATFORM_STATUS_OK) return static_cast<jint>(status);
+    }
+    ANativeWindow_release(g_attached_window);
+    g_attached_window = nullptr;
+    return 0;
+}
+
+jint native_attach_surface(JNIEnv* env, jclass, jobject surface) {
+    if (env == nullptr || surface == nullptr) return SJHE_PLATFORM_STATUS_INVALID_ARGUMENT;
+    ANativeWindow* window = ANativeWindow_fromSurface(env, surface);
+    if (window == nullptr) return 4;
+    std::lock_guard<std::mutex> lock(g_surface_mutex);
+    if (g_attached_window != nullptr) {
+        ANativeWindow_release(window);
+        return SJHE_PLATFORM_STATUS_INVALID_STATE;
+    }
+    const sjhe_platform_status status = sjhe_platform_attach_window(
+            reinterpret_cast<uintptr_t>(window));
+    if (status != SJHE_PLATFORM_STATUS_OK) {
+        ANativeWindow_release(window);
+        return static_cast<jint>(status);
+    }
+    g_attached_window = window;
+    return SJHE_PLATFORM_STATUS_OK;
+}
+
+jint native_detach_surface(JNIEnv*, jclass) {
+    std::lock_guard<std::mutex> lock(g_surface_mutex);
+    if (g_attached_window == nullptr) return SJHE_PLATFORM_STATUS_INVALID_STATE;
+    return release_attached_window_locked();
+}
 
 jint native_initialize(JNIEnv*, jclass) {
     return static_cast<jint>(sjhe_host_initialize());
 }
 
 jint native_shutdown(JNIEnv*, jclass) {
+    {
+        std::lock_guard<std::mutex> lock(g_surface_mutex);
+        if (release_attached_window_locked() != 0) return SJHE_HOST_STATUS_INVALID_STATE;
+    }
     return static_cast<jint>(sjhe_host_shutdown());
 }
 
@@ -66,12 +113,23 @@ jint coordinator_start(JNIEnv* env, jclass, jstring game_version,
 }
 
 jint coordinator_shutdown(JNIEnv*, jclass) {
+    {
+        std::lock_guard<std::mutex> lock(g_surface_mutex);
+        if (release_attached_window_locked() != 0) return SJHE_COORDINATOR_ROLLBACK_ERROR;
+    }
     return static_cast<jint>(sjhe_coordinator_shutdown());
 }
 
 jint coordinator_get_state(JNIEnv*, jclass) {
     return static_cast<jint>(sjhe_coordinator_get_state());
 }
+
+JNINativeMethod kSurfaceMethods[] = {
+    {const_cast<char*>("nativeAttachSurface"),
+     const_cast<char*>("(Landroid/view/Surface;)I"), reinterpret_cast<void*>(native_attach_surface)},
+    {const_cast<char*>("nativeDetachSurface"), const_cast<char*>("()I"),
+     reinterpret_cast<void*>(native_detach_surface)},
+};
 
 JNINativeMethod kCoordinatorMethods[] = {
     {const_cast<char*>("nativeStart"),
@@ -117,5 +175,15 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
     const jint coordinator_registration = env->RegisterNatives(
             coordinator_class, kCoordinatorMethods, coordinator_count);
     env->DeleteLocalRef(coordinator_class);
-    return coordinator_registration == JNI_OK ? JNI_VERSION_1_6 : JNI_ERR;
+    if (coordinator_registration != JNI_OK) return JNI_ERR;
+
+    jclass surface_class = env->FindClass(
+            "com/eka/sjlauncher/engine/sjhe/SJHESurfaceBridge");
+    if (surface_class == nullptr) return JNI_ERR;
+    const jint surface_count = static_cast<jint>(
+            sizeof(kSurfaceMethods) / sizeof(kSurfaceMethods[0]));
+    const jint surface_registration = env->RegisterNatives(
+            surface_class, kSurfaceMethods, surface_count);
+    env->DeleteLocalRef(surface_class);
+    return surface_registration == JNI_OK ? JNI_VERSION_1_6 : JNI_ERR;
 }
