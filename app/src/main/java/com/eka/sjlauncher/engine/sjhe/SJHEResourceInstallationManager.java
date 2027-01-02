@@ -195,7 +195,7 @@ public final class SJHEResourceInstallationManager {
         }
     }
 
-    private static void verifyRequired(File directory) throws IOException {
+    static void verifyRequired(File directory) throws IOException {
         for (String required : new String[]{"attributes.json", "registries.json"}) {
             File file = new File(directory, required);
             if (!file.isFile() || file.length() == 0) {
