@@ -8,6 +8,8 @@ on:
       - "app/src/main/jni/sjhe/core/**"
       - "app/src/main/jni/sjhe/renderer/**"
       - "app/src/main/jni/sjhe/host/**"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/host/SJHEHost.java"
+      - "app/proguard-rules.pro"
       - ".github/workflows/sjhe-native-core.yml"
   pull_request:
     branches: [sjhe-native-host-migration]
@@ -15,6 +17,9 @@ on:
       - "app/src/main/jni/CMakeLists.txt"
       - "app/src/main/jni/sjhe/core/**"
       - "app/src/main/jni/sjhe/renderer/**"
+      - "app/src/main/jni/sjhe/host/**"
+      - "app/src/main/java/com/eka/sjlauncher/engine/sjhe/host/SJHEHost.java"
+      - "app/proguard-rules.pro"
       - ".github/workflows/sjhe-native-core.yml"
   workflow_dispatch:
 
@@ -91,6 +96,28 @@ jobs:
           "$readelf" -h "$renderer" > "build/sjhe-core/output/$abi/renderer-elf-header.txt"
           "$readelf" -d "$renderer" > "build/sjhe-core/output/$abi/renderer-dynamic.txt"
           "$nm" -D --defined-only "$renderer" > "build/sjhe-core/output/$abi/renderer-exports.txt"
+
+          for module in host renderer; do
+            header="build/sjhe-core/output/$abi/${module}-elf-header.txt"
+            case "$abi" in
+              arm64-v8a)
+                grep -Eq 'Class:[[:space:]]+ELF64' "$header"
+                grep -Eq 'Machine:[[:space:]]+AArch64' "$header"
+                ;;
+              armeabi-v7a)
+                grep -Eq 'Class:[[:space:]]+ELF32' "$header"
+                grep -Eq 'Machine:[[:space:]]+ARM' "$header"
+                ;;
+              x86)
+                grep -Eq 'Class:[[:space:]]+ELF32' "$header"
+                grep -Eq 'Machine:[[:space:]]+Intel 80386' "$header"
+                ;;
+              x86_64)
+                grep -Eq 'Class:[[:space:]]+ELF64' "$header"
+                grep -Eq 'Machine:[[:space:]]+Advanced Micro Devices X86-64' "$header"
+                ;;
+            esac
+          done
 
           case "$abi" in
             arm64-v8a)
