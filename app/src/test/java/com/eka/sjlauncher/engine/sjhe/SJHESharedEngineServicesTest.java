@@ -59,7 +59,7 @@ public class SJHESharedEngineServicesTest {
         try {
             File registries = new File(root, "registries.json");
             try (FileWriter writer = new FileWriter(registries)) {
-                writer.write("{\\"minecraft:block\\":{\\"minecraft:stone\\":{\\"id\\":\\"minecraft:stone\\"}}}");
+                writer.write("{\"minecraft:block\":{\"minecraft:stone\":{\"id\":\"minecraft:stone\"}}}");
             }
 
             SJHESharedEngineServices services =
