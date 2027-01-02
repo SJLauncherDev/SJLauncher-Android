@@ -43,6 +43,15 @@ public final class SJHEUnifiedCore {
             return runtime;
         }
 
+        /**
+         * Returns the adapter's version-scoped service bundle when its provider
+         * is wired. These services are currently fail-closed placeholders.
+         */
+        public SJHESharedEngineServices getSharedEngineServices() {
+            if (!(adapter instanceof SJHEEngineServiceProvider)) return null;
+            return ((SJHEEngineServiceProvider) adapter).getSharedEngineServices();
+        }
+
         /** This foundation deliberately cannot authorize native launch. */
         public boolean isNativeLaunchAllowed() { return false; }
     }
