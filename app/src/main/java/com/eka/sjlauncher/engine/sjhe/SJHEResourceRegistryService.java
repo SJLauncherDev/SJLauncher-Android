@@ -10,7 +10,9 @@ public interface SJHEResourceRegistryService {
             FOUND,
             NOT_FOUND,
             INVALID_ID,
-            NOT_IMPLEMENTED
+            NOT_IMPLEMENTED,
+            RESOURCE_UNAVAILABLE,
+            INVALID_DATA
         }
 
         private final Status status;
