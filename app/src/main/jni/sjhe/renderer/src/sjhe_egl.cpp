@@ -305,8 +305,8 @@ sjhe_egl_status sjhe_gles_create_texture_rgba(
     if (width == 0u || height == 0u || texture_id == nullptr
             || width > static_cast<uint32_t>(std::numeric_limits<GLsizei>::max())
             || height > static_cast<uint32_t>(std::numeric_limits<GLsizei>::max())
-            || static_cast<uint64_t>(width) * height * 4u
-                    > static_cast<uint64_t>(std::numeric_limits<GLsizei>::max()))
+            || static_cast<uint64_t>(width) * height
+                    > static_cast<uint64_t>(std::numeric_limits<GLsizei>::max()) / 4u)
         return SJHE_EGL_INVALID_ARGUMENT;
 #if !defined(__ANDROID__)
     return SJHE_EGL_UNSUPPORTED;
