@@ -17,6 +17,8 @@ public final class SJHERuntimeCompatibilityResolver {
     public enum Status {
         READY_FOR_VALIDATION,
         RUNTIME_NOT_INSTALLED,
+        PROFILE_METADATA_ONLY,
+        INVALID_PROFILE_MANIFEST,
         UNSUPPORTED_VERSION,
         UNSUPPORTED_ABI,
         INVALID_RUNTIME_ROOT
@@ -77,6 +79,19 @@ public final class SJHERuntimeCompatibilityResolver {
 
         if (!versionDirectory.isDirectory() || !marker.isFile() || !marker.canRead()) {
             return result(Status.RUNTIME_NOT_INSTALLED, cleanVersion, cleanAbi,
+                    versionDirectory, marker);
+        }
+
+        SJHERuntimeManifestValidator.Result validation =
+                SJHERuntimeManifestValidator.validate(versionDirectory, cleanVersion, cleanAbi);
+        if (validation.getStatus()
+                == SJHERuntimeManifestValidator.Status.PROFILE_METADATA_ONLY) {
+            return result(Status.PROFILE_METADATA_ONLY, cleanVersion, cleanAbi,
+                    versionDirectory, marker);
+        }
+        if (validation.getStatus()
+                != SJHERuntimeManifestValidator.Status.CHECKSUMS_MATCHED_UNTRUSTED) {
+            return result(Status.INVALID_PROFILE_MANIFEST, cleanVersion, cleanAbi,
                     versionDirectory, marker);
         }
 
