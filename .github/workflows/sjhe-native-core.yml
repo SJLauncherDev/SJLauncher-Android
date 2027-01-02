@@ -195,6 +195,7 @@ jobs:
           done
           grep -F 'Shared library: [libsjexec.so]' "build/sjhe-core/output/$abi/exec-dynamic.txt"
           grep -F 'Shared library: [libsjhe_core.so]' "build/sjhe-core/output/$abi/runtime-dynamic.txt"
+          grep -F 'Shared library: [libsjhe_compat.so]' "build/sjhe-core/output/$abi/runtime-dynamic.txt"
           for symbol in sjhe_exec_get_abi_version sjhe_exec_configure_render_spec sjhe_exec_get_render_spec sjhe_exec_apply_bigcore_affinity sjhe_exec_status_string; do
             grep -F "$symbol" "build/sjhe-core/output/$abi/exec-exports.txt"
           done
