@@ -6,6 +6,8 @@ import android.content.pm.ConfigurationInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
+import com.eka.sjlauncher.engine.sjhe.SJHEBackendPolicy;
+
 import java.io.File;
 import java.util.Locale;
 
@@ -14,37 +16,23 @@ public final class HorizonEngineSupport {
     public static final String MINECRAFT_VERSION = "26.3";
     public static final String LIBRARY_NAME = "horizon_android";
 
-    // Starling v0.9.0 Android packaging declares minSdk 26.
     private static final int MIN_ANDROID = Build.VERSION_CODES.O;
-
     private static final int GLES_3_0 = 0x00030000;
 
     private HorizonEngineSupport() {
     }
 
-    // Horizon supports only Vanilla Minecraft 26.3
     public static boolean supportsInstance(
             String minecraftVersion,
             String loader
     ) {
-
-        if (minecraftVersion == null ||
-                !MINECRAFT_VERSION.equals(
-                        minecraftVersion.trim())) {
-            return false;
-        }
-
-        String cleanLoader = loader == null
-                ? ""
-                : loader.trim().toLowerCase(Locale.ROOT);
-
-        return cleanLoader.isEmpty()
-                || "vanilla".equals(cleanLoader);
+        return SJHEBackendPolicy.supportsNativeProfile(
+                minecraftVersion,
+                loader
+        );
     }
 
-    // Check device compatibility
     public static String deviceProblem(Context context) {
-
         if (context == null) {
             return "Invalid Android context.";
         }
@@ -66,7 +54,6 @@ public final class HorizonEngineSupport {
         }
 
         PackageManager pm = context.getPackageManager();
-
         boolean vulkan =
                 pm.hasSystemFeature(
                         PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL, 0)
@@ -80,13 +67,8 @@ public final class HorizonEngineSupport {
         return null;
     }
 
-    // Check whether this APK contains the native library
-    public static boolean isNativeLibraryAvailable(
-            Context context
-    ) {
-
-        if (context == null ||
-                context.getApplicationInfo() == null) {
+    public static boolean isNativeLibraryAvailable(Context context) {
+        if (context == null || context.getApplicationInfo() == null) {
             return false;
         }
 
@@ -98,20 +80,56 @@ public final class HorizonEngineSupport {
         return library.isFile() && library.canRead();
     }
 
-    // Final availability check
+    /**
+     * Returns the first failed native prerequisite. This keeps backend
+     * selection explicit and prevents a missing payload from being treated
+     * as a usable Horizon installation.
+     */
+    public static SJHEBackendPolicy.NativeStatus nativeStatus(
+            Context context,
+            String minecraftVersion,
+            String loader
+    ) {
+        if (!supportsInstance(minecraftVersion, loader)) {
+            return SJHEBackendPolicy.NativeStatus.VERSION_UNSUPPORTED;
+        }
+
+        if (context == null) {
+            return SJHEBackendPolicy.NativeStatus.HOST_UNAVAILABLE;
+        }
+
+        try {
+            Class.forName("dev.horizon.android.HorizonActivity");
+        } catch (ClassNotFoundException missingHost) {
+            return SJHEBackendPolicy.NativeStatus.HOST_UNAVAILABLE;
+        }
+
+        if (deviceProblem(context) != null) {
+            return SJHEBackendPolicy.NativeStatus.GRAPHICS_UNSUPPORTED;
+        }
+
+        if (!isNativeLibraryAvailable(context)) {
+            return SJHEBackendPolicy.NativeStatus.LIBRARY_MISSING;
+        }
+
+        if (!HorizonInstaller.isInstalled(context)) {
+            return SJHEBackendPolicy.NativeStatus.RUNTIME_MISSING;
+        }
+
+        return SJHEBackendPolicy.NativeStatus.READY;
+    }
+
     public static boolean isAvailableFor(
             Context context,
             String minecraftVersion,
             String loader
     ) {
-
-        return supportsInstance(minecraftVersion, loader)
-                && deviceProblem(context) == null
-                && isNativeLibraryAvailable(context);
+        return SJHEBackendPolicy.select(
+                nativeStatus(context, minecraftVersion, loader)
+        ) == SJHEBackendPolicy.Backend.NATIVE_HORIZON;
     }
 
     private static int getGlesVersion(Context context) {
-
         try {
             ActivityManager manager =
                     (ActivityManager) context.getSystemService(
@@ -125,7 +143,6 @@ public final class HorizonEngineSupport {
                     manager.getDeviceConfigurationInfo();
 
             return info == null ? 0 : info.reqGlEsVersion;
-
         } catch (Exception ignored) {
             return 0;
         }
