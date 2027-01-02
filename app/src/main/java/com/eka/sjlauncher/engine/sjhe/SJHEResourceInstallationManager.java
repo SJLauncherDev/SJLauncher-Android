@@ -82,6 +82,12 @@ public final class SJHEResourceInstallationManager {
         install(context, destination, null, null);
     }
 
+    public static void install(Context context, File destination,
+                               ProgressCallback progress) throws IOException {
+        Handler main = progress == null ? null : new Handler(Looper.getMainLooper());
+        install(context, destination, main, progress);
+    }
+
     private static void install(Context context, File destination, Handler main,
                                 ProgressCallback progress) throws IOException {
         if (context == null || destination == null) {
