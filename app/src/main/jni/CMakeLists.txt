@@ -70,6 +70,20 @@ set_target_properties(sjhe_host PROPERTIES
 )
 
 # --------------------------------------------------
+# SJ Horizon Engine - Exact-version Compatibility Bridge
+# Resolves registered compatibility slots; no game patching or runtime hooks.
+# --------------------------------------------------
+add_library(sjhe_compat SHARED sjhe/compat/src/sjhe_compat.cpp)
+target_include_directories(sjhe_compat PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/compat/include)
+target_compile_features(sjhe_compat PRIVATE cxx_std_17)
+target_compile_options(sjhe_compat PRIVATE -Wall -Wextra -Werror)
+set_target_properties(sjhe_compat PROPERTIES
+    OUTPUT_NAME "sjhe_compat"
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+)
+
+# --------------------------------------------------
 # SJ Horizon Engine - Runtime Integration
 # Exact-version profile dispatch foundation; no game process attachment.
 # --------------------------------------------------
@@ -79,10 +93,11 @@ target_include_directories(sjhe_runtime PUBLIC
 )
 target_include_directories(sjhe_runtime PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/core/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/compat/include
 )
 target_compile_features(sjhe_runtime PRIVATE cxx_std_17)
 target_compile_options(sjhe_runtime PRIVATE -Wall -Wextra -Werror)
-target_link_libraries(sjhe_runtime PRIVATE sjhe_core)
+target_link_libraries(sjhe_runtime PRIVATE sjhe_core sjhe_compat)
 set_target_properties(sjhe_runtime PROPERTIES
     OUTPUT_NAME "sjhe_runtime"
     CXX_VISIBILITY_PRESET hidden
@@ -114,20 +129,6 @@ target_compile_features(sjhe_resource PRIVATE cxx_std_17)
 target_compile_options(sjhe_resource PRIVATE -Wall -Wextra -Werror)
 set_target_properties(sjhe_resource PROPERTIES
     OUTPUT_NAME "sjhe_resource"
-    CXX_VISIBILITY_PRESET hidden
-    VISIBILITY_INLINES_HIDDEN YES
-)
-
-# --------------------------------------------------
-# SJ Horizon Engine - Exact-version Compatibility Bridge
-# Resolves registered compatibility slots; no game patching or runtime hooks.
-# --------------------------------------------------
-add_library(sjhe_compat SHARED sjhe/compat/src/sjhe_compat.cpp)
-target_include_directories(sjhe_compat PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sjhe/compat/include)
-target_compile_features(sjhe_compat PRIVATE cxx_std_17)
-target_compile_options(sjhe_compat PRIVATE -Wall -Wextra -Werror)
-set_target_properties(sjhe_compat PROPERTIES
-    OUTPUT_NAME "sjhe_compat"
     CXX_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN YES
 )
