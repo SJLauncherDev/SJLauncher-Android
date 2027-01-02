@@ -113,6 +113,18 @@ void test_egl_contract() {
     CHECK(sjhe_gles_draw_elements(0x0004u, 3u, 0x1403u, 0u)
             == SJHE_EGL_UNSUPPORTED);
     CHECK(sjhe_gles_bind_texture_2d(1u, 0u) == SJHE_EGL_UNSUPPORTED);
+
+    CHECK(sjhe_gles_get_uniform_location(1u,"uColor",nullptr)==SJHE_EGL_INVALID_ARGUMENT);
+    int32_t uniform_location=-1;
+    CHECK(sjhe_gles_get_uniform_location(1u,"uColor",&uniform_location)==SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_set_uniform_int(0,2)==SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_set_uniform_int(-1,2)==SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_set_uniform_float(0,0.5f)==SJHE_EGL_UNSUPPORTED);
+    const float uniform_values[4]={1.0f,0.5f,0.25f,1.0f};
+    CHECK(sjhe_gles_set_uniform_vec(0,4u,uniform_values)==SJHE_EGL_UNSUPPORTED);
+    CHECK(sjhe_gles_set_uniform_vec(0,1u,uniform_values)==SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_set_uniform_mat4(0,uniform_values,1u)==SJHE_EGL_INVALID_ARGUMENT);
+    CHECK(sjhe_gles_bind_material(1u,0,1,uniform_values,0u,0u)==SJHE_EGL_UNSUPPORTED);
     CHECK(sjhe_egl_create(0u, 3u) == SJHE_EGL_INVALID_ARGUMENT);
     CHECK(sjhe_egl_create(static_cast<uintptr_t>(1), 4u) == SJHE_EGL_INVALID_ARGUMENT);
 }
